@@ -1,22 +1,24 @@
 {
   "$schema": "https://recomp.fyi/schema/v1.json",
   "game": "Dragon Quest V: Hand of the Heavenly Bride",
+  "wikidata": "Q2309271",
   "system": "NDS",
-  "type": "port",
+  "type": ["decomp", "port"],
   "original": {
-    "region": "EUR",
+    "region": "Europe",
+    "serial": "NTR-YV5P-EUR",
     "sha1": "2b9c82283776026d931075de8b87994cd0ee948e"
   },
   "project": "Dragon Quest V Recompiled",
   "status": "in-progress",
   "targets": ["Windows", "Android"],
-  "toolchain": "clang (llvm-mingw, Android NDK), OpenGL",
+  "toolchain": "ds-decomp",
+  "approach": "A matching decompilation of the whole ARM9 program (it rebuilds the retail ROM byte for byte with the original Metrowerks compilers), compiled a second time natively with clang and a layer of its own standing in for the DS hardware. No emulator.",
   "started": "2026-10-20",
-  "approach": "A matching decompilation of the whole ARM9 program, compiled a second time natively with a layer standing in for the DS hardware. No emulator.",
   "maintainers": [
     { "name": "peepums-de", "link": "https://github.com/peepums-de" }
   ],
-  "help": ["Testers"],
-  "tags": ["decompilation", "widescreen", "dual-screen", "ayn-thor", "retroachievements"],
-  "notes": "Early tester builds for Windows and Android, made first for the AYN Thor. The source also rebuilds the retail ROM byte for byte. Widescreen 3D view, HD windows and text, a world map viewer, a setup wizard that takes your own ROM, and casual RetroAchievements."
+  "help": ["Testers", "Android devices other than the AYN Thor", "Windows PCs with Intel, AMD and NVIDIA graphics"],
+  "tags": ["decompilation", "matching", "widescreen", "dual-screen", "ayn-thor", "retroachievements"],
+  "notes": "100% of the ARM9 code is decompiled (1,161,708 of 1,161,720 bytes) and the source rebuilds the retail European ROM byte for byte. The same source runs natively on Windows and Android, made first for the AYN Thor's two screens: a widescreen 3D view, HD windows and text, a minimap, a world map viewer, a setup wizard that takes your own ROM and imports saves, and casual RetroAchievements. Early tester builds; releases are not published yet. No ROM, BIOS or game files are included."
 }
