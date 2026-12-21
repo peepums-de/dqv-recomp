@@ -10,6 +10,7 @@
 #   DQVRecompiled-<version>\dqv.exe
 #   DQVRecompiled-<version>\portable.txt   (keeps saves and settings in a "data" folder here)
 #   DQVRecompiled-<version>\README.txt
+#   DQVRecompiled-<version>\LICENSE.txt, THIRD_PARTY_NOTICES.txt
 #
 # Nothing from the game goes in: no ROM, BIOS, saves, hd\ files. dqv.pdb and
 # dqv.map are copied to out\release\symbols-<version>\ to keep privately
@@ -48,6 +49,9 @@ if (Test-Path $zip)   { Remove-Item $zip -Force }
 New-Item -ItemType Directory -Force -Path $stage, $symbols | Out-Null
 
 Copy-Item $exe $stage
+# The licences: this program's (GPLv3) and the parts shipped inside it
+Copy-Item (Join-Path $repo 'LICENSE') (Join-Path $stage 'LICENSE.txt')
+Copy-Item (Join-Path $repo 'THIRD_PARTY_NOTICES.txt') $stage
 
 $crlf = "`r`n"
 $portable = @(
@@ -75,12 +79,22 @@ $readme = @(
 ) -join $crlf
 [IO.File]::WriteAllText((Join-Path $stage 'README.txt'), $readme + $crlf)
 
-# Only these three files may be in the zip
-$allowed = @('dqv.exe', 'portable.txt', 'README.txt')
+# Only these files may be in the zip
+$allowed = @('dqv.exe', 'portable.txt', 'README.txt', 'LICENSE.txt', 'THIRD_PARTY_NOTICES.txt')
 $extra = Get-ChildItem $stage -Recurse -File | Where-Object { $allowed -notcontains $_.Name }
 if ($extra) { throw "Unexpected files in the zip folder: $($extra.Name -join ', ')" }
 
-Compress-Archive -Path $stage -DestinationPath $zip -CompressionLevel Optimal
+# .NET's zip writer, not Compress-Archive: Windows PowerShell 5.1's writes
+# backslashes in the paths, which other unzip tools read as part of the name
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+# (.NET Framework's CreateFromDirectory writes backslashes too: one entry a file, named by hand)
+$archive = [IO.Compression.ZipFile]::Open($zip, [IO.Compression.ZipArchiveMode]::Create)
+try {
+    foreach ($f in Get-ChildItem $stage -File) {
+        [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $f.FullName, "$name/$($f.Name)", [IO.Compression.CompressionLevel]::Optimal) | Out-Null
+    }
+} finally { $archive.Dispose() }
 Remove-Item $stage -Recurse -Force
 
 foreach ($f in 'dqv.pdb', 'dqv.map') {
