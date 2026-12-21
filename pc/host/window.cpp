@@ -175,6 +175,7 @@ bool init() {
     wc.lpfnWndProc = proc;
     wc.hInstance = GetModuleHandleW(nullptr);
     wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
+    wc.hIcon = LoadIconW(wc.hInstance, MAKEINTRESOURCEW(1));  // the logo (pc/dqv.rc)
     wc.lpszClassName = L"dqv_pc";
     RegisterClassW(&wc);
     RECT r = {0, 0, 1280, 720};

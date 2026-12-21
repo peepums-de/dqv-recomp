@@ -3,7 +3,8 @@ strokes (no font), so the art is entirely our own. Writes into OUT:
   logo_wordmark.png   the letters on transparent, 2048 wide
   logo_icon_1024.png  the square icon (dark rounded square)
   dqv.ico             Windows icon, 16 to 256
-  android/            launcher icons (legacy mipmaps, adaptive foreground)
+  android/res/        the APK's resources: launcher icons (legacy mipmaps,
+                      adaptive icon on #17121F), the label (runtime/build_android.sh)
   logo.svg            the same letters as vector strokes
 """
 import math
@@ -113,11 +114,37 @@ icon.save(os.path.join(OUT, "logo_icon_1024.png"))
 ico_sizes = [16, 24, 32, 48, 64, 128, 256]
 frames = [wordmark(s, s, s * (0.94 if s <= 32 else 0.86), ss=8, bg=BG, radius=0.18) for s in ico_sizes]
 frames[-1].save(os.path.join(OUT, "dqv.ico"), sizes=[(s, s) for s in ico_sizes], append_images=frames[:-1])
-# Android: legacy launcher icons, and the adaptive foreground (108 dp, safe zone 66 dp)
+# Android: legacy launcher icons, and the adaptive foreground (108 dp, safe zone
+# a 66 dp circle; the letters' corners must stay inside it, so 0.54 of 108 dp)
+RES = os.path.join(OUT, "android", "res")
 for name, px in [("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)]:
-    wordmark(px, px, px * 0.86, ss=8, bg=BG, radius=0.18).save(os.path.join(OUT, "android", f"ic_launcher_{name}.png"))
+    d = os.path.join(RES, f"mipmap-{name}")
+    os.makedirs(d, exist_ok=True)
+    wordmark(px, px, px * 0.86, ss=8, bg=BG, radius=0.18).save(os.path.join(d, "ic_launcher.png"))
     fg = round(px * 108 / 48)
-    wordmark(fg, fg, fg * 0.60, ss=8).save(os.path.join(OUT, "android", f"ic_launcher_foreground_{name}.png"))
+    wordmark(fg, fg, fg * 0.54, ss=8).save(os.path.join(d, "ic_launcher_foreground.png"))
+ADAPTIVE = ('<?xml version="1.0" encoding="utf-8"?>\n'
+            '<!-- made by art/make_logo.py -->\n'
+            '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+            '    <background android:drawable="@color/ic_launcher_background" />\n'
+            '    <foreground android:drawable="@mipmap/ic_launcher_foreground" />\n'
+            '</adaptive-icon>\n')
+VALUES = {
+    "mipmap-anydpi-v26/ic_launcher.xml": ADAPTIVE,
+    "mipmap-anydpi-v26/ic_launcher_round.xml": ADAPTIVE,
+    "values/ic_launcher_background.xml":
+        '<?xml version="1.0" encoding="utf-8"?>\n<!-- made by art/make_logo.py -->\n<resources>\n'
+        '    <color name="ic_launcher_background">#%02X%02X%02X</color>\n</resources>\n' % BG[:3],
+    "values/strings.xml":
+        '<?xml version="1.0" encoding="utf-8"?>\n<!-- made by art/make_logo.py -->\n<resources>\n'
+        '    <!-- the short label under the launcher icon (docs/RELEASE.md 3.6) -->\n'
+        '    <string name="app_name">DQV Recompiled</string>\n</resources>\n',
+}
+for rel, text in VALUES.items():
+    path = os.path.join(RES, rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", newline="\n") as f:
+        f.write(text)
 with open(os.path.join(OUT, "logo.svg"), "w", newline="\n") as f:
     f.write(svg())
 print("ok", WIDTH)

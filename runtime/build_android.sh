@@ -60,8 +60,10 @@ else
     llvm-strip --strip-unneeded -o $T/lib/armeabi-v7a/libdq5.so $LIB
 fi
 llvm-strip --strip-unneeded -o $T/lib/armeabi-v7a/libdq5pre.so $B/libdq5pre.so
+# the launcher icon and label (art/android/res, made by art/make_logo.py)
+$BT/aapt2 compile --dir art/android/res -o $T/res.zip
 $BT/aapt2 link -o $T/unaligned.apk -I "$J" --manifest $MANIFEST \
-    --min-sdk-version 26 --target-sdk-version 28 --version-name $VERSION --version-code $VCODE
+    --min-sdk-version 26 --target-sdk-version 28 --version-name $VERSION --version-code $VCODE $T/res.zip
 (cd $T && zip -q unaligned.apk classes.dex && zip -q -0 unaligned.apk lib/armeabi-v7a/libdq5.so lib/armeabi-v7a/libdq5pre.so)
 $BT/zipalign -f -p 4 $T/unaligned.apk $T/aligned.apk
 # 2026-12-10: superseded by the release key (docs/RELEASE.md 5.3); kept for reference

@@ -13,6 +13,7 @@ every global's retail address): python tools/configure.py eur; ninja
 """
 import argparse
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -141,6 +142,12 @@ def main():
                depfile="$out.d", deps="gcc", description="host $in")
         n.rule("rcheevos", f"clang {' '.join(COMMON + ['-msse2', '-std=c99'] + RA_DEFS)} -MD -MF $out.d -c $in -o $out",
                depfile="$out.d", deps="gcc", description="rcheevos $in")
+        # dqv.exe's icon and version information (pc/dqv.rc, docs/RELEASE.md 3.6)
+        ver = {k: re.search(rf"#define DQV_VERSION_{k} (\d+)", Path("runtime/src/version.h").read_text()).group(1)
+               for k in ("MAJOR", "MINOR", "PATCH")}
+        vdefs = " ".join(f"-DDQV_VERSION_{k}={v}" for k, v in ver.items())
+        n.rule("windres", f"{TARGET}-windres {vdefs} -I. -i $in -o $out -O coff",
+               description="windres $in")
         n.rule("objfix", "$python tools/pc_objfix.py $in $out --map build/eur/arm9.o.xMAP",
                description="objfix $in")
         LINK = ("clang++ --target=" + TARGET + " -fuse-ld=lld -g -Wl,--pdb= -static "
@@ -200,8 +207,10 @@ def main():
             obj = g.with_suffix(".o")
             n.build(obj.as_posix(), "host", g.as_posix(), variables={"hinc": hinc})
             gen_objs.append(obj)
+        res = B / "obj" / "pc" / "dqv.res.o"
+        n.build(res.as_posix(), "windres", "pc/dqv.rc", implicit=["art/dqv.ico", "runtime/src/version.h"])
         exe = OUT / "dqv.exe"
-        n.build(exe.as_posix(), "link", [o.as_posix() for o in fixed + host + gen_objs])
+        n.build(exe.as_posix(), "link", [o.as_posix() for o in fixed + host + gen_objs] + [res.as_posix()])
         n.default(exe.as_posix())
     print(f"wrote {B / 'build.ninja'}")
 

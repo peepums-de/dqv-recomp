@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- made by art/make_logo.py -->
+<resources>
+    <!-- the short label under the launcher icon (docs/RELEASE.md 3.6) -->
+    <string name="app_name">DQV Recompiled</string>
+</resources>
