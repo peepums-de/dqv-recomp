@@ -1,0 +1,94 @@
+// PC host: the OpenGL context (WGL, desktop OpenGL 4.3 compatibility
+// profile, which takes the Thor runtime's GLSL ES 3.00 shaders) and the
+// function loader behind pc/include/host/GLES3/gl32.h.
+#include "pc_gl.h"
+
+#include <GL/wglext.h>
+
+#define GL_PC_FUNCTION(name, type) extern "C" type pc_##name = nullptr;
+#include "gl_functions.h"
+#undef GL_PC_FUNCTION
+
+namespace pcgl {
+namespace {
+HDC g_dc;
+HGLRC g_rc;
+
+void* load(const char* name) {
+    void* p = reinterpret_cast<void*>(wglGetProcAddress(name));
+    if (p == nullptr || p == reinterpret_cast<void*>(1) || p == reinterpret_cast<void*>(2) ||
+        p == reinterpret_cast<void*>(3) || p == reinterpret_cast<void*>(-1)) {
+        static HMODULE gl = LoadLibraryA("opengl32.dll");
+        p = reinterpret_cast<void*>(GetProcAddress(gl, name));
+    }
+    return p;
+}
+}  // namespace
+
+bool init(HWND wnd) {
+    g_dc = GetDC(wnd);
+    PIXELFORMATDESCRIPTOR pfd = {};
+    pfd.nSize = sizeof(pfd);
+    pfd.nVersion = 1;
+    pfd.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER;
+    pfd.iPixelType = PFD_TYPE_RGBA;
+    pfd.cColorBits = 32;
+    pfd.cDepthBits = 24;
+    pfd.cStencilBits = 8;
+    int pf = ChoosePixelFormat(g_dc, &pfd);
+    if (!pf || !SetPixelFormat(g_dc, pf, &pfd)) return false;
+    HGLRC tmp = wglCreateContext(g_dc);
+    if (!tmp || !wglMakeCurrent(g_dc, tmp)) return false;
+    auto create = reinterpret_cast<PFNWGLCREATECONTEXTATTRIBSARBPROC>(wglGetProcAddress("wglCreateContextAttribsARB"));
+    if (create) {
+        const int attribs[] = {WGL_CONTEXT_MAJOR_VERSION_ARB, 4, WGL_CONTEXT_MINOR_VERSION_ARB, 3,
+                               WGL_CONTEXT_PROFILE_MASK_ARB, WGL_CONTEXT_COMPATIBILITY_PROFILE_BIT_ARB, 0};
+        g_rc = create(g_dc, nullptr, attribs);
+    }
+    if (g_rc) {
+        wglMakeCurrent(g_dc, g_rc);
+        wglDeleteContext(tmp);
+    } else {
+        g_rc = tmp;
+    }
+#define GL_PC_FUNCTION(name, type) pc_##name = reinterpret_cast<type>(load(#name));
+#include "gl_functions.h"
+#undef GL_PC_FUNCTION
+    auto swap = reinterpret_cast<PFNWGLSWAPINTERVALEXTPROC>(wglGetProcAddress("wglSwapIntervalEXT"));
+    if (swap) swap(0);  // the frame pacer keeps the time
+    pc_log("OpenGL: %s, %s", reinterpret_cast<const char*>(glGetString(GL_RENDERER)),
+           reinterpret_cast<const char*>(glGetString(GL_VERSION)));
+    return pc_glCreateShader != nullptr;
+}
+
+void swap() { SwapBuffers(g_dc); }
+
+unsigned compile(const char* vs, const char* fs) {
+    auto one = [](GLenum kind, const char* src) {
+        GLuint s = glCreateShader(kind);
+        glShaderSource(s, 1, &src, nullptr);
+        glCompileShader(s);
+        GLint ok = 0;
+        glGetShaderiv(s, GL_COMPILE_STATUS, &ok);
+        if (!ok) {
+            char log[2048];
+            glGetShaderInfoLog(s, sizeof(log), nullptr, log);
+            pc_log("shader: %s", log);
+        }
+        return s;
+    };
+    GLuint p = glCreateProgram();
+    glAttachShader(p, one(GL_VERTEX_SHADER, vs));
+    glAttachShader(p, one(GL_FRAGMENT_SHADER, fs));
+    glLinkProgram(p);
+    GLint ok = 0;
+    glGetProgramiv(p, GL_LINK_STATUS, &ok);
+    if (!ok) {
+        char log[2048];
+        glGetProgramInfoLog(p, sizeof(log), nullptr, log);
+        pc_log("program: %s", log);
+    }
+    return p;
+}
+
+}  // namespace pcgl

@@ -1,0 +1,603 @@
+from:0x02128068 kind:arm_call to:0x020533d8 module:main
+from:0x0212807c kind:load to:0x0209a490 add:0x8 module:main
+from:0x02128086 kind:thumb_call_arm to:0x020555b0 module:main
+from:0x0212809a kind:thumb_call_arm to:0x02047e1c module:main
+from:0x021280b0 kind:thumb_call_arm to:0x02007994 module:main
+from:0x021280c4 kind:thumb_call_arm to:0x02007994 module:main
+from:0x021280d8 kind:thumb_call_arm to:0x02007994 module:main
+from:0x021280e0 kind:thumb_call_arm to:0x0206e110 module:main
+from:0x021280ec kind:load to:0x02129f80 add:0x8 module:overlay(4)
+from:0x021280f0 kind:load to:0x020555c5 module:main
+from:0x021280f4 kind:load to:0x02057d70 module:main
+from:0x021280f8 kind:load to:0x0206e12c module:main
+from:0x021280fc kind:load to:0x0206e110 module:main
+from:0x02128100 kind:load to:0x0201615c module:main
+from:0x02128104 kind:load to:0x02128060 module:overlay(4)
+from:0x02128114 kind:thumb_call_arm to:0x0206e12c module:main
+from:0x02128124 kind:thumb_call_arm to:0x02007a44 module:main
+from:0x02128134 kind:thumb_call_arm to:0x02007a44 module:main
+from:0x02128144 kind:thumb_call_arm to:0x02007a44 module:main
+from:0x0212814a kind:thumb_call_arm to:0x020555c0 module:main
+from:0x02128158 kind:load to:0x0201615c module:main
+from:0x0212815c kind:load to:0x0206e12c module:main
+from:0x02128160 kind:load to:0x020555c5 module:main
+from:0x02128172 kind:thumb_call to:0x02128080 module:overlay(4)
+from:0x0212817c kind:thumb_call_arm to:0x02007ad0 module:main
+from:0x02128190 kind:load to:0x0212a440 module:overlay(4)
+from:0x02128194 kind:load to:0x0212a450 module:overlay(4)
+from:0x02128198 kind:load to:0x0212810d module:overlay(4)
+from:0x0212819c kind:load to:0x0212a444 module:overlay(4)
+from:0x021281a6 kind:thumb_call to:0x02129ebc module:overlay(4)
+from:0x021281aa kind:thumb_call_arm to:0x020464e8 module:main
+from:0x0212820e kind:thumb_call_arm to:0x020464e8 module:main
+from:0x021282ca kind:thumb_call to:0x02043afc module:main
+from:0x0212835c kind:thumb_call_arm to:0x02050530 module:main
+from:0x02128374 kind:thumb_call_arm to:0x0206e1ec module:main
+from:0x02128380 kind:thumb_call_arm to:0x02049e9c module:main
+from:0x0212839c kind:thumb_call_arm to:0x02050530 module:main
+from:0x021283b0 kind:thumb_call_arm to:0x0206e1ec module:main
+from:0x021283b8 kind:thumb_call_arm to:0x0205344c module:main
+from:0x021283c2 kind:thumb_call_arm to:0x020534cc module:main
+from:0x021283ca kind:thumb_call_arm to:0x020538fc module:main
+from:0x021283e8 kind:load to:0x02129f98 module:overlay(4)
+from:0x021283f4 kind:load to:0x02129fbc module:overlay(4)
+from:0x02128408 kind:thumb_call_arm to:0x0206e1ec module:main
+from:0x02128416 kind:thumb_call_arm to:0x02049f90 module:main
+from:0x0212841c kind:thumb_call_arm to:0x0206e1a4 module:main
+from:0x0212842e kind:thumb_call_arm to:0x02049f90 module:main
+from:0x02128436 kind:thumb_call_arm to:0x0206e1a4 module:main
+from:0x02128444 kind:thumb_call_arm to:0x0206e1a4 module:main
+from:0x0212848a kind:thumb_call to:0x021289c0 module:overlay(4)
+from:0x021284d0 kind:thumb_call_arm to:0x02005fb4 module:main
+from:0x021284f0 kind:thumb_call_arm to:0x020464e8 module:main
+from:0x0212850e kind:thumb_call_arm to:0x02050530 module:main
+from:0x02128514 kind:thumb_call_arm to:0x020464e8 module:main
+from:0x02128532 kind:thumb_call_arm to:0x02050530 module:main
+from:0x0212854a kind:thumb_call_arm to:0x02050530 module:main
+from:0x02128550 kind:thumb_call_arm to:0x020464e8 module:main
+from:0x0212855e kind:thumb_call_arm to:0x02050530 module:main
+from:0x02128564 kind:thumb_call_arm to:0x020464e8 module:main
+from:0x02128572 kind:thumb_call_arm to:0x02050530 module:main
+from:0x0212857c kind:thumb_call_arm to:0x02050530 module:main
+from:0x02128596 kind:thumb_call_arm to:0x0206e0f4 module:main
+from:0x021285a6 kind:thumb_call_arm to:0x0206e218 module:main
+from:0x021285ac kind:thumb_call_arm to:0x0206e1ec module:main
+from:0x021285bc kind:thumb_call_arm to:0x0204a1c4 module:main
+from:0x021285c4 kind:thumb_call_arm to:0x0204a1c4 module:main
+from:0x021285d2 kind:thumb_call_arm to:0x02050500 module:main
+from:0x021285dc kind:thumb_call_arm to:0x0204a1d4 module:main
+from:0x021285e4 kind:thumb_call_arm to:0x0204a1d4 module:main
+from:0x021285f0 kind:thumb_call_arm to:0x02050500 module:main
+from:0x021285fc kind:thumb_call_arm to:0x0204a090 module:main
+from:0x02128602 kind:thumb_call_arm to:0x0206e1a4 module:main
+from:0x02128608 kind:thumb_call_arm to:0x0206e130 module:main
+from:0x0212862c kind:thumb_call_arm to:0x0206e1ec module:main
+from:0x02128652 kind:thumb_call_arm to:0x02049e9c module:main
+from:0x02128672 kind:thumb_call_arm to:0x02047ecc module:main
+from:0x02128682 kind:thumb_call_arm to:0x02047ec0 module:main
+from:0x021286da kind:thumb_call_arm to:0x0206e36c module:main
+from:0x02128708 kind:thumb_call_arm to:0x0206e36c module:main
+from:0x02128722 kind:thumb_call_arm to:0x020538ec module:main
+from:0x0212874c kind:thumb_call_arm to:0x02005fb4 module:main
+from:0x02128764 kind:thumb_call_arm to:0x020464e8 module:main
+from:0x02128770 kind:thumb_call to:0x021289c0 module:overlay(4)
+from:0x0212877c kind:thumb_call to:0x021289c0 module:overlay(4)
+from:0x021287a8 kind:load to:0x02129fe4 module:overlay(4)
+from:0x021287ac kind:load to:0x0212a008 module:overlay(4)
+from:0x021287b0 kind:load to:0x0212a02c module:overlay(4)
+from:0x021287b4 kind:load to:0x0212a050 module:overlay(4)
+from:0x021287b8 kind:load to:0x0212a06c module:overlay(4)
+from:0x021287bc kind:load to:0x0212a088 module:overlay(4)
+from:0x021287c0 kind:load to:0x0209c1a4 add:0x8 module:main
+from:0x021287c4 kind:load to:0x0212bbc4 module:overlay(4)
+from:0x021287c8 kind:load to:0x0212bbc0 module:overlay(4)
+from:0x021287cc kind:load to:0x0212a410 module:overlay(4)
+from:0x021287d0 kind:load to:0x0212bbc8 module:overlay(4)
+from:0x021287e6 kind:thumb_call to:0x02043afc module:main
+from:0x021287ec kind:thumb_call to:0x02043afc module:main
+from:0x021287fc kind:thumb_call to:0x020137c4 module:main
+from:0x0212881c kind:thumb_call to:0x021289c0 module:overlay(4)
+from:0x02128838 kind:thumb_call to:0x02043afc module:main
+from:0x0212883e kind:thumb_call to:0x02043afc module:main
+from:0x0212884e kind:thumb_call to:0x020137c4 module:main
+from:0x0212885c kind:load to:0x020a10f8 module:main
+from:0x0212886c kind:thumb_call_arm to:0x020482b8 module:main
+from:0x02128888 kind:thumb_call to:0x0204ccd0 module:main
+from:0x0212889c kind:thumb_call_arm to:0x02005fb4 module:main
+from:0x021288aa kind:thumb_call_arm to:0x02047e88 module:main
+from:0x021288ca kind:thumb_call_arm to:0x02005fb4 module:main
+from:0x021288d8 kind:thumb_call_arm to:0x02047e88 module:main
+from:0x02128900 kind:thumb_call to:0x0204ccd0 module:main
+from:0x02128914 kind:thumb_call_arm to:0x02005fb4 module:main
+from:0x02128936 kind:thumb_call_arm to:0x02005fb4 module:main
+from:0x0212894e kind:thumb_call_arm to:0x02047e88 module:main
+from:0x0212895c kind:thumb_call_arm to:0x02005fb4 module:main
+from:0x0212897e kind:thumb_call to:0x0204ccd0 module:main
+from:0x02128998 kind:thumb_call_arm to:0x02053928 module:main
+from:0x021289a4 kind:thumb_call_arm to:0x020538fc module:main
+from:0x021289e4 kind:thumb_call_arm to:0x020555b0 module:main
+from:0x021289ee kind:thumb_call_arm to:0x0206e110 module:main
+from:0x021289f6 kind:thumb_call_arm to:0x020533d8 module:main
+from:0x02128a02 kind:thumb_call_arm to:0x0206e110 module:main
+from:0x02128a0a kind:thumb_call_arm to:0x020533d8 module:main
+from:0x02128a1c kind:thumb_call_arm to:0x0206e110 module:main
+from:0x02128a26 kind:thumb_call_arm to:0x020533d8 module:main
+from:0x02128a36 kind:thumb_call_arm to:0x0206e0f4 module:main
+from:0x02128a48 kind:load to:0x0212a0a4 add:0x8 module:overlay(4)
+from:0x02128a4c kind:load to:0x0209a490 add:0x8 module:main
+from:0x02128a50 kind:load to:0x0209c1a4 add:0x8 module:main
+from:0x02128a5e kind:thumb_call_arm to:0x0206e130 module:main
+from:0x02128a68 kind:thumb_call_arm to:0x0205342c module:main
+from:0x02128a72 kind:thumb_call_arm to:0x0206e12c module:main
+from:0x02128a7a kind:thumb_call_arm to:0x0205342c module:main
+from:0x02128a82 kind:thumb_call_arm to:0x0206e12c module:main
+from:0x02128a8a kind:thumb_call_arm to:0x0205342c module:main
+from:0x02128a90 kind:thumb_call_arm to:0x0206e12c module:main
+from:0x02128a96 kind:thumb_call_arm to:0x020555c0 module:main
+from:0x02128aae kind:thumb_call to:0x021289e0 module:overlay(4)
+from:0x02128ab8 kind:thumb_call_arm to:0x02007ad0 module:main
+from:0x02128acc kind:load to:0x0212a9a0 module:overlay(4)
+from:0x02128ad0 kind:load to:0x0212a9a0 add:0x10 module:overlay(4)
+from:0x02128ad4 kind:load to:0x02128a55 module:overlay(4)
+from:0x02128ad8 kind:load to:0x0212a9a0 add:0x4 module:overlay(4)
+from:0x02128ae4 kind:thumb_call_arm to:0x0204ef24 module:main
+from:0x02128af2 kind:thumb_call_arm to:0x0204ef6c module:main
+from:0x02128af8 kind:thumb_call_arm to:0x02053a44 module:main
+from:0x02128afe kind:thumb_call_arm to:0x02053c88 module:main
+from:0x02128b02 kind:thumb_call_arm to:0x020464e8 module:main
+from:0x02128b12 kind:thumb_call_arm to:0x02050530 module:main
+from:0x02128b2e kind:thumb_call_arm to:0x0206e1ec module:main
+from:0x02128b3c kind:thumb_call_arm to:0x02049e9c module:main
+from:0x02128b46 kind:thumb_call_arm to:0x02050530 module:main
+from:0x02128b5a kind:thumb_call_arm to:0x0206e1ec module:main
+from:0x02128b64 kind:thumb_call_arm to:0x0205344c module:main
+from:0x02128b72 kind:thumb_call_arm to:0x020534cc module:main
+from:0x02128b7c kind:thumb_call_arm to:0x020538fc module:main
+from:0x02128b86 kind:thumb_call_arm to:0x02050530 module:main
+from:0x02128b9e kind:thumb_call_arm to:0x0206e1ec module:main
+from:0x02128ba8 kind:thumb_call_arm to:0x0205344c module:main
+from:0x02128bb6 kind:thumb_call_arm to:0x020534cc module:main
+from:0x02128bc0 kind:thumb_call_arm to:0x020538fc module:main
+from:0x02128bca kind:thumb_call_arm to:0x02050530 module:main
+from:0x02128be6 kind:thumb_call_arm to:0x0206e1ec module:main
+from:0x02128bf2 kind:thumb_call_arm to:0x0205344c module:main
+from:0x02128c00 kind:thumb_call_arm to:0x020534cc module:main
+from:0x02128c0c kind:thumb_call_arm to:0x020538fc module:main
+from:0x02128c12 kind:thumb_call_arm to:0x020464e8 module:main
+from:0x02128c22 kind:thumb_call_arm to:0x02050530 module:main
+from:0x02128c26 kind:thumb_call_arm to:0x020464e8 module:main
+from:0x02128c36 kind:thumb_call_arm to:0x02050530 module:main
+from:0x02128c48 kind:thumb_call_arm to:0x02050530 module:main
+from:0x02128c5a kind:thumb_call_arm to:0x02050530 module:main
+from:0x02128c6c kind:thumb_call_arm to:0x02050530 module:main
+from:0x02128c7e kind:thumb_call_arm to:0x02050530 module:main
+from:0x02128c90 kind:thumb_call_arm to:0x02050530 module:main
+from:0x02128c94 kind:thumb_call_arm to:0x020464e8 module:main
+from:0x02128caa kind:thumb_call_arm to:0x02050530 module:main
+from:0x02128cae kind:thumb_call_arm to:0x020464e8 module:main
+from:0x02128cc4 kind:thumb_call_arm to:0x02050530 module:main
+from:0x02128cda kind:thumb_call_arm to:0x02050530 module:main
+from:0x02128cf6 kind:thumb_call_arm to:0x0206e1ec module:main
+from:0x02128d04 kind:thumb_call_arm to:0x02049e9c module:main
+from:0x02128d1a kind:thumb_call_arm to:0x02050530 module:main
+from:0x02128d2e kind:thumb_call_arm to:0x0206e1ec module:main
+from:0x02128d38 kind:thumb_call_arm to:0x0205344c module:main
+from:0x02128d46 kind:thumb_call_arm to:0x020534cc module:main
+from:0x02128d50 kind:thumb_call_arm to:0x020538fc module:main
+from:0x02128d66 kind:thumb_call_arm to:0x02050530 module:main
+from:0x02128d7e kind:thumb_call_arm to:0x0206e1ec module:main
+from:0x02128d88 kind:thumb_call_arm to:0x0205344c module:main
+from:0x02128d96 kind:thumb_call_arm to:0x020534cc module:main
+from:0x02128da0 kind:thumb_call_arm to:0x020538fc module:main
+from:0x02128db6 kind:thumb_call_arm to:0x02050530 module:main
+from:0x02128dd2 kind:thumb_call_arm to:0x0206e1ec module:main
+from:0x02128dde kind:thumb_call_arm to:0x0205344c module:main
+from:0x02128dec kind:thumb_call_arm to:0x020534cc module:main
+from:0x02128df8 kind:thumb_call_arm to:0x020538fc module:main
+from:0x02128dfe kind:thumb_call to:0x0206889c module:main
+from:0x02128e02 kind:thumb_call to:0x021292d0 module:overlay(4)
+from:0x02128e0c kind:thumb_call_arm to:0x0205c8a0 module:main
+from:0x02128e10 kind:thumb_call to:0x021292d0 module:overlay(4)
+from:0x02128e1a kind:thumb_call_arm to:0x0205c8a0 module:main
+from:0x02128e24 kind:load to:0x0212a0a4 add:0x18 module:overlay(4)
+from:0x02128e28 kind:load to:0x0212a0a4 add:0x34 module:overlay(4)
+from:0x02128e2c kind:load to:0x0212a0a4 add:0x50 module:overlay(4)
+from:0x02128e30 kind:load to:0x0212a0a4 add:0x6c module:overlay(4)
+from:0x02128e34 kind:load to:0x0212a0a4 add:0x88 module:overlay(4)
+from:0x02128e38 kind:load to:0x0212a0a4 add:0x8c module:overlay(4)
+from:0x02128e3c kind:load to:0x020d4438 module:main
+from:0x02128e40 kind:load to:0x0212a0a4 add:0x90 module:overlay(4)
+from:0x02128e44 kind:load to:0x0212a0a4 add:0x94 module:overlay(4)
+from:0x02128e48 kind:load to:0x0212a0a4 add:0x98 module:overlay(4)
+from:0x02128e4c kind:load to:0x0212a0a4 add:0x9c module:overlay(4)
+from:0x02128e50 kind:load to:0x0212a0a4 add:0xa0 module:overlay(4)
+from:0x02128e54 kind:load to:0x0212a0a4 add:0xa4 module:overlay(4)
+from:0x02128e58 kind:load to:0x0212a0a4 add:0xcc module:overlay(4)
+from:0x02128e5c kind:load to:0x0212a0a4 add:0xf0 module:overlay(4)
+from:0x02128e60 kind:load to:0x0212a0a4 add:0x114 module:overlay(4)
+from:0x02128e6a kind:thumb_call to:0x02068908 module:main
+from:0x02128e74 kind:thumb_call_arm to:0x02049f90 module:main
+from:0x02128e7e kind:thumb_call_arm to:0x0206e1a4 module:main
+from:0x02128e86 kind:thumb_call_arm to:0x02053560 module:main
+from:0x02128e8c kind:thumb_call_arm to:0x0206e1a4 module:main
+from:0x02128e94 kind:thumb_call_arm to:0x02053560 module:main
+from:0x02128e9c kind:thumb_call_arm to:0x0206e1a4 module:main
+from:0x02128ea6 kind:thumb_call_arm to:0x02053560 module:main
+from:0x02128eb0 kind:thumb_call_arm to:0x0206e1a4 module:main
+from:0x02128eb6 kind:thumb_call to:0x02068908 module:main
+from:0x02128eea kind:thumb_call to:0x0212907c module:overlay(4)
+from:0x02128ef0 kind:thumb_call to:0x020688f8 module:main
+from:0x02128efa kind:thumb_call_arm to:0x020538ec module:main
+from:0x02128efe kind:thumb_call to:0x02018a9c module:main
+from:0x02128f06 kind:thumb_call to:0x02018b0c module:main
+from:0x02128f0e kind:thumb_call_arm to:0x0204bbf0 module:main
+from:0x02128f18 kind:thumb_call_arm to:0x0204bbf0 module:main
+from:0x02128f22 kind:thumb_call to:0x02043afc module:main
+from:0x02128f30 kind:thumb_call to:0x0212907c module:overlay(4)
+from:0x02128f3a kind:thumb_call to:0x0212907c module:overlay(4)
+from:0x02128f40 kind:thumb_call to:0x02068908 module:main
+from:0x02128f46 kind:thumb_call to:0x02068918 module:main
+from:0x02128f4e kind:thumb_call to:0x02043afc module:main
+from:0x02128f5c kind:thumb_call to:0x0212907c module:overlay(4)
+from:0x02128f66 kind:thumb_call to:0x0212907c module:overlay(4)
+from:0x02128f6c kind:thumb_call to:0x02068908 module:main
+from:0x02128f74 kind:thumb_call to:0x0200a130 module:main
+from:0x02128f7c kind:thumb_call to:0x0212907c module:overlay(4)
+from:0x02128f84 kind:thumb_call to:0x02009b60 module:main
+from:0x02128f8c kind:thumb_call to:0x0212907c module:overlay(4)
+from:0x02128f96 kind:thumb_call to:0x020326dc module:main
+from:0x02128f9a kind:thumb_call to:0x02043afc module:main
+from:0x02128fa0 kind:thumb_call to:0x02043afc module:main
+from:0x02128fb0 kind:thumb_call to:0x020137c4 module:main
+from:0x02128fb8 kind:thumb_call to:0x0212907c module:overlay(4)
+from:0x02128fc0 kind:thumb_call_arm to:0x02053928 module:main
+from:0x02128fcc kind:thumb_call_arm to:0x02053914 module:main
+from:0x02128fda kind:thumb_call_arm to:0x020538fc module:main
+from:0x02128fe6 kind:thumb_call_arm to:0x02053960 module:main
+from:0x02128fea kind:thumb_call to:0x021292d0 module:overlay(4)
+from:0x02128ff4 kind:thumb_call to:0x0206aa30 module:main
+from:0x02129004 kind:load to:0x020f9834 module:main
+from:0x02129008 kind:load to:0x0209d6b0 add:0x1c module:main
+from:0x0212900c kind:load to:0x020d4718 module:main
+from:0x02129010 kind:load to:0x020a10f8 module:main
+from:0x0212901a kind:thumb_call to:0x0204ccd0 module:main
+from:0x0212902c kind:thumb_call_arm to:0x0204f58c module:main
+from:0x0212905e kind:thumb_call_arm to:0x0204f58c module:main
+from:0x02129090 kind:thumb_call to:0x02051df4 module:main
+from:0x021290aa kind:thumb_call to:0x0212908c module:overlay(4)
+from:0x021290b4 kind:thumb_call_arm to:0x02007ad0 module:main
+from:0x021290c8 kind:load to:0x0212abd4 module:overlay(4)
+from:0x021290cc kind:load to:0x0212abd4 add:0x20 module:overlay(4)
+from:0x021290d0 kind:load to:0x02129099 module:overlay(4)
+from:0x021290d4 kind:load to:0x0212abd4 add:0x14 module:overlay(4)
+from:0x021290e0 kind:thumb_call to:0x02046830 module:main
+from:0x021290e8 kind:thumb_call to:0x02046830 module:main
+from:0x021290f2 kind:thumb_call to:0x02051ddc module:main
+from:0x021290fa kind:thumb_call_arm to:0x0204ef6c module:main
+from:0x02129102 kind:thumb_call to:0x02046a28 module:main
+from:0x0212910c kind:thumb_call to:0x02046a28 module:main
+from:0x02129124 kind:thumb_call to:0x02046a10 module:main
+from:0x0212912c kind:thumb_call_arm to:0x0204ef6c module:main
+from:0x02129136 kind:thumb_call_arm to:0x0204efb0 module:main
+from:0x02129164 kind:thumb_call to:0x02046a64 module:main
+from:0x0212916e kind:thumb_call to:0x02046a64 module:main
+from:0x02129174 kind:thumb_call_arm to:0x0204ef24 module:main
+from:0x02129182 kind:thumb_call_arm to:0x0204ef6c module:main
+from:0x0212918a kind:thumb_call_arm to:0x0204ef6c module:main
+from:0x02129192 kind:thumb_call to:0x02046a9c module:main
+from:0x0212919a kind:thumb_call_arm to:0x0204ef6c module:main
+from:0x021291a4 kind:thumb_call to:0x02046a9c module:main
+from:0x021291ac kind:load to:0x0212a1dc add:0xc module:overlay(4)
+from:0x021291b0 kind:load to:0x0212abd4 add:0x8 module:overlay(4)
+from:0x021291b4 kind:load to:0x0212abd4 module:overlay(4)
+from:0x021291b8 kind:load to:0x0212abd4 module:overlay(4)
+from:0x021291bc kind:load to:0x0212a1dc module:overlay(4)
+from:0x021291c8 kind:thumb_call to:0x021292d0 module:overlay(4)
+from:0x021291d2 kind:thumb_call to:0x021292d0 module:overlay(4)
+from:0x021291e6 kind:thumb_call to:0x02051cbc module:main
+from:0x021291ec kind:thumb_call to:0x0204ccd0 module:main
+from:0x021291fe kind:thumb_call to:0x0204ccd0 module:main
+from:0x02129208 kind:thumb_call to:0x021292d0 module:overlay(4)
+from:0x0212921c kind:thumb_call to:0x021292d0 module:overlay(4)
+from:0x0212922a kind:thumb_call to:0x021292d0 module:overlay(4)
+from:0x02129238 kind:thumb_call to:0x021292d0 module:overlay(4)
+from:0x02129246 kind:thumb_call to:0x021292d0 module:overlay(4)
+from:0x02129254 kind:thumb_call to:0x021292d0 module:overlay(4)
+from:0x02129262 kind:thumb_call to:0x021292d0 module:overlay(4)
+from:0x02129270 kind:thumb_call to:0x021292d0 module:overlay(4)
+from:0x0212927e kind:thumb_call to:0x021292d0 module:overlay(4)
+from:0x0212928e kind:thumb_call to:0x02051cd8 module:main
+from:0x02129292 kind:thumb_call to:0x0204ccd0 module:main
+from:0x021292aa kind:thumb_call_arm to:0x02056264 module:main
+from:0x021292b6 kind:thumb_call to:0x0206a5b4 module:main
+from:0x021292c6 kind:thumb_call to:0x0206a640 module:main
+from:0x021292de kind:thumb_call to:0x021292b0 module:overlay(4)
+from:0x021292e8 kind:thumb_call_arm to:0x02007ad0 module:main
+from:0x021292fc kind:load to:0x0212ad00 module:overlay(4)
+from:0x02129300 kind:load to:0x0212ad00 add:0x10 module:overlay(4)
+from:0x02129304 kind:load to:0x021292c1 module:overlay(4)
+from:0x02129308 kind:load to:0x0212ad00 add:0x4 module:overlay(4)
+from:0x02129316 kind:thumb_call to:0x0206a79c module:main
+from:0x02129326 kind:thumb_call to:0x0206a7f0 module:main
+from:0x02129340 kind:load to:0x0212a1f4 module:overlay(4)
+from:0x02129344 kind:load to:0x0209d6b0 add:0x1c module:main
+from:0x02129348 kind:load to:0x0212a1f4 add:0x10 module:overlay(4)
+from:0x02129360 kind:thumb_call to:0x0206a674 module:main
+from:0x02129392 kind:thumb_call to:0x0212937c module:overlay(4)
+from:0x0212939c kind:thumb_call_arm to:0x02007ad0 module:main
+from:0x021293b0 kind:load to:0x0212b5d4 module:overlay(4)
+from:0x021293b4 kind:load to:0x0212b5d4 module:overlay(4)
+from:0x021293b8 kind:load to:0x02129381 module:overlay(4)
+from:0x021293bc kind:load to:0x0212b5d4 add:0x8 module:overlay(4)
+from:0x021293c6 kind:thumb_call to:0x02009d60 module:main
+from:0x021293e2 kind:thumb_call to:0x02129550 module:overlay(4)
+from:0x021293ea kind:thumb_call to:0x02128aa0 module:overlay(4)
+from:0x021293f2 kind:thumb_call to:0x02128164 module:overlay(4)
+from:0x021293fa kind:thumb_call_arm to:0x020464e8 module:main
+from:0x02129402 kind:thumb_call to:0x02129a90 module:overlay(4)
+from:0x0212940a kind:thumb_call to:0x0208ae8c module:main
+from:0x02129410 kind:thumb_call to:0x02018a9c module:main
+from:0x02129414 kind:thumb_call to:0x02018ad8 module:main
+from:0x02129418 kind:thumb_call to:0x021292d0 module:overlay(4)
+from:0x0212941c kind:thumb_call to:0x0212930c module:overlay(4)
+from:0x02129420 kind:thumb_call to:0x0212909c module:overlay(4)
+from:0x02129424 kind:thumb_call to:0x021290d8 module:overlay(4)
+from:0x02129428 kind:thumb_call to:0x020269c0 module:main
+from:0x02129432 kind:thumb_call to:0x02026a88 module:main
+from:0x02129440 kind:load to:0x0209d6b0 add:0x1c module:main
+from:0x02129444 kind:load to:0x020d4718 module:main
+from:0x02129448 kind:load to:0x0212a20c module:overlay(4)
+from:0x02129450 kind:thumb_call to:0x020269c0 module:main
+from:0x02129454 kind:thumb_call to:0x02026b04 module:main
+from:0x02129458 kind:thumb_call to:0x02018a9c module:main
+from:0x0212945c kind:thumb_call to:0x02018ae0 module:main
+from:0x02129460 kind:thumb_call to:0x0212909c module:overlay(4)
+from:0x02129464 kind:thumb_call to:0x021291c0 module:overlay(4)
+from:0x02129468 kind:thumb_call to:0x021292d0 module:overlay(4)
+from:0x0212946c kind:thumb_call to:0x0212934c module:overlay(4)
+from:0x02129480 kind:thumb_call to:0x02018a9c module:main
+from:0x02129484 kind:thumb_call to:0x02018ae4 module:main
+from:0x02129488 kind:thumb_call to:0x020269c0 module:main
+from:0x0212948c kind:thumb_call to:0x02026b20 module:main
+from:0x021294a0 kind:thumb_call to:0x0212909c module:overlay(4)
+from:0x021294a4 kind:thumb_call to:0x021291c4 module:overlay(4)
+from:0x021294a8 kind:thumb_call to:0x021292d0 module:overlay(4)
+from:0x021294ac kind:thumb_call to:0x02129368 module:overlay(4)
+from:0x021294c4 kind:thumb_call_arm to:0x020555b0 module:main
+from:0x021294ce kind:thumb_call_arm to:0x0206e110 module:main
+from:0x021294d6 kind:thumb_call_arm to:0x020533d8 module:main
+from:0x021294e2 kind:thumb_call_arm to:0x0206e110 module:main
+from:0x021294ea kind:thumb_call_arm to:0x020533d8 module:main
+from:0x021294fc kind:thumb_call_arm to:0x0206e0f4 module:main
+from:0x0212950c kind:load to:0x0212a214 add:0x8 module:overlay(4)
+from:0x02129510 kind:load to:0x0209a490 add:0x8 module:main
+from:0x02129514 kind:load to:0x0209c1a4 add:0x8 module:main
+from:0x02129522 kind:thumb_call_arm to:0x0206e130 module:main
+from:0x0212952a kind:thumb_call_arm to:0x0205342c module:main
+from:0x02129532 kind:thumb_call_arm to:0x0206e12c module:main
+from:0x0212953a kind:thumb_call_arm to:0x0205342c module:main
+from:0x02129540 kind:thumb_call_arm to:0x0206e12c module:main
+from:0x02129546 kind:thumb_call_arm to:0x020555c0 module:main
+from:0x0212955e kind:thumb_call to:0x021294c0 module:overlay(4)
+from:0x02129568 kind:thumb_call_arm to:0x02007ad0 module:main
+from:0x0212957c kind:load to:0x0212b5e8 module:overlay(4)
+from:0x02129580 kind:load to:0x0212b5e8 add:0x10 module:overlay(4)
+from:0x02129584 kind:load to:0x02129519 module:overlay(4)
+from:0x02129588 kind:load to:0x0212b5e8 add:0x4 module:overlay(4)
+from:0x02129594 kind:thumb_call_arm to:0x0204ef24 module:main
+from:0x021295a2 kind:thumb_call_arm to:0x0204ef6c module:main
+from:0x021295a8 kind:thumb_call_arm to:0x02053a44 module:main
+from:0x021295ae kind:thumb_call_arm to:0x02053c88 module:main
+from:0x021295b2 kind:thumb_call_arm to:0x020464e8 module:main
+from:0x021295c0 kind:thumb_call_arm to:0x02050530 module:main
+from:0x021295dc kind:thumb_call_arm to:0x0206e1ec module:main
+from:0x021295ea kind:thumb_call_arm to:0x02049e9c module:main
+from:0x021295f4 kind:thumb_call_arm to:0x02050530 module:main
+from:0x02129608 kind:thumb_call_arm to:0x0206e1ec module:main
+from:0x02129612 kind:thumb_call_arm to:0x0205344c module:main
+from:0x02129620 kind:thumb_call_arm to:0x020534cc module:main
+from:0x0212962a kind:thumb_call_arm to:0x02050530 module:main
+from:0x02129642 kind:thumb_call_arm to:0x0206e1ec module:main
+from:0x0212964c kind:thumb_call_arm to:0x0205344c module:main
+from:0x0212965a kind:thumb_call_arm to:0x020534cc module:main
+from:0x02129660 kind:thumb_call_arm to:0x020464e8 module:main
+from:0x02129670 kind:thumb_call_arm to:0x02050530 module:main
+from:0x02129674 kind:thumb_call_arm to:0x020464e8 module:main
+from:0x02129684 kind:thumb_call_arm to:0x02050530 module:main
+from:0x02129696 kind:thumb_call_arm to:0x02050530 module:main
+from:0x021296a8 kind:thumb_call_arm to:0x02050530 module:main
+from:0x021296ba kind:thumb_call_arm to:0x02050530 module:main
+from:0x021296cc kind:thumb_call_arm to:0x02050530 module:main
+from:0x021296de kind:thumb_call_arm to:0x02050530 module:main
+from:0x021296e2 kind:thumb_call_arm to:0x020464e8 module:main
+from:0x021296f8 kind:thumb_call_arm to:0x02050530 module:main
+from:0x021296fc kind:thumb_call_arm to:0x020464e8 module:main
+from:0x02129712 kind:thumb_call_arm to:0x02050530 module:main
+from:0x02129728 kind:thumb_call_arm to:0x02050530 module:main
+from:0x02129744 kind:thumb_call_arm to:0x0206e1ec module:main
+from:0x02129752 kind:thumb_call_arm to:0x02049e9c module:main
+from:0x02129768 kind:thumb_call_arm to:0x02050530 module:main
+from:0x0212977c kind:thumb_call_arm to:0x0206e1ec module:main
+from:0x02129786 kind:thumb_call_arm to:0x0205344c module:main
+from:0x02129794 kind:thumb_call_arm to:0x020534cc module:main
+from:0x021297aa kind:thumb_call_arm to:0x02050530 module:main
+from:0x021297c2 kind:thumb_call_arm to:0x0206e1ec module:main
+from:0x021297cc kind:thumb_call_arm to:0x0205344c module:main
+from:0x021297da kind:thumb_call_arm to:0x020534cc module:main
+from:0x021297e0 kind:thumb_call to:0x0206889c module:main
+from:0x021297e8 kind:load to:0x0212a214 add:0x18 module:overlay(4)
+from:0x021297ec kind:load to:0x0212a214 add:0x38 module:overlay(4)
+from:0x021297f0 kind:load to:0x0212a214 add:0x58 module:overlay(4)
+from:0x021297f4 kind:load to:0x0212a214 add:0x78 module:overlay(4)
+from:0x021297f8 kind:load to:0x0212a214 add:0x7c module:overlay(4)
+from:0x021297fc kind:load to:0x020d4438 module:main
+from:0x02129800 kind:load to:0x0212a214 add:0x80 module:overlay(4)
+from:0x02129804 kind:load to:0x0212a214 add:0x84 module:overlay(4)
+from:0x02129808 kind:load to:0x0212a214 add:0x88 module:overlay(4)
+from:0x0212980c kind:load to:0x0212a214 add:0x8c module:overlay(4)
+from:0x02129810 kind:load to:0x0212a214 add:0x90 module:overlay(4)
+from:0x02129814 kind:load to:0x0212a214 add:0x94 module:overlay(4)
+from:0x02129818 kind:load to:0x0212a214 add:0xbc module:overlay(4)
+from:0x0212981c kind:load to:0x0212a214 add:0xe4 module:overlay(4)
+from:0x02129826 kind:thumb_call to:0x02068908 module:main
+from:0x02129830 kind:thumb_call_arm to:0x02049f90 module:main
+from:0x0212983a kind:thumb_call_arm to:0x0206e1a4 module:main
+from:0x02129842 kind:thumb_call_arm to:0x02053560 module:main
+from:0x02129848 kind:thumb_call_arm to:0x0206e1a4 module:main
+from:0x02129850 kind:thumb_call_arm to:0x02053560 module:main
+from:0x02129858 kind:thumb_call_arm to:0x0206e1a4 module:main
+from:0x0212985e kind:thumb_call to:0x02068908 module:main
+from:0x02129886 kind:thumb_call to:0x021299a4 module:overlay(4)
+from:0x0212988e kind:thumb_call_arm to:0x0204bbf0 module:main
+from:0x02129898 kind:thumb_call_arm to:0x0204bbf0 module:main
+from:0x021298a6 kind:thumb_call to:0x021299a4 module:overlay(4)
+from:0x021298b0 kind:thumb_call_arm to:0x02053914 module:main
+from:0x021298bc kind:thumb_call to:0x021299a4 module:overlay(4)
+from:0x021298c4 kind:thumb_call to:0x02009ffc module:main
+from:0x021298c8 kind:thumb_call to:0x02043afc module:main
+from:0x021298d4 kind:thumb_call to:0x021299a4 module:overlay(4)
+from:0x021298dc kind:thumb_call_arm to:0x02053928 module:main
+from:0x021298e8 kind:thumb_call_arm to:0x02053914 module:main
+from:0x021298f6 kind:thumb_call_arm to:0x020538fc module:main
+from:0x02129902 kind:thumb_call_arm to:0x02053960 module:main
+from:0x0212990c kind:thumb_call_arm to:0x020538fc module:main
+from:0x0212991c kind:thumb_call_arm to:0x02053960 module:main
+from:0x0212992c kind:load to:0x020f9834 module:main
+from:0x02129930 kind:load to:0x0209d6b0 add:0x1c module:main
+from:0x0212993a kind:thumb_call to:0x0204ccd0 module:main
+from:0x0212994c kind:thumb_call_arm to:0x0204f58c module:main
+from:0x02129986 kind:thumb_call_arm to:0x0204f58c module:main
+from:0x021299b8 kind:thumb_call_arm to:0x020555b0 module:main
+from:0x021299ce kind:thumb_call_arm to:0x02007994 module:main
+from:0x021299e0 kind:thumb_call_arm to:0x02007994 module:main
+from:0x021299ea kind:thumb_call_arm to:0x0206e110 module:main
+from:0x021299f6 kind:thumb_call_arm to:0x02051304 module:main
+from:0x02129a04 kind:thumb_call_arm to:0x0206e110 module:main
+from:0x02129a0e kind:thumb_call_arm to:0x020533d8 module:main
+from:0x02129a1e kind:thumb_call_arm to:0x0206e110 module:main
+from:0x02129a28 kind:load to:0x0212a320 add:0x8 module:overlay(4)
+from:0x02129a2c kind:load to:0x020519f5 module:main
+from:0x02129a30 kind:load to:0x02051a11 module:main
+from:0x02129a34 kind:load to:0x0209a490 add:0x8 module:main
+from:0x02129a40 kind:thumb_call_arm to:0x0206e12c module:main
+from:0x02129a4a kind:thumb_call_arm to:0x0205342c module:main
+from:0x02129a54 kind:thumb_call_arm to:0x0206e12c module:main
+from:0x02129a5e kind:thumb_call_arm to:0x0206e12c module:main
+from:0x02129a6c kind:thumb_call_arm to:0x02007a44 module:main
+from:0x02129a7a kind:thumb_call_arm to:0x02007a44 module:main
+from:0x02129a80 kind:thumb_call_arm to:0x020555c0 module:main
+from:0x02129a8c kind:load to:0x02051a11 module:main
+from:0x02129a9e kind:thumb_call to:0x021299b4 module:overlay(4)
+from:0x02129aa8 kind:thumb_call_arm to:0x02007ad0 module:main
+from:0x02129abc kind:load to:0x0212b770 module:overlay(4)
+from:0x02129ac0 kind:load to:0x0212b770 add:0x10 module:overlay(4)
+from:0x02129ac4 kind:load to:0x02129a39 module:overlay(4)
+from:0x02129ac8 kind:load to:0x0212b770 add:0x4 module:overlay(4)
+from:0x02129ad4 kind:thumb_call_arm to:0x0204ef24 module:main
+from:0x02129ae2 kind:thumb_call_arm to:0x0204ef6c module:main
+from:0x02129ae8 kind:thumb_call_arm to:0x02053a44 module:main
+from:0x02129aee kind:thumb_call_arm to:0x02053c88 module:main
+from:0x02129af8 kind:thumb_call_arm to:0x02050530 module:main
+from:0x02129b10 kind:thumb_call_arm to:0x0206e1ec module:main
+from:0x02129b1c kind:thumb_call_arm to:0x02049e9c module:main
+from:0x02129b26 kind:thumb_call_arm to:0x02050530 module:main
+from:0x02129b42 kind:thumb_call_arm to:0x0206e1ec module:main
+from:0x02129b4e kind:thumb_call_arm to:0x0205344c module:main
+from:0x02129b5c kind:thumb_call_arm to:0x020534cc module:main
+from:0x02129b68 kind:thumb_call_arm to:0x020538fc module:main
+from:0x02129b74 kind:thumb_call_arm to:0x0204f5e0 module:main
+from:0x02129b8e kind:thumb_call to:0x02051a50 module:main
+from:0x02129b9a kind:thumb_call to:0x02051a50 module:main
+from:0x02129ba6 kind:thumb_call to:0x02051a50 module:main
+from:0x02129bb4 kind:thumb_call to:0x02051a50 module:main
+from:0x02129bd0 kind:thumb_call_arm to:0x0206e1ec module:main
+from:0x02129bdc kind:thumb_call_arm to:0x02051314 module:main
+from:0x02129bec kind:thumb_call_arm to:0x0205137c module:main
+from:0x02129bf8 kind:thumb_call_arm to:0x020513a4 module:main
+from:0x02129c08 kind:thumb_call_arm to:0x02050500 module:main
+from:0x02129c1a kind:thumb_call to:0x02051b90 module:main
+from:0x02129c28 kind:thumb_call to:0x02051ba0 module:main
+from:0x02129c2e kind:thumb_call to:0x02051b78 module:main
+from:0x02129c38 kind:thumb_call to:0x02051b20 module:main
+from:0x02129c48 kind:thumb_call to:0x02051b2c module:main
+from:0x02129c52 kind:thumb_call to:0x02051b14 module:main
+from:0x02129c5a kind:thumb_call to:0x02051b90 module:main
+from:0x02129c62 kind:thumb_call to:0x02051ba0 module:main
+from:0x02129c68 kind:thumb_call to:0x02051b78 module:main
+from:0x02129c72 kind:thumb_call to:0x02051b20 module:main
+from:0x02129c82 kind:thumb_call to:0x02051b2c module:main
+from:0x02129c8c kind:thumb_call to:0x02051b14 module:main
+from:0x02129ca6 kind:thumb_call_arm to:0x020538ec module:main
+from:0x02129cb0 kind:load to:0x0212a320 add:0x18 module:overlay(4)
+from:0x02129cbc kind:load to:0x0212a320 add:0x34 module:overlay(4)
+from:0x02129cc4 kind:load to:0x0212a320 add:0x54 module:overlay(4)
+from:0x02129cc8 kind:load to:0x0212a320 add:0x74 module:overlay(4)
+from:0x02129ccc kind:load to:0x0212a320 add:0x94 module:overlay(4)
+from:0x02129cd0 kind:load to:0x0212a320 add:0xb4 module:overlay(4)
+from:0x02129cd4 kind:load to:0x0212a320 add:0xd4 module:overlay(4)
+from:0x02129cde kind:thumb_call to:0x02051ac4 module:main
+from:0x02129ce6 kind:thumb_call to:0x02051ac4 module:main
+from:0x02129cee kind:thumb_call to:0x02051ac4 module:main
+from:0x02129cf8 kind:thumb_call to:0x02051ac4 module:main
+from:0x02129d02 kind:thumb_call_arm to:0x0206e1a4 module:main
+from:0x02129d0c kind:thumb_call_arm to:0x02051648 module:main
+from:0x02129d14 kind:thumb_call_arm to:0x02049f90 module:main
+from:0x02129d1c kind:thumb_call_arm to:0x0206e1a4 module:main
+from:0x02129d26 kind:thumb_call_arm to:0x02053560 module:main
+from:0x02129d30 kind:thumb_call_arm to:0x0206e1a4 module:main
+from:0x02129d44 kind:load to:0x02129d99 module:overlay(4)
+from:0x02129d4c kind:thumb_call_arm to:0x0204813c module:main
+from:0x02129d5c kind:thumb_call to:0x02051b68 module:main
+from:0x02129d62 kind:thumb_call to:0x02051b68 module:main
+from:0x02129d70 kind:thumb_call to:0x0204ccd0 module:main
+from:0x02129d80 kind:thumb_call_arm to:0x02053928 module:main
+from:0x02129dbe kind:thumb_call_arm to:0x02051344 module:main
+from:0x02129dd8 kind:thumb_call_arm to:0x020513b8 module:main
+from:0x02129dee kind:thumb_call_arm to:0x0205137c module:main
+from:0x02129dfa kind:thumb_call_arm to:0x020513a4 module:main
+from:0x02129e0a kind:thumb_call_arm to:0x02050500 module:main
+from:0x02129e12 kind:thumb_call to:0x02051a44 module:main
+from:0x02129e48 kind:thumb_call to:0x02051a44 module:main
+from:0x02129e7e kind:thumb_call to:0x02051a20 module:main
+from:0x02129e86 kind:thumb_call to:0x02051a38 module:main
+from:0x02129e8e kind:thumb_call to:0x02051a2c module:main
+from:0x02129e96 kind:thumb_call to:0x02051a20 module:main
+from:0x02129e9e kind:thumb_call to:0x02051a38 module:main
+from:0x02129ea6 kind:thumb_call to:0x02051a2c module:main
+from:0x02129ec2 kind:thumb_call to:0x02030e5c module:main
+from:0x02129ee0 kind:thumb_call_arm to:0x0206e400 module:main
+from:0x02129eee kind:thumb_call_arm to:0x0206e30c module:main
+from:0x02129f02 kind:thumb_call_arm to:0x0206e36c module:main
+from:0x02129f08 kind:load to:0x020d3d40 module:main
+from:0x02129f0c kind:load to:0x0212bbc0 module:overlay(4)
+from:0x02129f10 kind:load to:0x0212a410 module:overlay(4)
+from:0x02129f14 kind:load to:0x0212bbc8 module:overlay(4)
+from:0x02129f18 kind:load to:0x0212bbc8 add:0x14 module:overlay(4)
+from:0x02129f2a kind:thumb_call_arm to:0x0204f58c module:main
+from:0x02129f48 kind:thumb_call_arm to:0x0204ef44 module:main
+from:0x02129f50 kind:thumb_call_arm to:0x0204ef38 module:main
+from:0x02129f58 kind:load to:0x0212a1dc add:0xc module:overlay(4)
+from:0x02129f5c kind:load to:0x0212a1dc module:overlay(4)
+from:0x02129f60 kind:load to:0x0212abd4 module:overlay(4)
+from:0x02129f64 kind:load to:0x0212abd4 add:0x8 module:overlay(4)
+from:0x02129f68 kind:load to:0x02129f1c module:overlay(4)
+from:0x02129f6c kind:load to:0x0212abd4 module:overlay(4)
+from:0x02129f70 kind:load to:0x02129f21 module:overlay(4)
+from:0x02129f88 kind:load to:0x021281a1 module:overlay(4)
+from:0x02129f8c kind:load to:0x021283f9 module:overlay(4)
+from:0x02129f90 kind:load to:0x0212845d module:overlay(4)
+from:0x02129f94 kind:load to:0x02128869 module:overlay(4)
+from:0x0212a0ac kind:load to:0x02128add module:overlay(4)
+from:0x0212a0b0 kind:load to:0x02128e65 module:overlay(4)
+from:0x0212a0b4 kind:load to:0x02128ebd module:overlay(4)
+from:0x0212a0b8 kind:load to:0x02129015 module:overlay(4)
+from:0x0212a1f4 kind:load to:0x0212a1f4 add:0x4 module:overlay(4)
+from:0x0212a21c kind:load to:0x0212958d module:overlay(4)
+from:0x0212a220 kind:load to:0x02129821 module:overlay(4)
+from:0x0212a224 kind:load to:0x02129865 module:overlay(4)
+from:0x0212a228 kind:load to:0x02129935 module:overlay(4)
+from:0x0212a328 kind:load to:0x02129acd module:overlay(4)
+from:0x0212a32c kind:load to:0x02129cd9 module:overlay(4)
+from:0x0212a330 kind:load to:0x02129d41 module:overlay(4)
+from:0x0212a334 kind:load to:0x02129d49 module:overlay(4)
+from:0x0212a410 kind:load to:0x0212a410 add:0x4 module:overlay(4)

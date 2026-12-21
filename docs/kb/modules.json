@@ -1,0 +1,118 @@
+{
+  "main": {
+    "title": "The main program",
+    "summary": "Always in memory. Holds the game's core: start-up and the main loop (GameApplication), the data every mode shares (party, members, monsters, items, spells, save data), common calculations (damage, experience, level ups), the battle rules that run outside the battle overlay (BattleExecLevelup and friends), the menu framework the overlays build on (MenuManager, MaterielMenu), text and window drawing, sound, and the engine layer (dss: models, sprites, files, effects). Nintendo's NitroSDK and NitroSystem and the Metrowerks runtime are linked in here too (the libraries)."
+  },
+  "itcm": {
+    "title": "Fast memory (ITCM)",
+    "summary": "A few library routines that the DS copies into its small, fast instruction memory at start-up: copy and fill loops and interrupt handling from Nintendo's SDK. No game code."
+  },
+  "ov000": {
+    "title": "Battles",
+    "summary": "The battle system: the actors on the battlefield (party and monsters), their animations and effects, the battle camera, turn order and the action queue, AI for monsters and for party members on auto tactics, calling allies, what happens after each action (messages, damage, status changes), and the end of a battle (victory, experience, gold, escaping)."
+  },
+  "ov001": {
+    "title": "Towns and dungeons",
+    "summary": "The town and dungeon field: the map and its 3D cells, the characters walking in it, doors, stairs and warps, damage floors and booby traps, lights and colour changes, billboard sprites, the event script commands (camera moves, effects, waits, character moves), shops and inns opened from the field, and the town map."
+  },
+  "ov002": {
+    "title": "Slime Touch",
+    "summary": "The Slime Touch minigame: its pieces, stage, timer, scoring, effects and touch handling, with its own parameters."
+  },
+  "ov003": {
+    "title": "Slime Racing",
+    "summary": "The slime racing minigame: the racers, their stamina and actions chosen by weights, the track and the race draw, odds and betting results. It shares much of its code base with Slime Touch."
+  },
+  "ov004": {
+    "title": "Opening and ending",
+    "summary": "The opening (logo, staff credits, the opening stage and its camera and director) and the ending (falling petals, The End)."
+  },
+  "ov005": {
+    "title": "World map",
+    "summary": "The world map field: the hero walking or running, carriers (ship, carpet, the great bird), random encounters and their tables, field actions and commands, and the party following behind."
+  },
+  "ov006": {
+    "title": "Wireless exchange",
+    "summary": "The DS wireless link used to exchange data with another player (MPExchange), and its helper."
+  },
+  "ov009": {
+    "title": "Monster book",
+    "summary": "The monster encyclopedia (picture book): its camera, the 3D monster shown in it, its effects, and the book's menu pages."
+  },
+  "ov012": {
+    "title": "Casino",
+    "summary": "The casino: poker (draw, double up) and the slot machines, their screens, cameras and card motion, and the betting menus."
+  },
+  "ov018": {
+    "title": "Battle menus",
+    "summary": "The menus the player uses in battle: fight, spells, items, tactics, party order, the battle history, target selection, and how the menus are drawn and controlled."
+  },
+  "ov019": {
+    "title": "Field menus",
+    "summary": "The field (pause) menu: items and equipment, spells, attributes, sorting, renaming, money, the specialty requests, church messages, and the window manager they share."
+  },
+  "ov020": {
+    "title": "Overlay 20",
+    "summary": "A small overlay holding one tile buffer and the function that hands it out."
+  },
+  "ov023": {
+    "title": "Inn",
+    "summary": "The inn's menu and its messages."
+  },
+  "ov024": {
+    "title": "Tag mode",
+    "summary": "The tag mode (DS wireless pass-by) menu."
+  },
+  "ov025": {
+    "title": "Envoys (tag mode)",
+    "summary": "The envoy menus for tag mode: the list of envoys met, looking at one, editing your own envoy and its greeting, and objects."
+  },
+  "ov026": {
+    "title": "Church and saving",
+    "summary": "The church menus (confession and saving, experience to the next level, curing and reviving) and the save menu."
+  },
+  "ov027": {
+    "title": "Shops, gifts and medals",
+    "summary": "Exchanging casino tokens for prizes (the prize list, choosing who gets it, the equip check), the medal king's prizes and lists, and shop messages."
+  },
+  "ov028": {
+    "title": "Sugoroku board",
+    "summary": "The T 'n' T board game (sugoroku): its menus and the board's square commands."
+  },
+  "ov029": {
+    "title": "Casino token sale",
+    "summary": "The casino's token sale room: buying tokens with gold."
+  },
+  "ov030": {
+    "title": "Bank",
+    "summary": "The bank: depositing and withdrawing gold."
+  },
+  "ov031": {
+    "title": "Lottery",
+    "summary": "The lottery (fukubiki) and its prizes."
+  },
+  "ov032": {
+    "title": "Monster sanctuary",
+    "summary": "The monster keeper's menus for recruited monsters: viewing, swapping, taking and leaving them, renaming, farewells."
+  },
+  "ov033": {
+    "title": "Luida's menus",
+    "summary": "The Luida menus (named so in the source): viewing, adding and removing party members, with their messages."
+  },
+  "ov034": {
+    "title": "Slime race menus",
+    "summary": "The slime race's menus: entering, betting, the counter and the results."
+  },
+  "ov035": {
+    "title": "Local specialties",
+    "summary": "The local specialty (meisanhin) menu."
+  },
+  "ov036": {
+    "title": "Loading a save",
+    "summary": "The load menu at the start of the game."
+  },
+  "ov037": {
+    "title": "Fight stadium",
+    "summary": "The monster fight stadium: its manager and menu."
+  }
+}

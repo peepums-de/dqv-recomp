@@ -1,0 +1,17 @@
+# Symbols the linker must keep although nothing refers to them (DQV kept them)
+_ZTV13PolygonObject  # RenderObject.cpp: no PolygonObject constructor is linked
+data_dqv_020f6fa4  # DssCore.cpp: 0x20 bytes before the read buffer, unreferenced in DQV
+_ZN8FldStage7isExistEPc  # FldStage.cpp: unreferenced in DQV
+_ZN8FldStage9execAnimeEv  # FldStage.cpp: unreferenced in DQV
+_ZN8FldStage16setPosByObjectIDEiRN3dss12Fix32Vector3E  # FldStage.cpp: unreferenced in DQV
+func_020728a4  # math_sha1_block.c: the SHA-1 constants, read pc-relative
+OS_DisableProtectionUnit  # os_protection.c: unreferenced in DQV
+data_02127e84  # os_exception.c: unreferenced in DQV
+data_02093418  # MWException.cpp: the unexpected handler, unreferenced in DQV
+data_0210ff08  # snd_nns_main.c: the sound work buffer, unreferenced in DQV
+data_0210ceec  # g2d_softsprite.c: a sprite record, unreferenced in DQV
+_Z22cmd_field_dqv_021288e4Pi  # ov005 FieldCommand.cpp: a script function nothing in the code calls
+_ZN22DqvFieldAction021293249canGetOffEv  # ov005 DqvFieldAction02129324.cpp: unreferenced in DQV
+_Z26unkfunc_dqv_ov019_0216f200v  # ov019_entry.cpp: main calls 0x0216F200 by ov018's name
+_ZTV14DssApplication  # GameApplication.cpp: no DssApplication constructor is linked
+_Z26unkfunc_dqv_ov020_0216f200v  # ov020_entry.cpp: main calls 0x0216F200 by ov018's name

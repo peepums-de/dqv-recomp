@@ -1,0 +1,8 @@
+_Z26unkfunc_dqv_ov020_0216f200v kind:function(thumb,size=0x8) addr:0x0216f200
+g_ov020TileBuffer kind:bss addr:0x0216f220
+data_ov020_021701db kind:bss addr:0x021701db
+data_ov020_02174319 kind:bss addr:0x02174319 ambiguous
+data_ov020_02177d48 kind:bss addr:0x02177d48 ambiguous
+data_ov020_02177d8c kind:bss addr:0x02177d8c ambiguous
+data_ov020_02177dbc kind:bss addr:0x02177dbc ambiguous
+data_ov020_02178148 kind:bss addr:0x02178148 ambiguous

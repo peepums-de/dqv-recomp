@@ -1,0 +1,255 @@
+// PC host: the player's input. Keyboard, XInput controllers (any of the
+// four slots) and PlayStation controllers (sony_pad.cpp, merged in XInput's
+// shape), mapped to the DS's buttons and the Thor build's extras
+// (fast-forward, run, camera zoom), as the Thor's MainActivity maps its
+// controller. Every binding can be changed in data\settings.ini
+// ("[keys]" and "[pad]" sections: action = key or button name).
+#include "pc_input.h"
+#include "pc_settings.h"
+#include "pc_sony.h"
+
+#include <windows.h>
+#include <xinput.h>
+
+#include <cmath>
+#include <cstring>
+#include <string>
+
+namespace pcinput {
+namespace {
+
+typedef DWORD(WINAPI* GetStateFn)(DWORD, XINPUT_STATE*);
+typedef DWORD(WINAPI* SetStateFn)(DWORD, XINPUT_VIBRATION*);
+GetStateFn g_get;
+SetStateFn g_set;
+int g_pad = -1;   // the slot in use
+u32 g_retry;      // frames until slots are looked at again
+u32 g_rumble_frames;
+
+// the actions: the DS's twelve buttons, then the extras
+enum Action {
+    A_A, A_B, A_SELECT, A_START, A_RIGHT, A_LEFT, A_UP, A_DOWN, A_R, A_L, A_X, A_Y,
+    A_FAST, A_RUN, A_ZOOM_IN, A_ZOOM_OUT, A_SETTINGS, A_PANEL, A_COUNT
+};
+const char* kActionNames[A_COUNT] = {"A", "B", "Select", "Start", "Right", "Left", "Up", "Down", "R", "L", "X", "Y",
+                                     "FastForward", "Run", "ZoomIn", "ZoomOut", "Settings", "Panel"};
+
+struct Name {
+    const char* name;
+    int code;
+};
+// keyboard keys by name (virtual-key codes)
+const Name kKeys[] = {
+    {"Up", VK_UP}, {"Down", VK_DOWN}, {"Left", VK_LEFT}, {"Right", VK_RIGHT}, {"Enter", VK_RETURN},
+    {"Backspace", VK_BACK}, {"Space", VK_SPACE}, {"Tab", VK_TAB}, {"Shift", VK_SHIFT}, {"Ctrl", VK_CONTROL},
+    {"Escape", VK_ESCAPE}, {"PageUp", VK_PRIOR}, {"PageDown", VK_NEXT}, {"Home", VK_HOME}, {"End", VK_END},
+    {"Insert", VK_INSERT}, {"Delete", VK_DELETE}, {"F1", VK_F1}, {"F2", VK_F2}, {"F3", VK_F3}, {"F4", VK_F4},
+    {"F5", VK_F5}, {"F6", VK_F6}, {"F7", VK_F7}, {"F8", VK_F8}, {"F9", VK_F9}, {"F10", VK_F10}, {"F12", VK_F12},
+};
+// controller buttons by name (XInput bits; triggers and the right stick as pseudo-buttons)
+enum : int { PAD_LT = 0x10000, PAD_RT = 0x20000, PAD_RS_UP = 0x40000, PAD_RS_DOWN = 0x80000 };
+const Name kPad[] = {
+    {"A", XINPUT_GAMEPAD_A}, {"B", XINPUT_GAMEPAD_B}, {"X", XINPUT_GAMEPAD_X}, {"Y", XINPUT_GAMEPAD_Y},
+    {"LB", XINPUT_GAMEPAD_LEFT_SHOULDER}, {"RB", XINPUT_GAMEPAD_RIGHT_SHOULDER}, {"LT", PAD_LT}, {"RT", PAD_RT},
+    {"Back", XINPUT_GAMEPAD_BACK}, {"Start", XINPUT_GAMEPAD_START}, {"LS", XINPUT_GAMEPAD_LEFT_THUMB},
+    {"RS", XINPUT_GAMEPAD_RIGHT_THUMB}, {"DpadUp", XINPUT_GAMEPAD_DPAD_UP}, {"DpadDown", XINPUT_GAMEPAD_DPAD_DOWN},
+    {"DpadLeft", XINPUT_GAMEPAD_DPAD_LEFT}, {"DpadRight", XINPUT_GAMEPAD_DPAD_RIGHT}, {"RStickUp", PAD_RS_UP},
+    {"RStickDown", PAD_RS_DOWN}, {"None", 0},
+};
+
+// defaults: the keyboard; the controller as the Thor's (its A, B, X, Y by name,
+// R2 fast-forward, L2 run, right stick zoom; the right stick's press the
+// settings, the left's the panel)
+const char* kKeyDefaults[A_COUNT] = {"X", "Z", "Backspace", "Enter", "Right", "Left", "Up", "Down", "W", "Q", "S", "A",
+                                     "Tab", "Shift", "PageUp", "PageDown", "Escape", "P"};
+const char* kPadDefaults[A_COUNT] = {"A", "B", "Back", "Start", "DpadRight", "DpadLeft", "DpadUp", "DpadDown", "RB",
+                                     "LB", "X", "Y", "RT", "LT", "RStickUp", "RStickDown", "RS", "LS"};
+
+int g_key[A_COUNT], g_padbtn[A_COUNT];
+
+int key_code(const std::string& n) {
+    if (n.size() == 1) {
+        char c = static_cast<char>(toupper(static_cast<unsigned char>(n[0])));
+        if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) return c;
+    }
+    for (const Name& k : kKeys)
+        if (_stricmp(k.name, n.c_str()) == 0) return k.code;
+    return 0;
+}
+int pad_code(const std::string& n) {
+    for (const Name& k : kPad)
+        if (_stricmp(k.name, n.c_str()) == 0) return k.code;
+    return 0;
+}
+
+bool g_fast_toggle, g_fast_was, g_run_toggle, g_run_was;
+bool g_focus = true;
+u32 g_raw;
+
+const char* kActionLabels[A_COUNT] = {"A", "B", "Select", "Start", "Right", "Left", "Up", "Down", "R", "L", "X", "Y",
+                                      "Fast-forward", "Run", "Zoom in", "Zoom out", "Settings", "Panel"};
+
+std::string name_of_key(int vk) {
+    if ((vk >= 'A' && vk <= 'Z') || (vk >= '0' && vk <= '9')) return std::string(1, static_cast<char>(vk));
+    for (const Name& k : kKeys)
+        if (k.code == vk) return k.name;
+    return "";
+}
+
+}  // namespace
+
+void init() {
+    HMODULE x = LoadLibraryA("xinput1_4.dll");
+    if (!x) x = LoadLibraryA("xinput9_1_0.dll");
+    if (!x) x = LoadLibraryA("xinput1_3.dll");
+    if (x) {
+        g_get = reinterpret_cast<GetStateFn>(GetProcAddress(x, "XInputGetState"));
+        g_set = reinterpret_cast<SetStateFn>(GetProcAddress(x, "XInputSetState"));
+    }
+    load_bindings();
+    sonypad::init();
+    pc_log("input: controller support %s", g_get ? "ready" : "missing (no XInput)");
+}
+
+void load_bindings() {
+    for (int a = 0; a < A_COUNT; a++) {
+        g_key[a] = key_code(pcsettings::text("keys", kActionNames[a], kKeyDefaults[a]));
+        g_padbtn[a] = pad_code(pcsettings::text("pad", kActionNames[a], kPadDefaults[a]));
+    }
+}
+
+void set_focus(bool focused) { g_focus = focused; }
+
+State poll() {
+    State s = {};
+    // the controller: the first slot that answers (looked for again every 2 s while none)
+    u32 pad = 0;
+    float rsy = 0, lsx = 0, lsy = 0;
+    if (g_get) {
+        if (g_pad < 0 && g_retry-- == 0) {
+            g_retry = 120;
+            XINPUT_STATE st;
+            for (DWORD i = 0; i < 4; i++)
+                if (g_get(i, &st) == ERROR_SUCCESS) {
+                    g_pad = static_cast<int>(i);
+                    pc_log("input: controller %lu connected", i);
+                    break;
+                }
+        }
+        if (g_pad >= 0) {
+            XINPUT_STATE st;
+            if (g_get(static_cast<DWORD>(g_pad), &st) != ERROR_SUCCESS) {
+                pc_log("input: controller %d gone", g_pad);
+                g_pad = -1;
+            } else {
+                const XINPUT_GAMEPAD& gp = st.Gamepad;
+                pad = gp.wButtons;
+                if (gp.bLeftTrigger > 100) pad |= PAD_LT;
+                if (gp.bRightTrigger > 100) pad |= PAD_RT;
+                rsy = gp.sThumbRY / 32767.0f;
+                lsx = gp.sThumbLX / 32767.0f;
+                lsy = gp.sThumbLY / 32767.0f;
+                if (rsy > 0.5f) pad |= PAD_RS_UP;
+                if (rsy < -0.5f) pad |= PAD_RS_DOWN;
+            }
+        }
+    }
+    // a PlayStation controller (DualSense, DualShock 4): its buttons added, the stronger stick wins
+    XINPUT_GAMEPAD sg;
+    if (sonypad::state(&sg)) {
+        pad |= sg.wButtons;
+        if (sg.bLeftTrigger > 100) pad |= PAD_LT;
+        if (sg.bRightTrigger > 100) pad |= PAD_RT;
+        float srsy = sg.sThumbRY / 32767.0f, slsx = sg.sThumbLX / 32767.0f, slsy = sg.sThumbLY / 32767.0f;
+        if (std::fabs(srsy) > std::fabs(rsy)) rsy = srsy;
+        if (std::fabs(slsx) > std::fabs(lsx)) lsx = slsx;
+        if (std::fabs(slsy) > std::fabs(lsy)) lsy = slsy;
+        if (rsy > 0.5f) pad |= PAD_RS_UP;
+        if (rsy < -0.5f) pad |= PAD_RS_DOWN;
+    }
+    bool kb = g_focus;
+    bool held[A_COUNT] = {};
+    for (int a = 0; a < A_COUNT; a++) {
+        if (kb && g_key[a] && GetAsyncKeyState(g_key[a]) < 0) held[a] = true;
+        if (g_padbtn[a] && (pad & static_cast<u32>(g_padbtn[a]))) held[a] = true;
+    }
+    // the left stick as the D-pad
+    if (lsx > 0.5f) held[A_RIGHT] = true;
+    if (lsx < -0.5f) held[A_LEFT] = true;
+    if (lsy > 0.5f) held[A_UP] = true;
+    if (lsy < -0.5f) held[A_DOWN] = true;
+    for (int a = 0; a <= A_Y; a++)
+        if (held[a]) s.keys |= 1u << a;
+    // fast-forward and run: held, or pressed to switch (Settings)
+    bool ff_switch = pcsettings::value("ffMode") == 0;  // the Thor's: 0 "Press to switch", 1 "While held"
+    if (ff_switch) {
+        if (held[A_FAST] && !g_fast_was) g_fast_toggle = !g_fast_toggle;
+        s.fast = g_fast_toggle;
+    } else {
+        s.fast = held[A_FAST];
+    }
+    g_fast_was = held[A_FAST];
+    bool run_switch = pcsettings::value("runMode") == 1;  // 0 "While held", 1 "Press to switch"
+    if (run_switch) {
+        if (held[A_RUN] && !g_run_was) g_run_toggle = !g_run_toggle;
+        s.run = g_run_toggle;
+    } else {
+        s.run = held[A_RUN];
+    }
+    g_run_was = held[A_RUN];
+    // the camera zoom: the right stick (as the Thor's), or the keys
+    s.zoom_axis = std::fabs(rsy) > 0.2f ? -rsy : 0.0f;
+    if (held[A_ZOOM_IN]) s.zoom_axis = -1.0f;
+    if (held[A_ZOOM_OUT]) s.zoom_axis = 1.0f;
+    s.settings = held[A_SETTINGS];
+    s.panel = held[A_PANEL];
+    s.l = held[A_L];
+    for (int a = 0; a <= A_Y; a++)
+        if (g_padbtn[a] && (pad & static_cast<u32>(g_padbtn[a]))) s.pad_keys |= 1u << a;
+    if (lsx > 0.5f) s.pad_keys |= 1u << A_RIGHT;
+    if (lsx < -0.5f) s.pad_keys |= 1u << A_LEFT;
+    if (lsy > 0.5f) s.pad_keys |= 1u << A_UP;
+    if (lsy < -0.5f) s.pad_keys |= 1u << A_DOWN;
+    g_raw = pad;
+    s.r = held[A_R];
+    if (g_rumble_frames > 0 && --g_rumble_frames == 0) rumble(0, 0);
+    return s;
+}
+
+void rumble(float strength, int frames) {
+    sonypad::rumble(strength);
+    g_rumble_frames = frames > 0 ? static_cast<u32>(frames) : 0;
+    if (!g_set || g_pad < 0) return;
+    XINPUT_VIBRATION v;
+    WORD w = static_cast<WORD>(strength < 0 ? 0 : strength > 1 ? 65535 : strength * 65535);
+    v.wLeftMotorSpeed = w;
+    v.wRightMotorSpeed = w;
+    g_set(static_cast<DWORD>(g_pad), &v);
+}
+
+int actions() { return A_COUNT; }
+const char* action_label(int a) { return a >= 0 && a < A_COUNT ? kActionLabels[a] : ""; }
+std::string key_name(int a) { return a >= 0 && a < A_COUNT ? name_of_key(g_key[a]) : ""; }
+std::string pad_name(int a) {
+    if (a < 0 || a >= A_COUNT || !g_padbtn[a]) return "";
+    for (const Name& k : kPad)
+        if (k.code == g_padbtn[a]) return k.name;
+    return "";
+}
+bool key_bindable(int vk) { return !name_of_key(vk).empty(); }
+void bind_key(int a, int vk) {
+    if (a < 0 || a >= A_COUNT) return;
+    g_key[a] = key_bindable(vk) ? vk : 0;
+    pcsettings::set_text("keys", kActionNames[a], g_key[a] ? name_of_key(vk) : "None");
+}
+void bind_pad(int a, int button) {
+    if (a < 0 || a >= A_COUNT) return;
+    std::string n = "None";
+    for (const Name& k : kPad)
+        if (k.code == button && button) n = k.name;
+    g_padbtn[a] = n == "None" ? 0 : button;
+    pcsettings::set_text("pad", kActionNames[a], n);
+}
+u32 pad_raw() { return g_raw; }
+
+}  // namespace pcinput

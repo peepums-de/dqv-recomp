@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DQV Decomp Progress</title>
+<style>
+:root {
+  --bg: #0f1218; --panel: #171b24; --panel2: #1d2230; --line: #2a3142; --text: #e6e8ee; --dim: #8a93a6;
+  --done: #3fb27f; --new: #f2c14e; --asm: #e0703d; --lib: #4f86d9; --todo: #2a3142; --accent: #7aa2ff;
+}
+@media (prefers-color-scheme: light) {
+  :root { --bg: #f4f5f8; --panel: #ffffff; --panel2: #eef0f5; --line: #d9dde6; --text: #1b1f29; --dim: #5d6576;
+    --done: #2e9a69; --new: #d99a0b; --asm: #cc5a26; --lib: #3a6fc4; --todo: #dfe3eb; --accent: #3a63d6; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding: 20px 24px 8px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; }
+h1 { margin: 0; font-size: 22px; }
+h2 { font-size: 15px; margin: 22px 24px 10px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+.live { color: var(--dim); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--done); box-shadow: 0 0 0 0 var(--done); animation: pulse 2s infinite; }
+.dot.off { background: var(--asm); animation: none; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(63,178,127,.6); } 100% { box-shadow: 0 0 0 8px rgba(63,178,127,0); } }
+.wrap { padding: 0 24px; }
+.hero { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+.big { font-size: 40px; font-weight: 700; }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 28px; color: var(--dim); margin-top: 6px; }
+.stats b { color: var(--text); }
+.bar { position: relative; height: 14px; background: var(--todo); border-radius: 7px; overflow: hidden; display: flex; margin-top: 10px; }
+.bar > i { display: block; height: 100%; transition: width 1.2s ease; }
+.bar.thin { height: 8px; margin-top: 6px; }
+.c-done { background: var(--done); } .c-new { background: var(--new); } .c-asm { background: var(--asm); }
+.c-lib { background: var(--lib); } .c-todo { background: var(--todo); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--dim); margin-top: 10px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+.sessions { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.card.flash { animation: flash 1.6s ease; }
+@keyframes flash { 0% { border-color: var(--new); box-shadow: 0 0 0 3px rgba(242,193,78,.35); } 100% { border-color: var(--line); box-shadow: none; } }
+.card h3 { margin: 0; font-size: 16px; display: flex; justify-content: space-between; gap: 8px; }
+.chip { align-self: flex-start; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--panel2); color: var(--dim); white-space: nowrap; }
+.chip.work { color: var(--new); } .chip.idle { color: var(--dim); }
+.sub { color: var(--dim); font-size: 12px; margin-top: 2px; }
+.pct { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; }
+.pct b { font-size: 18px; }
+canvas.waffle { width: 100%; display: block; margin-top: 10px; border-radius: 4px; image-rendering: pixelated; }
+.wip { margin-top: 10px; font-size: 13px; }
+.wip .bar.thin { margin-top: 4px; }
+.wip .cellrow { display: flex; gap: 2px; margin-top: 5px; flex-wrap: wrap; }
+.wip .cellrow i { width: 7px; height: 7px; border-radius: 2px; background: var(--todo); }
+.wip .cellrow i.ok { background: var(--new); }
+.commits { margin: 8px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--dim); max-height: 96px; overflow: auto; }
+.commits li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.commits code { color: var(--accent); }
+.mods { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.mod { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+.mod:hover { border-color: var(--accent); }
+.mod .top { display: flex; justify-content: space-between; font-weight: 600; }
+.mod .sub { display: flex; justify-content: space-between; }
+.archived { color: var(--dim); font-size: 12px; margin: 10px 24px 0; }
+#detail { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; z-index: 10; }
+#detail.on { display: block; }
+.sheet { position: absolute; inset: 24px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; }
+.sheet header { border-bottom: 1px solid var(--line); padding: 14px 18px; align-items: center; }
+.close { margin-left: auto; background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 4px 12px; cursor: pointer; }
+.body { display: grid; grid-template-columns: minmax(280px, 38%) 1fr; flex: 1; min-height: 0; }
+.units, .ftable { overflow: auto; padding: 14px 18px; }
+.units { border-right: 1px solid var(--line); display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; }
+.unit { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 8px; padding: 6px 9px; cursor: pointer; font-size: 12px; min-width: 120px; flex: 1 1 auto; }
+.unit.sel { outline: 2px solid var(--accent); }
+.unit .n { font-weight: 600; word-break: break-all; }
+.unit .m { color: var(--dim); }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+.tools input, .tools select { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font: inherit; }
+.tools input { flex: 1; min-width: 160px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th { text-align: left; color: var(--dim); font-weight: 600; position: sticky; top: -14px; background: var(--bg); padding: 6px 6px; border-bottom: 1px solid var(--line); }
+td { padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.mono { font-family: ui-monospace, Consolas, monospace; white-space: nowrap; }
+td.name { word-break: break-all; }
+.pill { font-size: 11px; padding: 1px 7px; border-radius: 99px; color: #10141c; background: var(--c); white-space: nowrap; }
+.err { color: var(--asm); padding: 0 24px; }
+.kb { padding: 10px 18px; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.5; }
+.kb b { font-size: 14px; }
+tr.f { cursor: pointer; }
+tr.f:hover td { background: var(--panel); }
+tr.open td { background: var(--panel); }
+tr.d td { background: var(--panel2); color: var(--text); font-size: 12.5px; line-height: 1.5; padding: 8px 10px; }
+tr.d .none { color: var(--dim); }
+@media (max-width: 760px) {
+  .sessions { grid-template-columns: 1fr; }
+  .body { grid-template-columns: 1fr; grid-template-rows: 40% 1fr; }
+  .units { border-right: 0; border-bottom: 1px solid var(--line); }
+  .sheet { inset: 8px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>DQV Decomp</h1>
+  <div class="live"><span class="dot" id="dot"></span><span id="when">connecting</span></div>
+</header>
+<div class="wrap">
+  <div class="hero">
+    <div><span class="big" id="pct">0%</span> <span class="sub">of the game's ARM9 code decompiled (the main checkout)</span></div>
+    <div class="bar" id="bar"></div>
+    <div class="stats" id="stats"></div>
+    <div class="legend">
+      <span style="--c:var(--done)">Matched in C</span><span style="--c:var(--new)">New in a session</span>
+      <span style="--c:var(--asm)">In a C file, still asm (parked)</span><span style="--c:var(--lib)">Library from source</span>
+      <span style="--c:var(--todo)">Not decompiled</span>
+    </div>
+  </div>
+</div>
+<div class="err" id="err"></div>
+<h2>Sessions</h2>
+<div class="wrap"><div class="sessions" id="sessions"></div></div>
+<div class="archived" id="quiet"></div>
+<div class="archived" id="archived"></div>
+<h2>Modules</h2>
+<div class="wrap"><div class="mods" id="mods"></div></div>
+<div class="archived" id="empty"></div>
+<div style="height:30px"></div>
+
+<div id="detail"><div class="sheet">
+  <header><h1 id="dtitle"></h1><span class="sub" id="dsub"></span><button class="close" id="dclose">Close</button></header>
+  <div class="kb" id="dkb"></div>
+  <div class="body">
+    <div class="units" id="units"></div>
+    <div class="ftable">
+      <div class="tools">
+        <input id="q" placeholder="Search functions or files">
+        <select id="fs"><option value="">All</option><option value="1">Matched</option><option value="3">Asm (parked)</option>
+          <option value="4">Library</option><option value="0">Not decompiled</option></select>
+        <span class="sub" id="fcount"></span>
+      </div>
+      <table><thead><tr><th>Function</th><th>Address</th><th>Size</th><th>Status</th><th>File</th></tr></thead><tbody id="ftbody"></tbody></table>
+    </div>
+  </div>
+</div></div>
+
+<script>
+// The work in hand (tools/wip.py): the session's last compare, while its file is open
+function wipHtml(w) {
+  if (!w) return "";
+  const when = w.age < 60 ? "just now" : Math.round(w.age / 60) + " min ago";
+  if (w.kind === "bdiff")
+    return `<div class="sub">Working on <b>${esc(w.name || "")}</b> (${w.module}, ${fmtB(w.size || 0)}): ` +
+      `<b>${w.differ}</b> halfword${w.differ === 1 ? "" : "s"} still differ \u00b7 ${when}</div>`;
+  const file = (w.file || "").split("/").pop();
+  return `<div class="sub">Working on <b>${esc(file)}</b> (${w.module}): <b>${w.same}</b> of ${w.funcs} functions match ` +
+    `(${fmtB(w.same_bytes)} of ${fmtB(w.bytes)}) \u00b7 ${when}</div>` +
+    `<div class="bar thin"><i class="c-new" style="width:${w.bytes ? 100 * w.same_bytes / w.bytes : 0}%"></i></div>` +
+    (w.cells && w.cells.length <= 200 ? `<div class="cellrow">${[...w.cells].map(c => `<i class="${c === "1" ? "ok" : ""}"></i>`).join("")}</div>` : "");
+}
+
+const STATUS = ["Not decompiled", "Matched", "New", "Asm (parked)", "Library", "Left out (Nintendo)"];
+const VARS = ["--todo", "--done", "--new", "--asm", "--lib", "--todo"];
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmtB = n => n >= 1024 ? (n / 1024).toFixed(1) + " KB" : n + " B";
+const pct = (a, b) => b ? (100 * a / b) : 0;
+const hex = n => "0x" + n.toString(16).padStart(8, "0");
+const ago = t => { const s = Math.max(0, Date.now() / 1000 - t); return s < 90 ? Math.round(s) + " s ago" : s < 5400 ? Math.round(s / 60) + " min ago" : (s / 3600).toFixed(1) + " h ago"; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const prev = {};   // session branch -> {cells, new}
+let lastOk = 0;
+
+function bar(el, parts, total) {
+  el.innerHTML = parts.map(([v, cls]) => `<i class="${cls}" style="width:${pct(v, total)}%"></i>`).join("");
+}
+
+function waffle(canvas, cells, before) {
+  const n = cells.length; if (!n) return;
+  const w = canvas.clientWidth || 400, cell = n > 4000 ? 3 : n > 1500 ? 5 : 8, gap = cell > 4 ? 1 : 0;
+  const cols = Math.max(1, Math.floor(w / (cell + gap))), rows = Math.ceil(n / cols);
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(cols * (cell + gap) * dpr); canvas.height = Math.round(rows * (cell + gap) * dpr);
+  canvas.style.height = rows * (cell + gap) + "px";
+  const g = canvas.getContext("2d"); g.scale(dpr, dpr);
+  const col = VARS.map(css);
+  for (let i = 0; i < n; i++) {
+    const s = +cells[i], x = (i % cols) * (cell + gap), y = Math.floor(i / cols) * (cell + gap);
+    g.fillStyle = col[s]; g.fillRect(x, y, cell, cell);
+    if (before && before[i] !== cells[i] && s === 2) {  // matched since the last look: a ring
+      g.strokeStyle = css("--text"); g.lineWidth = 1; g.strokeRect(x + .5, y + .5, cell - 1, cell - 1);
+    }
+  }
+}
+
+function render(o) {
+  document.getElementById("pct").textContent = pct(o.done - o.asm + o.libs, o.total).toFixed(2) + "%";
+  bar(document.getElementById("bar"), [[o.done - o.asm, "c-done"], [o.asm, "c-asm"], [o.libs, "c-lib"]], o.total);
+  const f = o.modules.reduce((a, m) => (a.f += m.funcs, a.d += m.funcs_done, a.a += m.funcs_asm, a.l += m.funcs_lib, a.o += m.funcs_out, a), {f: 0, d: 0, a: 0, l: 0, o: 0});
+  document.getElementById("stats").innerHTML =
+    `<span><b>${fmtB(o.done - o.asm)}</b> of ${fmtB(o.total)} matched in C</span><span><b>${fmtB(o.asm)}</b> parked asm, not counted (${pct(o.asm, o.total).toFixed(1)}%)</span>` +
+    `<span><b>${fmtB(o.libs)}</b> libraries</span>` +
+    `<span><b>${f.d}</b> of ${f.f} functions matched</span><span><b>${f.a}</b> parked as asm</span>` +
+    `<span><b>${f.f - f.d - f.a - f.l - f.o}</b> to go</span>` +
+    `<span><b>${fmtB(o.total - o.done - o.libs)}</b> not decompiled yet (the grey at the end)</span>` +
+    `<span>${fmtB(o.out)} of Nintendo's encrypted code left out of the count</span>`;
+
+  // live sessions: lanes worked on in the last two hours; a card shows only the
+  // work in hand (the last compare or the files touched last), what is left in its
+  // lane, and its own recent commits
+  const box = document.getElementById("sessions");
+  const now = Date.now() / 1000;
+  const lanes = o.sessions.filter(s => !s.archived);
+  const live = lanes.filter(s => now - s.last < 2 * 3600);
+  const quiet = lanes.filter(s => now - s.last >= 2 * 3600);
+  if (!live.length) box.innerHTML = `<div class="sub">No session is working right now.</div>`;
+  else box.querySelectorAll(":scope > .sub").forEach(e => e.remove());
+  for (const id of [...box.children].map(c => c.dataset.branch)) if (id && !live.find(s => s.branch === id)) box.querySelector(`[data-branch="${id}"]`).remove();
+  for (const s of live) {
+    let card = box.querySelector(`[data-branch="${CSS.escape(s.branch)}"]`);
+    if (!card) {
+      card = document.createElement("div"); card.className = "card"; card.dataset.branch = s.branch;
+      card.innerHTML = `<h3><span class="t"></span><span class="chip"></span></h3><div class="sub w"></div>
+        <div class="wip"></div><div class="sub left"></div><ul class="commits"></ul>`;
+      box.appendChild(card);
+    }
+    const before = prev[s.branch];
+    if (before && s.commits.length && s.commits[0].hash !== before.top) { card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash"); }
+    card.querySelector(".t").textContent = s.label;
+    const idle = now - s.last, chip = card.querySelector(".chip");
+    chip.textContent = idle < 600 ? `working · ${ago(s.last)}` : `quiet · ${ago(s.last)}`;
+    chip.className = "chip " + (idle < 600 ? "work" : "idle");
+    card.querySelector(".w").textContent = `branch ${s.branch} · lane: ${s.lane.join(", ")}`;
+    const recent = s.touched.filter(t => now - t.time < 2 * 3600);
+    const touched = recent.length
+      ? `<div class="sub">Last touched: ${recent.map(t => `<b>${esc(t.file.split("/").pop())}</b> (${ago(t.time)})`).join(", ")}</div>` : "";
+    card.querySelector(".wip").innerHTML = (s.wip ? wipHtml(s.wip) : "") + touched;
+    const L = s.left;
+    card.querySelector(".left").innerHTML = `Left in the lane: <b>${L.asm}</b> parked (${fmtB(L.asm_bytes)})` +
+      (L.todo ? `, <b>${L.todo}</b> not decompiled (${fmtB(L.todo_bytes)})` : "");
+    card.querySelector(".commits").innerHTML = s.commits.length
+      ? s.commits.map(c => `<li><code>${c.hash}</code> ${esc(c.msg)} <span>(${ago(c.time)})</span></li>`).join("")
+      : `<li>No commits in the last 12 hours.</li>`;
+    prev[s.branch] = {top: s.commits.length ? s.commits[0].hash : ""};
+  }
+  document.getElementById("quiet").textContent = quiet.length
+    ? "Quiet for over two hours: " + quiet.map(s => `${s.label} (${ago(s.last)})`).join(", ") : "";
+  const arch = o.sessions.filter(s => s.archived);
+  document.getElementById("archived").textContent = arch.length ? "Finished and merged (kept as archives): " + arch.map(s => s.branch).join(", ") : "";
+
+  const empty = o.modules.filter(m => !m.total).map(m => m.name);
+  document.getElementById("empty").textContent = empty.length ? `Not shown: ${empty.length} overlays with no code (${empty.join(", ")}).` : "";
+  document.getElementById("mods").innerHTML = o.modules.filter(m => m.total).map(m => {
+    const p = pct(m.done - m.asm + m.libs, m.total);  // as the headline: game code in C and libraries
+    return `<div class="mod" data-m="${m.name}"><div class="top"><span>${m.name}</span><span>${p.toFixed(1)}%</span></div>
+      <div class="bar thin"><i class="c-done" style="width:${pct(m.done - m.asm, m.total)}%"></i><i class="c-asm" style="width:${pct(m.asm, m.total)}%"></i><i class="c-lib" style="width:${pct(m.libs, m.total)}%"></i></div>
+      <div class="sub"><span>${m.funcs_done}/${m.funcs} functions${m.funcs_asm ? ` · ${m.funcs_asm} asm (${fmtB(m.asm)})` : ""}</span><span>${fmtB(m.total - m.done + m.asm - m.libs)} left</span></div></div>`;
+  }).join("");
+}
+
+async function poll() {
+  try {
+    const r = await fetch("/api/overview", {cache: "no-store"});
+    const o = await r.json();
+    if (o.error) throw new Error(o.error);
+    render(o); lastOk = Date.now(); document.getElementById("err").textContent = "";
+  } catch (e) { document.getElementById("err").textContent = "Can't reach the dashboard server: " + e.message; }
+  const fresh = Date.now() - lastOk < 15000;
+  document.getElementById("dot").className = "dot" + (fresh ? "" : " off");
+  document.getElementById("when").textContent = lastOk ? "live, updated " + new Date(lastOk).toLocaleTimeString() : "connecting";
+  setTimeout(poll, 5000);
+}
+
+// ---- a module's files and functions
+let detail = null, unitSel = null;
+async function openModule(name) {
+  const r = await fetch("/api/module?m=" + encodeURIComponent(name), {cache: "no-store"});
+  detail = await r.json(); unitSel = null;
+  if (detail.error) return;
+  const m = detail.module;
+  document.getElementById("dtitle").textContent = m.name + (detail.kb.title ? ": " + detail.kb.title : "");
+  document.getElementById("dkb").innerHTML = (detail.kb.summary ? esc(detail.kb.summary) : `<span class="sub">No summary yet (docs/kb/modules.json).</span>`) +
+    `<div class="sub">${detail.described} of ${detail.funcs.length} functions described. Click a function for what it does.</div>`;
+  document.getElementById("dsub").textContent = `${pct(m.done - (m.asm || 0), m.total).toFixed(1)}% matched in C (${pct(m.asm || 0, m.total).toFixed(1)}% parked asm, not counted) · ${m.funcs_done}/${m.funcs} functions matched · ${m.units_src} source files · ${fmtB(m.total - m.done + (m.asm || 0) - m.libs)} left`;
+  const per = {};
+  for (const f of detail.funcs) if (f.unit) (per[f.unit] = per[f.unit] || []).push(f);
+  document.getElementById("units").innerHTML = detail.units.map((u, i) => {
+    const lib = u.path.startsWith("libs/"), c = lib ? "--lib" : u.asm ? "--asm" : u.path.startsWith("src/") ? "--done" : "--todo";
+    return `<div class="unit" style="--c:var(${c})" data-u="${esc(u.path)}"><div class="n">${esc(u.path.split("/").pop())}</div>
+      <div class="m">${esc(u.path.split("/").slice(0, -1).join("/"))}</div>
+      <div class="m">${fmtB(u.size)} · ${u.funcs} functions${u.asm ? ` · ${u.asm} asm` : ""}${u.complete ? "" : " · not complete"}</div></div>`;
+  }).join("") || `<div class="sub">No files delinked in this module yet.</div>`;
+  document.getElementById("detail").classList.add("on");
+  table();
+}
+function table() {
+  if (!detail) return;
+  const q = document.getElementById("q").value.toLowerCase(), st = document.getElementById("fs").value;
+  const rows = detail.funcs.filter(f => (!unitSel || f.unit === unitSel) && (st === "" || String(f.status) === st) &&
+    (!q || f.name.toLowerCase().includes(q) || f.raw.toLowerCase().includes(q) || (f.unit || "").toLowerCase().includes(q) || hex(f.addr).includes(q)));
+  document.getElementById("fcount").textContent = `${rows.length} functions${unitSel ? " in " + unitSel.split("/").pop() : ""}`;
+  document.getElementById("ftbody").innerHTML = rows.slice(0, 1500).map(f =>
+    `<tr class="f" data-a="${f.addr}"><td class="name" title="${esc(f.raw)}">${esc(f.name)}</td><td class="mono">${hex(f.addr)}</td><td class="mono">${f.size}</td>
+     <td><span class="pill" style="--c:var(${VARS[f.status]})">${STATUS[f.status]}</span></td><td class="name">${esc(f.unit || "")}</td></tr>`).join("");
+}
+document.getElementById("mods").addEventListener("click", e => { const m = e.target.closest(".mod"); if (m) openModule(m.dataset.m); });
+document.getElementById("units").addEventListener("click", e => {
+  const u = e.target.closest(".unit"); if (!u) return;
+  unitSel = unitSel === u.dataset.u ? null : u.dataset.u;
+  document.querySelectorAll(".unit").forEach(x => x.classList.toggle("sel", x.dataset.u === unitSel)); table();
+});
+// a function's description: a row under it, opened and closed by a click
+document.getElementById("ftbody").addEventListener("click", e => {
+  const tr = e.target.closest("tr.f"); if (!tr) return;
+  const next = tr.nextElementSibling;
+  if (next && next.classList.contains("d")) { next.remove(); tr.classList.remove("open"); return; }
+  const f = detail.funcs.find(x => x.addr === +tr.dataset.a); if (!f) return;
+  const d = document.createElement("tr"); d.className = "d";
+  d.innerHTML = `<td colspan="5">${f.desc ? esc(f.desc) : `<span class="none">Not described yet.</span>`}` +
+    `<div class="sub">${esc(f.raw)} · ${f.mode} · ${f.size} bytes</div></td>`;
+  tr.after(d); tr.classList.add("open");
+});
+document.getElementById("q").addEventListener("input", table);
+document.getElementById("fs").addEventListener("change", table);
+document.getElementById("dclose").addEventListener("click", () => document.getElementById("detail").classList.remove("on"));
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("detail").classList.remove("on"); });
+poll();
+</script>
+</body>
+</html>

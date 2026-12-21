@@ -1,0 +1,11 @@
+# The Thor native build's test harness (docs/THOR_NATIVE.md): the same ARM
+# code as the APK's library, built for 32-bit ARM Linux and run under
+# Docker's ARM emulation, drawing with Mesa's software OpenGL ES.
+# An ARM (armel, soft-float calls as on Android) Debian: its libraries are
+# what the harness links against (copied out to ref/armel) and runs with.
+#   docker build --platform linux/arm/v5 -t dq5-armtest -f docker/Dockerfile.armtest docker
+FROM arm32v5/debian:bookworm
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      libc6-dev libstdc++-12-dev libgcc-12-dev \
+      libegl1 libgles2 libgl1-mesa-dri libegl-dev libgles-dev zlib1g-dev && \
+    rm -rf /var/lib/apt/lists/*

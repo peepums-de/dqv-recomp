@@ -1,0 +1,240 @@
+    .text       start:0x0216f200 end:0x0217dc88 kind:code align:32
+    .rodata     start:0x0217dc88 end:0x0217e3a8 kind:rodata align:4
+    .init       start:0x0217e3a8 end:0x0217ef1c kind:code align:4
+    .ctor       start:0x0217ef1c end:0x0217ef24 kind:rodata align:4
+    .data       start:0x0217ef40 end:0x02182f00 kind:data align:32
+    .bss        start:0x02182f00 end:0x02186960 kind:bss align:32
+
+src/ov019/TownMenu_OPERATION/TownMenu_OPERATION_SETTING.cpp:
+    complete
+    .text start:0x021765ac end:0x021768a4
+    .data start:0x0218014c end:0x021801b0
+
+src/ov019/MenuTemplate/MenuTemplate_town.cpp:
+    complete
+    .text start:0x02171338 end:0x021715b4
+    .data start:0x0217f03c end:0x0217f5a0
+
+src/ov019/data/ChurchMessageData.cpp:
+    complete
+    .text start:0x0217d810 end:0x0217d864
+    .data start:0x02182eb4 end:0x02182ee0
+    .bss start:0x02186730 end:0x0218695c
+
+src/ov019/DqvSpecialtyRequestMenu.cpp:
+    complete
+    .text start:0x0217d864 end:0x0217dc88
+    .data start:0x02182ee0 end:0x02182f00
+
+src/ov019/DqvMoneyMenu.cpp:
+    complete
+    .text start:0x0216f204 end:0x0216f228
+    .data start:0x0217ef40 end:0x0217ef5c
+
+src/ov019/DqvMemberNameMenu.cpp:
+    complete
+    .text start:0x0216f228 end:0x0216f370
+    .data start:0x0217ef5c end:0x0217ef78
+
+src/ov019/DqvHeroNameMenu.cpp:
+    complete
+    .text start:0x0216f370 end:0x0216f494
+    .data start:0x0217ef78 end:0x0217ef94
+
+src/ov019/TownMenuMapCaption/TownMenuMapCaption.cpp:
+    complete
+    .text start:0x021742b8 end:0x02174334
+    .data start:0x02180048 end:0x021800a4
+
+src/ov019/menu/MenuDataCommon.cpp:
+    complete
+    .text start:0x02178bd8 end:0x02178d6c
+    .rodata start:0x0217de50 end:0x0217de98
+
+src/ov019/MenuTemplate/MenuTemplate_materiel.cpp:
+    complete
+    .text start:0x0217ce70 end:0x0217d800
+    .data start:0x02181ffc end:0x02182eb4
+    .bss start:0x02186728 end:0x02186730
+
+src/ov019/menu/MaterielMenuScreens.cpp:
+    complete
+    .text start:0x0217be3c end:0x0217c5ac
+    .rodata start:0x0217e340 end:0x0217e3a8
+    .data start:0x02181ce4 end:0x02181ffc
+
+src/ov019/menu/DqvMeisanhinLookup.cpp:
+    complete
+    .text start:0x02178d6c end:0x02178ff8
+    .rodata start:0x0217de98 end:0x0217dec8
+
+src/ov019/menu/DqvMenuSelection.cpp:
+    complete
+    .text start:0x0217d800 end:0x0217d810
+
+src/ov019/TownMenuPlayerControl/TownMenuPlayerControl.cpp:
+    complete
+    .text start:0x021747ec end:0x02174b68
+
+src/ov019/MaterielMenuPlayerControl/MaterielMenuPlayerControl.cpp:
+    complete
+    .text start:0x0217c5ac end:0x0217c5c4
+    .bss start:0x021866f0 end:0x02186704
+
+src/ov019/TownMenu_ITEM/TownMenuItemSelectTargetChara.cpp:
+    complete
+    .text start:0x02170ff0 end:0x0217117c
+    .data start:0x0217f004 end:0x0217f020
+
+src/ov019/TownMenu_ITEM/TownMenuItemSelectTargetItem.cpp:
+    complete
+    .text start:0x0217117c end:0x02171338
+    .data start:0x0217f020 end:0x0217f03c
+
+src/ov019/TownMenu_ITEM/TownMenu_ITEM_EQUIPCHECK.cpp:
+    complete
+    .text start:0x02170e04 end:0x02170ff0
+    .data start:0x0217efe8 end:0x0217f004
+
+src/ov019/TownMenu_ITEM/TownMenu_ITEM_CHECKTARGET.cpp:
+    complete
+    .text start:0x021708cc end:0x02170e04
+    .data start:0x0217efcc end:0x0217efe8
+
+src/ov019/TownMenu_ITEM/TownMenuItemSelectCommand.cpp:
+    complete
+    .text start:0x0216f494 end:0x0216fbe4
+    .data start:0x0217ef94 end:0x0217efb0
+
+src/ov019/TownMenu_ROOT/TownMenu_ROOT.cpp:
+    complete
+    .text start:0x02174b68 end:0x02174dac
+    .data start:0x021800c0 end:0x021800dc
+
+src/ov019/DqvEquipMemberMenu.cpp:
+    complete
+    .text start:0x02175d10 end:0x02175dfc
+    .data start:0x02180114 end:0x02180130
+
+src/ov019/TownMenu_MAGIC/TownMenu_MAGIC_ROOT.cpp:
+    complete
+    .text start:0x0217766c end:0x021777e8
+    .data start:0x02180220 end:0x0218023c
+
+src/ov019/TownMenu_STATUS/TownMenu_STATUS.cpp:
+    complete
+    .text start:0x021789cc end:0x02178bd8
+    .data start:0x021802ac end:0x021802c8
+
+src/ov019/TownMenu_ITEM/TownMenuItemSelectChara.cpp:
+    complete
+    .text start:0x02178250 end:0x021784dc
+    .data start:0x02180274 end:0x02180290
+
+src/ov019/TownMenu_ITEM/TownMenuItemUseManager.cpp:
+    complete
+    .text start:0x02178988 end:0x021789cc
+
+src/ov019/TownMenu_OPERATION/TownMenu_OPERATION_SHIFT_PARTY.cpp:
+    complete
+    .text start:0x021768a4 end:0x02176cf8
+    .rodata start:0x0217de30 end:0x0217de38
+    .data start:0x021801b0 end:0x021801cc
+
+src/ov019/DqvItemSortMenu.cpp:
+    complete
+    .text start:0x02176cf8 end:0x0217700c
+    .data start:0x021801cc end:0x021801e8
+
+src/ov019/TownMenu_OPERATION/TownMenu_OPERATION_TACTICS.cpp:
+    complete
+    .text start:0x0217700c end:0x021772f8
+    .rodata start:0x0217de38 end:0x0217de50
+    .data start:0x021801e8 end:0x02180204
+
+src/ov019/TownMenu_MAGIC/TownMenu_MAGIC_CHARSELECT.cpp:
+    complete
+    .text start:0x02177de0 end:0x02178250
+    .data start:0x02180258 end:0x02180274
+
+src/ov019/TownMenu_MAGIC/TownMenu_MAGIC_MOVE.cpp:
+    complete
+    .text start:0x021772f8 end:0x0217766c
+    .data start:0x02180204 end:0x02180220
+
+src/ov019/DqvMagicSpellMenu.cpp:
+    complete
+    .text start:0x021777e8 end:0x02177de0
+    .data start:0x0218023c end:0x02180258
+
+src/ov019/TownMenu_ITEM/TownMenu_ITEM_USE.cpp:
+    complete
+    .text start:0x02174dac end:0x02175620
+    .rodata start:0x0217de10 end:0x0217de30
+    .data start:0x021800dc end:0x021800f8
+
+src/ov019/TownMenu_ITEM/DqvItemUseMenu.cpp:
+    complete
+    .text start:0x0216fbe4 end:0x021708cc
+    .rodata start:0x0217dc88 end:0x0217dcb0
+    .data start:0x0217efb0 end:0x0217efcc
+
+src/ov019/TownMenu_OPERATION/TownMenu_OPERATION_ROOT.cpp:
+    complete
+    .text start:0x02175620 end:0x02175d10
+    .data start:0x021800f8 end:0x02180114
+
+src/ov019/TownMenu_OPERATION/TownMenu_OPERATION_EQUIP.cpp:
+    complete
+    .text start:0x02175dfc end:0x021765ac
+    .data start:0x02180130 end:0x0218014c
+
+src/ov019/TownMenuItemSelectItem/TownMenuItemSelectItem.cpp:
+    complete
+    .text start:0x021784dc end:0x02178988
+    .data start:0x02180290 end:0x021802ac
+
+src/ov019/TownMenu_PARTY_TALK.cpp:
+    complete
+    .text start:0x02174334 end:0x021747ec
+    .rodata start:0x0217ddf0 end:0x0217de10
+    .data start:0x021800a4 end:0x021800c0
+
+src/ov019/MaterielMenu_WINDOW_MANAGER.cpp:
+    complete
+    .text start:0x0217c5c4 end:0x0217ce70
+    .bss start:0x02186704 end:0x02186728
+
+src/ov019/UnkTownMenuDraw/TownMenuScreens.cpp:
+    complete
+    .text start:0x02172ef0 end:0x021742b8
+    .rodata start:0x0217ddb8 end:0x0217ddf0
+
+src/ov019/UnkTownMenuDraw/TownMenuDraw.cpp:
+    complete
+    .text start:0x021715b4 end:0x02172ef0
+    .rodata start:0x0217dcb0 end:0x0217ddb8
+    .data start:0x0217f5b8 end:0x02180048
+
+src/ov019/ov019_entry.cpp:
+    complete
+    .text start:0x0216f200 end:0x0216f204
+
+src/ov019/MenuInstances/TownMenuInstances.cpp:
+    complete
+    .init start:0x0217e3a8 end:0x0217e698
+    .ctor start:0x0217ef1c end:0x0217ef20
+    .data start:0x0217f5a0 end:0x0217f5b8
+    .bss start:0x02182f00 end:0x02183dc8
+
+src/ov019/MenuInstances/MaterielMenuInstances.cpp:
+    complete
+    .init start:0x0217e698 end:0x0217ef1c
+    .ctor start:0x0217ef20 end:0x0217ef24
+    .bss start:0x02183dfc end:0x021866f0
+
+src/ov019/menu/MaterielMenuDraw.cpp:
+    complete
+    .text start:0x02178ff8 end:0x0217be3c
+    .rodata start:0x0217dec8 end:0x0217e340
+    .data start:0x021802c8 end:0x02181ce4

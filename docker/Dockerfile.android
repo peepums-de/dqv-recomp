@@ -1,0 +1,11 @@
+# Android build image: clang for armeabi-v7a (the sysroot of an
+# Android NDK r29 mounted at /opt/e3ds-android) and the SDK tools to
+# package an APK.
+#   docker build -t dq5-android -f docker/Dockerfile.android docker
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update -qq && apt-get install -y -qq clang lld llvm cmake ninja-build make python3 \
+        openjdk-17-jdk-headless aapt apksigner zipalign android-sdk-build-tools \
+        android-sdk-platform-23 dalvik-exchange zip unzip \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /dq5

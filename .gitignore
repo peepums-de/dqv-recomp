@@ -1,0 +1,33 @@
+# Game content: never committed (your ROM, the BIOS, what dsd extracts, HD packs)
+orig/
+extract/
+*.nds
+*.bin
+*.rom
+hd/
+# saves and save states
+*.sav
+*.dsv
+# signing keys and their passwords
+*.jks
+*.keystore
+*.p12
+*.pass
+keys/
+# Downloaded tools (compilers, dsd, rcheevos, the ARM test sysroot) and build output
+tools/*.exe
+tools/mwccarm/
+build/
+ref/
+build.ninja
+.ninja_*
+objdiff.json
+out/
+*.apk
+__pycache__/
+*.pyc
+# local work: scratch files, editor and agent settings
+scratch/
+.claude/
+.opencode/
+.vscode/

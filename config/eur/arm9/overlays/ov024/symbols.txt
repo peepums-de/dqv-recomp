@@ -1,0 +1,16 @@
+_ZN14DqvTagModeMenu9menuSetupEv kind:function(thumb,size=0x18) addr:0x02186980
+_ZN14DqvTagModeMenu11menuExecuteEv kind:function(thumb,size=0xc) addr:0x02186998
+_ZN14DqvTagModeMenu8menuDrawEv kind:function(thumb,size=0x26) addr:0x021869a4
+_ZN14DqvTagModeMenu10menuUpdateEv kind:function(thumb,size=0x14) addr:0x021869cc
+_ZN14DqvTagModeMenu12checkMessageEv kind:function(thumb,size=0xb0) addr:0x021869e0
+_ZN14DqvTagModeMenu8execModeEv kind:function(thumb,size=0x5c) addr:0x02186a90
+_ZN14DqvTagModeMenu9execInputEv kind:function(thumb,size=0x80) addr:0x02186aec
+_ZN14DqvTagModeMenu13selectCommandEv kind:function(thumb,size=0x80) addr:0x02186b6c
+_ZN20DqvTagModeResultMenu9menuSetupEv kind:function(thumb,size=0x14) addr:0x02186bec
+_ZN20DqvTagModeResultMenu11menuExecuteEv kind:function(thumb,size=0x2) addr:0x02186c00
+_ZN20DqvTagModeResultMenu8menuDrawEv kind:function(thumb,size=0x2) addr:0x02186c04
+_ZN20DqvTagModeResultMenu10menuUpdateEv kind:function(thumb,size=0x14) addr:0x02186c08
+_ZN20DqvTagModeResultMenu8execModeEv kind:function(thumb,size=0xa0) addr:0x02186c1c
+_ZN20DqvTagModeResultMenu12checkMessageEv kind:function(thumb,size=0x180) addr:0x02186cbc
+_ZTV14DqvTagModeMenu kind:data(any) addr:0x02186e40
+_ZTV20DqvTagModeResultMenu kind:data(any) addr:0x02186e5c

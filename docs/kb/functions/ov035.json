@@ -1,0 +1,18 @@
+{
+ "0x02186980": "Sets up the local specialty window when it opens: looks up which town the player is in and which specialty it sells, then picks the starting state. If the town has a specialty it waits for a tap to take it (some special goods also start a sound); if not, it opens a message saying so (or one with a yes/no question when on the other kind of map).",
+ "0x02186a84": "Each frame, runs the touch screen button handling for this window (the shared 'materiel' menu animation).",
+ "0x02186a90": "Draws the town's specialty on screen, unless a message box is open and already covering it.",
+ "0x02186ab4": "The window's main update. Waits out a short delay of 15 frames if one is running, lets an open message box take yes/no answers first, and otherwise waits for the player to tap the specialty, then either closes the window or asks whether to take it.",
+ "0x02186b8c": "Handles a yes answer, depending on the current state: moves on to the next question, gives the specialty to the player (adds it to the bag, marks the town's specialty as taken and shows a message), or goes on to the screen for picking which party member holds the item, or closes the window.",
+ "0x02186c88": "Handles a no answer, depending on the current state: one case goes back to the question about taking the specialty, the others restart the town music when it was changed for a special good and then close the window.",
+ "0x02186d04": "Sets up the specialty catalogue's detail page when it opens: puts the touch buttons in place with no visible cursor and starts on the page the player last looked at.",
+ "0x02186d4c": "Each frame, runs the touch screen button handling for the catalogue page (the shared 'materiel' menu animation).",
+ "0x02186d58": "Draws the catalogue's detail pages.",
+ "0x02186d68": "Handles input on the catalogue's detail pages: remembers which page the player is on, and when a page is chosen, closes this view and opens the goods list, on the second list page for pages 16 and up. Always asks for a redraw.",
+ "0x02186de0": "Sets up the catalogue's goods list when it opens: puts the cursor on the last chosen item and the list on the last viewed page, laid out as 2 columns by 8 rows over 28 goods.",
+ "0x02186e28": "Each frame, runs the touch screen button handling for the goods list, limiting the cursor to the number of goods on the current page (16 per page, so fewer on the last).",
+ "0x02186e4c": "Draws the goods list and its cursor, unless a message box is open.",
+ "0x02186e78": "Handles input on the goods list. An open message closes on confirm or cancel. Otherwise it remembers the chosen item and page; confirm shows the item's description message (or opens the detail pages when messages are off), and cancel closes the catalogue. Asks for a redraw.",
+ "0x02186f18": "Tells whether the player has collected the specialty at a given position in the catalogue (0 to 27). Each position is tied to one item number, and the answer comes from that item's collected flag.",
+ "0x0218708c": "Opens a message box describing the chosen specialty, using one text if the player has already collected it and another if not."
+}

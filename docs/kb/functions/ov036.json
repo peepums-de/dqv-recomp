@@ -1,0 +1,15 @@
+{
+ "0x02186980": "Sets the load menu up when it opens: the three item lists (main choices, adventure log slots, the quick-save yes/no), the starting state, the game's language, and whether a quick save (suspended game) exists, which adds a fourth choice.",
+ "0x02186a08": "Each frame, runs the item list for the current screen: the main choices (three, or four with a quick save), the adventure log slots, and the quick save's yes/no.",
+ "0x02186a40": "Draws the current screen: the main choices in their frame, or the three adventure log slots (hero's name, chapter, level, town and play time) under the chosen action, or the quick save's summary with its yes/no.",
+ "0x02186c4c": "The menu's main update. Waits out short delays and a 30-frame start, lets an open message handle input first, then runs the step for the current state: reading the logs, choosing one, writing a new log, loading one, deleting one, or resuming a quick save.",
+ "0x02186ea8": "Handles the player's answer while a message is open: confirm starting a new adventure (on to name entry), confirm a deletion, and close finished messages. Returns whether a message took the frame.",
+ "0x02186ff4": "Handles input on the main choices (continue, quick save, new adventure, delete) and moves on to reading the adventure logs in that mode; with no save memory found it ends the menu.",
+ "0x021870d4": "Handles the quick save's yes/no: yes resumes the suspended game, no or cancel goes back to the main choices.",
+ "0x02187120": "Handles input on the adventure log slots: an empty slot when continuing asks to start a new one, a used slot when starting new asks before overwriting, and deleting asks to confirm with the slot's details.",
+ "0x021872b4": "Reads the three adventure logs from save memory into the menu's slots (name, chapter, level, town, time, type), notes the first empty one and the most recent one, and puts the cursor on the right slot for the chosen action.",
+ "0x021873b4": "Deletes the chosen adventure log from save memory.",
+ "0x021873c4": "Starts a new game in the chosen slot: resets the party, play time and unique IDs, sets the first town, and writes a new adventure log.",
+ "0x02187404": "Moves the menu to another state; going to name entry closes this menu and opens the name entry.",
+ "0x0218742c": "Closes the message window once the player has answered it, and asks for a redraw."
+}

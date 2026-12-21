@@ -1,0 +1,16 @@
+{
+ "0x02186980": "Sets up the tag mode menu when it opens: a touch list of choices with a cancel option, the cursor on the first choice, and the starting state.",
+ "0x02186998": "Each frame, runs the menu's list of choices so the cursor and touches are read.",
+ "0x021869a4": "Draws the menu: in the state where the choices are shown, it draws the list of choices, and in the state that shows the saved record, it draws that record's screen.",
+ "0x021869cc": "The menu's main update. Lets the message window handle things first, and only when it has nothing pending runs the step for the current state.",
+ "0x021869e0": "Handles the message window for the menu. It closes a finished message once answered, and otherwise opens the right message for the state: the intro that leads to the choices, a note that no record exists, or the explanation text. Returns 1 when the menu itself may act this frame.",
+ "0x02186a90": "Runs the current state: while the choices are showing and the intro message is waiting, it reads the player's input, and while the record screen is showing, a confirm, cancel or similar button press returns to the main state.",
+ "0x02186aec": "Handles input on the four choices: confirm runs the chosen command, cancel closes the menu and its window, and up or down at the ends of the list wraps the cursor around to the other end.",
+ "0x02186b6c": "Carries out the chosen command: start tag mode (closes the menu and starts the wireless pass-by feature), view the report of what was collected (or a note that nothing has been), read the explanation, or quit.",
+ "0x02186bec": "Sets up the tag mode result menu: clears the item position, the flags for results and received items, and the starting state.",
+ "0x02186c00": "Does nothing; this menu has no per-frame execute step.",
+ "0x02186c04": "Does nothing; this menu draws nothing of its own, since it only shows messages.",
+ "0x02186c08": "The result menu's main update. Lets the message window handle things first, and only then runs the step for the current state.",
+ "0x02186c1c": "Runs the result menu's steps. At the start it checks whether anyone was met during tag mode to pick the right message, and whether any items were received. Later it skips to the next received item to announce, and at the end it closes the menu and opens another menu (seems to be the next town menu).",
+ "0x02186cbc": "Handles the messages of the result menu. It tells the player how many people they passed (seems to be the count of tag partners), and then, if items were received, announces them one at a time, with the amount, adding each to the party's bag. A final message closes the sequence."
+}

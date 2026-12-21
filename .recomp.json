@@ -1,0 +1,22 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Dragon Quest V: Hand of the Heavenly Bride",
+  "system": "NDS",
+  "type": "port",
+  "original": {
+    "region": "EUR",
+    "sha1": "2b9c82283776026d931075de8b87994cd0ee948e"
+  },
+  "project": "Dragon Quest V Recompiled",
+  "status": "in-progress",
+  "targets": ["Windows", "Android"],
+  "toolchain": "clang (llvm-mingw, Android NDK), OpenGL",
+  "started": "2026-10-20",
+  "approach": "A matching decompilation of the whole ARM9 program, compiled a second time natively with a layer standing in for the DS hardware. No emulator.",
+  "maintainers": [
+    { "name": "peepums-de", "link": "https://github.com/peepums-de" }
+  ],
+  "help": ["Testers"],
+  "tags": ["decompilation", "widescreen", "dual-screen", "ayn-thor", "retroachievements"],
+  "notes": "Early tester builds for Windows and Android, made first for the AYN Thor. The source also rebuilds the retail ROM byte for byte. Widescreen 3D view, HD windows and text, a world map viewer, a setup wizard that takes your own ROM, and casual RetroAchievements."
+}

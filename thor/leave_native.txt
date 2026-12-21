@@ -1,0 +1,5 @@
+# The Thor's native build: globals left at clang's own address instead of
+# their retail one (tools/thor_irfix.py), one demangled name a line.
+# A global whose size here differs from retail's cannot sit at its retail
+# address (tools/thor_linkprep.py reports them).
+g_MPExchangePart   # 0x14 bytes bigger in clang (the wireless exchange)

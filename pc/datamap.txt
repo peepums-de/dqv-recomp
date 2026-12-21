@@ -1,0 +1,10 @@
+# PC build: native data symbols whose name differs from the matching build's
+# (tools/pc_objfix.py). native-demangled  retail-name
+# A pc/game/ copy that stands for its original: copy  original-source
+# A pc/game/ stand-in for a module's code not decompiled yet (tools/pc_common.py
+# standins): stand-in  @module  retail-.ctor-slot
+dssrand::state_ dssrand::dssrand
+pc/game/Random.cpp src/main/dss/Random.cpp
+defaultSpeed_0212c630 defaultSpeed
+# 2026-11-12: superseded, src/ov000/btl/BattleExecVictory.cpp is in the build now (the stand-in is parked in its file)
+# pc/game/BattleExecVictory_pc.cpp @ov000 0x0213ce34

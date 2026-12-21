@@ -1,0 +1,3 @@
+{
+ "0x0216f200": "Returns the overlay's 48 KB tile buffer, a work area other code borrows while this overlay is loaded."
+}

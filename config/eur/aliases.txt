@@ -1,0 +1,69 @@
+# Names the link gives to places inside a decompiled object (tools/configure.py
+# writes "NAME = BASE + OFFSET;" into the linker script). DQV's code reaches
+# members of a large global through pool words with the member's offset, and
+# files decompiled before the object was have their own names for them.
+# Format: NAME BASE OFFSET
+# data_020d4478 (DqvStageFlags, src/main/global/DqvStageFlags.cpp)
+data_020d45f8 data_020d4478 0x180
+data_020d4608 data_020d4478 0x190
+data_020d4620 data_020d4478 0x1a8
+data_020d462c data_020d4478 0x1b4
+data_020d4638 data_020d4478 0x1c0
+data_020d4678 data_020d4478 0x200
+data_020d467c data_020d4478 0x204
+data_020d4680 data_020d4478 0x208
+data_020d4684 data_020d4478 0x20c
+data_020d46f8 data_020d4478 0x280
+# data_020a10f8 (DqvGameStart, src/main/global/DqvGameStart.cpp)
+data_020a13f8 data_020a10f8 0x300
+# data_020f3348 (DqvUnk020f3348, src/main/global/DqvUnk020f3348.cpp)
+data_020f33c8 data_020f3348 0x80
+# status::data_020de710 (DqvActionMessageData, DqvActionCheck.cpp): its unk_04 as DqvActionEffectExec.cpp reaches it
+data_020de714 _ZN6status13data_020de710E 0x4
+# data_020f0cd0 (the rails' object pairs, src/main/cmn/DqvTownRails.cpp): fields of pair 0 a parked function names
+data_020f0cd8 data_020f0cd0 0x8
+data_020f0cdc data_020f0cd0 0xc
+data_020f0ce0 data_020f0cd0 0x10
+# data_020f0ed8 (DqvMuseum020f0ed8, src/main/global/DqvMuseum.cpp): its town_ and the points from 0x1F00
+data_020f2490 data_020f0ed8 0x15b8
+data_020f2dd8 data_020f0ed8 0x1f00
+data_020d7974 _ZN3cmn18DqvPartyActionBase8s_memberE 0x20
+data_020d7978 _ZN3cmn18DqvPartyActionBase8s_memberE 0x24
+# the world map's grid widths (ov005's DqvFieldGridSize, src/ov005/fld/DqvFieldBattleTables.cpp): main's
+# encounter tile lookups (src/main/encount/EncountLookup.cpp) read them as ints of their own
+fieldGridWidth18 fieldGridSize18 0x4
+fieldGridWidth1c fieldGridSize1c 0x4
+fieldGridWidth20 fieldGridSize20 0x4
+fieldGridWidth24 fieldGridSize24 0x4
+fieldGridWidth28 fieldGridSize28 0x4
+fieldGridWidth10 fieldGridSize10 0x4
+fieldGridWidth14 fieldGridSize14 0x4
+# data_020dc07c (DqvUnk020dc07c, src/main/global/DqvSugorokuState.cpp): the sugoroku state's members
+data_020dc090 data_020dc07c 0x14
+data_020dc094 data_020dc07c 0x18
+data_020de0fc data_020dc07c 0x2080
+data_020de114 data_020dc07c 0x2098
+data_020de27c data_020dc07c 0x2200
+data_020de2f8 data_020dc07c 0x227c
+data_020de2fc data_020dc07c 0x2280
+data_020de300 data_020dc07c 0x2284
+data_020de33c data_020dc07c 0x22c0
+data_020de34c data_020dc07c 0x22d0
+data_020de350 data_020dc07c 0x22d4
+data_020de360 data_020dc07c 0x22e4
+data_020de364 data_020dc07c 0x22e8
+data_020de36c data_020dc07c 0x22f0
+data_020de370 data_020dc07c 0x22f4
+data_020de374 data_020dc07c 0x22f8
+data_020de37c data_020dc07c 0x2300
+data_020de3bc data_020dc07c 0x2340
+data_020de3be data_020dc07c 0x2342
+data_020de3c1 data_020dc07c 0x2345
+data_020de3c3 data_020dc07c 0x2347
+# g_ov020TileBuffer (src/ov020/ov020_entry.cpp): main reaches into it
+data_ov020_021701db g_ov020TileBuffer 0xfbb
+data_ov020_02174319 g_ov020TileBuffer 0x50f9
+data_ov020_02177d48 g_ov020TileBuffer 0x8b28
+data_ov020_02177d8c g_ov020TileBuffer 0x8b6c
+data_ov020_02177dbc g_ov020TileBuffer 0x8b9c
+data_ov020_02178148 g_ov020TileBuffer 0x8f28

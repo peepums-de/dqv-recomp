@@ -1,0 +1,525 @@
+# Functions a decompiled file has that DQV's linker removed (never called).
+# tools/textmap.py leaves them out of the file's layout; our link removes
+# them as well (mwldarm -dead).
+_Z18MenuAPI_dqvRemovedv  stands for a function DQV's MenuAPI.cpp had (its string literal orders the others)
+_ZN17TownCharacterDrawD0Ev  ov001: never used
+_ZN15OpeningLogoPartD0Ev  ov004: never used
+_ZN12LZDataObjectD1Ev  inline everywhere in DQV
+_ZN12OpeningStageC2Ev  ov004: DQV keeps C1 (its constructor and destructor look alike to tools/textmap.py)
+_ZN15OpeningDirectorC2Ev  ov004: idem
+_ZN16OpeningStaffPartD0Ev  ov004: never used
+_ZN17TownCharacterBaseD0Ev  ov001: never used
+_ZN17TownCharacterBase20unkfunc_resetStaticsEv  ov001: never used (its data stays)
+_ZN16TownStageManager16unkfunc_dataPad0Ev  ov001: never used (its data stays)
+_ZN16TownStageManager16unkfunc_dataPad1Ev  ov001: never used (its data stays)
+_ZN16TownStageManagerC2Ev  ov001: DQV keeps C1
+_ZN15TownShopListMapD0Ev  ov001: never used
+_ZN13TownMapEffect7executeEv  ov001: never used in DQV
+_ZN13TownMapEffect4drawEv  ov001: never used in DQV
+_ZN13TownMapEffect14setPisaroEventEi  ov001: never used in DQV
+_ZN24TownFurnitureControlBaseD0Ev  ov001: never used
+_ZN24TownFurnitureControlFadeD0Ev  ov001: never used
+_ZN24TownFurnitureControlBaseD1Ev  ov001: DQV keeps D2 (the derived destructors call it)
+_ZN17TownFurnitureGoldD0Ev  ov001: never used
+_ZN19TownFurnitureObjectD0Ev  ov001: never used
+_ZN19TownFurnitureObjectD1Ev  ov001: DQV keeps D2 (the derived destructors call it)
+_ZN20TownFurnitureMessageD0Ev  ov001: never used
+_ZN20TownFurnitureMessageD1Ev  ov001: DQV keeps D2
+_ZN20TownFurnitureNothingD0Ev  ov001: never used
+_ZN20TownFurnitureNothingD1Ev  ov001: DQV keeps D2
+_ZN20TownFurnitureEncountD0Ev  ov001: never used
+_ZN20TownFurnitureEncountD1Ev  ov001: DQV keeps D2
+_ZN17TownFurnitureItemD0Ev  ov001: never used
+_ZN17TownFurnitureItemD1Ev  ov001: DQV keeps D2
+_ZN24TownFurnitureControlMoveD0Ev  ov001: never used
+_ZN25TownFurnitureControlMove2D0Ev  ov001: never used
+_ZN27TownFurnitureControlStorageD0Ev  ov001: never used
+_ZN27TownFurnitureControlManagerD0Ev  ov001: never used
+_ZN27TownFurnitureControlManagerC2Ev  ov001: DQV keeps C1
+_ZN27TownFurnitureControlManagerD2Ev  ov001: DQV keeps D1
+_ZN28TownFurnitureControlGroupRotD0Ev  ov001: never used
+_ZN28TownFurnitureControlGroupRotC2Ev  ov001: DQV keeps C1
+_ZN28TownFurnitureControlGroupRotD2Ev  ov001: DQV keeps D1
+_ZN29TownFurnitureControlGroupMoveD0Ev  ov001: never used
+_ZN29TownFurnitureControlGroupMoveC2Ev  ov001: DQV keeps C1
+_ZN29TownFurnitureControlGroupMoveD2Ev  ov001: DQV keeps D1
+_ZN23TownFurnitureControlRotD0Ev  ov001: never used
+_ZN23TownFurnitureControlRotC2Ev  ov001: DQV keeps C1
+_ZN23TownFurnitureControlRotD2Ev  ov001: DQV keeps D1
+_ZN15TownMonsterDrawC2Ev  ov001: DQV keeps C1
+_ZN15TownMonsterDrawD2Ev  ov001: DQV keeps D1
+_ZN15TownMonsterDrawD0Ev  ov001: never used
+_ZN13DqvDataObjectD1Ev  inline everywhere in DQV
+_ZN6status12OptionStatus9getButtonEv  main: never used in DQV
+_ZN3dss12Fix32Vector3C2Ev  main: DQV keeps C1
+_ZN3dss12Fix32Vector3C2Eiii  main: DQV keeps C1
+_ZN3dss12Fix32Vector3C2Efff  main: DQV keeps C1
+_ZN3dss12Fix32Vector3dVERKNS_5Fix32E  main: never used in DQV
+_ZN13TextureObjectC2Ev  main: DQV keeps C1
+_ZN13TextureObjectD2Ev  main: DQV keeps D1
+_ZN8PositionC1Ev  main: DQV keeps C2 (the base one Billboard calls)
+_ZN8PositionD0Ev  main: not in DQV
+_ZN8PositionD1Ev  main: DQV keeps D2 (the derived destructors call it)
+_ZN12RenderObjectC1Ev  main: DQV keeps C2
+_ZN14RenderObject3DD2Ev  main: not in DQV here
+_Z17unkfunc_unused_29v  main: not in DQV
+_ZN10ScriptTreeD0Ev  never used (no ScriptTree is deleted)
+_ZN12ScriptObjectC2Ev  DQV keeps C1 (ScriptGroup calls it)
+_ZN18PlacementParameterC2Ev  DQV keeps C1 (its constructor and destructor look alike to tools/textmap.py)
+_ZN18PlacementParameterD2Ev  idem, keeps D1
+_ZN7DqvTaskD0Ev  never used
+_ZN11DqvTaskListD0Ev  never used
+coll_Id2PolyNo  never used in DQV
+coll_GetObjWallNo  never used in DQV
+_ZN17SoundStreamHandleC1Ev  DQV keeps C2 (its constructor and destructor look alike to tools/textmap.py)
+_ZN17SoundStreamHandleD2Ev  idem, keeps D1
+_ZN17MenuTemplate_town23townMenuSelectCharaIconEPN4menu8MenuItemEi  ov019: never used in DQV (its data stays)
+_ZN12TextIteratorC1Ev  DQV keeps C2 (TextIterator, Utf8Iterator.cpp)
+_ZN13Utf16IteratorC1Ev  DQV keeps C2
+_ZN12Utf8IteratorC2Ev  DQV keeps C1
+_ZN19MenuTemplate_battle22BATTLE_ITEM_ICON32_2x3EPN4menu8MenuItemEii  ov018: never used in DQV (its data stays)
+_ZN11CasinoPokerD0Ev  ov012: deleting destructor, not in DQV
+_ZN14BattleAutoFeed12printCounterEv  ov000: never used in DQV
+_ZN15DssDebugConsole16unkfunc_0207e8e0Eiiii  never used in DQV
+_ZN15DssDebugConsole16unkfunc_0207e8f4Eii  never used in DQV
+_Z16unkfunc_0208066cP14BgScreenBufferiii  never used in DQV
+_ZNK3dss5Fix32miEi  never used in DQV
+_ZN3dss14DualCameraBase11getPositionEi  never used in DQV
+_ZN3dss14DualCameraBase9getTargetEi  never used in DQV
+_ZN17ModelObjectSimpleD2Ev  never used in DQV
+_ZN11ModelObjectD2Ev  never used in DQV
+_ZN13ModelResourceC2Ev  DQV keeps C1 (ModelObject members are built with it)
+_ZN8ExecTaskD0Ev  never used in DQV
+_ZN8ExecTaskC1Ev  DQV keeps C2 (as DQIV)
+_ZN8ExecTaskD1Ev  DQV keeps D2 (BattleExecLevelup's destructor calls it)
+_ZN9ExecTask2D0Ev  never used in DQV
+_ZN9ExecTask2C1Ev  DQV keeps C2 (as ExecTask)
+_ZN6status12BaseHaveItemD0Ev  never used in DQV
+_ZN6status12HaveItemSackD0Ev  never used in DQV
+_ZN6status12BaseHaveItemD1Ev  DQV keeps D2 (HaveItemSack destroys its base with it)
+_ZN6status8HaveItemD0Ev  never used in DQV
+_ZN6status13ActionDefenceC2Ev  DQV keeps C1 (as DQIV)
+_ZN8FldStageC2Ev  DQV keeps C1
+_ZN8FldStageD0Ev  never used in DQV
+_ZN8FldStageD2Ev  DQV keeps D1
+_ZN3fld9FLDObjectC2Ev  DQV keeps C1
+_ZN3fld9FLDObjectD2Ev  DQV keeps D1
+_ZN6status10BaseStatusC2Ev  DQV keeps C1 (HaveStatus constructs its member with it)
+_ZN6status10BaseStatusD2Ev  DQV keeps D1
+_ZN6status10HaveStatusC1Ev  DQV keeps C2
+_ZN6status10HaveStatusD2Ev  DQV keeps D1
+_ZN16TextureBillboardD2Ev  BillboardCharacter.cpp: never called (DQV's destructors are inline)
+_ZN9BillboardD2Ev  BillboardCharacter.cpp: never called
+_ZN14RenderObject3DD2Ev  BillboardCharacter.cpp: never called
+_ZN13PolygonObjectD2Ev  BillboardCharacter.cpp: never called
+_ZN15CharacterShadowD0Ev  never used
+_ZN18BillboardCharacterD2Ev  DisplayCharacter.cpp: inline in DQV
+_ZN9BillboardD1Ev  DisplayCharacter.cpp: inline in DQV
+_ZN16DisplayCharacterD0Ev  never used
+_ZN16DisplayCharacter13setShadowTypeEi  never used in DQV (its data stays)
+_ZN16DisplayCharacter9setEnableEi  never used in DQV
+_ZN16DisplayCharacterC2Ev  DQV keeps C1 (its users construct whole objects)
+_ZN10DSSAObjectD0Ev  never used
+_ZN10DSSAObjectD1Ev  DQV keeps D2 (the derived destructors call it)
+_ZN10DSSAObject18getNullPositionIntEi  never used in DQV
+_ZN10DSSAObject10setReverseEi  never used in DQV
+_ZN13DSSACharacterD0Ev  never used
+_ZN16CharacterPaletteC2Ev  DQV keeps C1 (DSSACharacter constructs a whole one)
+_ZN20DSSAObjectWithCameraC2Ev  DQV keeps C1 (DSSACharacter's array)
+_ZN17BattleExecLevelupD0Ev  never used
+_ZN17BattleExecLevelupD1Ev  DQV keeps D2
+_ZN19BattleExecVictory16D1Ev  not emitted in DQV (the members are ExecTask::~ExecTask)
+_ZN19BattleExecVictory15D1Ev  not emitted in DQV
+_ZN19BattleExecVictory13D1Ev  not emitted in DQV
+_ZN20BattleExecVictory12aD1Ev  not emitted in DQV
+_ZN19BattleExecVictory12D1Ev  not emitted in DQV
+_ZN19BattleExecVictory11D1Ev  not emitted in DQV
+_ZN19BattleExecVictory10D1Ev  not emitted in DQV
+_ZN15ExecTaskManagerD2Ev  not emitted here in DQV
+_ZN12SpriteShadowD0Ev  never used in DQV
+_ZN6status12MonsterPartyD0Ev  ov000: never used
+_ZN14BattleMenuFaceC2Ev  ov000: DQV keeps C1
+_ZN14BattleMenuFaceD2Ev  ov000: DQV keeps D1
+_ZN6status8GameFlagC2Ev  main: DQV keeps C1 (DebugInfo builds its flags with it)
+_ZN13FieldImageMapD0Ev  ov005: not in DQV
+_ZN16TextureDataCacheD1Ev  inline in GameMonsterData's destructor (DQV has no copy)
+_ZN6status12PlayerStatusD0Ev  main: PlayerStatus's destructor is not virtual in DQV
+_ZN6status15CharacterStatusD0Ev  main: CharacterStatus's destructor is not virtual in DQV
+_ZN14DqvUnk020a1618C2Ev  main: the base-object constructor copy is not used
+_ZN3cmn15ResourceStorageC1Ev  main: DQV keeps C2 (CommonEffectResource calls it; the class is abstract)
+_ZN3cmn15ResourceStorageD0Ev  main: ResourceStorage's destructor is not virtual in DQV
+_ZN3cmn15ResourceStorageD1Ev  main: DQV keeps D2 (CommonEffectResource calls it)
+_ZN3cmn20CommonEffectResourceD0Ev  main: CommonEffectResource's destructor is not virtual in DQV
+_ZN3cmn18CommonEffectScreenC2Ev  main: DQV keeps C1 (DSSAScreenObject's destructor sits between them)
+_ZN16PaletteAnimationD1Ev  inline everywhere in DQV
+_ZN22PaletteAnimationObjectD1Ev  inline everywhere in DQV
+_ZN21ModelObjectWithCameraD1Ev  inline everywhere in DQV
+_ZN3cmn16CommonEffectDataC2Ev  main: DQV keeps C1 (the resource's array constructor)
+_ZN16PaletteAnimationC2Ev  main: DQV keeps C1 (CommonEffectFlat's constructor calls it)
+_ZN14DqvUnk020a2960C2Ev  main: the base-object constructor copy is not used
+_ZN3cmn20CommonEffectLocationC2Ev  main: DQV keeps C1 (getSingleton calls it)
+_ZN11OverlaySlotC2Ev  main: DQV keeps C1 (the overlay slots' static initializer calls it)
+_ZN6window12InputControlD0Ev  main: InputControl's destructor is not virtual in DQV
+_ZN6window12InputControlD1Ev  main: DQV keeps D2 (the controls' destructors call it)
+_ZN6window11MenuControlD0Ev  main: MenuControl's destructor is not virtual in DQV
+_ZN6window11MenuControlC2Ev  main: DQV keeps C1 (the static initializer calls it)
+_ZN6window14MessageControlD0Ev  main: MessageControl's destructor is not virtual in DQV
+_ZN6window14MessageControlC2Ev  main: DQV keeps C1 (the static initializer calls it)
+_ZN6window13NormalControlD0Ev  main: NormalControl's destructor is not virtual in DQV
+_ZN6window9GlobalMapD0Ev  main: GlobalMap's destructor is not virtual in DQV
+_ZN6window9GlobalMapD1Ev  main: DQV keeps D2 (FieldGlobalMap's destructor calls it)
+_ZN6window8ImageMapD0Ev  main: ImageMap's destructor is not virtual in DQV
+_ZN6window8ImageMapD1Ev  main: DQV keeps D2 (the town maps' destructors call it)
+_ZN6window12WorldMapBaseD0Ev  main: WorldMapBase's destructor is not virtual in DQV
+_ZN6window12WorldMapBaseD1Ev  main: DQV keeps D2 (the maps' destructors call it)
+_ZN16PokerCardPolygonD0Ev  ov012: PokerCardPolygon's D0 is not in DQV's file
+_Z26CasinoPokerDraw_weakVtablev  ov012: stands for the weak vtable DQV's file emits (see CasinoPokerDraw.cpp)
+ov003_coll_GetPoly  ov003: not in DQV's copy of Coll (its linker removed it)
+ov003_coll_Id2PolyNo  ov003: not in DQV's copy of Coll (its linker removed it)
+ov003_coll_PreSearchWallPoly  ov003: not in DQV's copy of Coll (its linker removed it)
+ov003_coll_CheckWallNo  ov003: not in DQV's copy of Coll (its linker removed it)
+ov003_coll_GetNextMove  ov003: not in DQV's copy of Coll (its linker removed it)
+ov003_coll_GetObjId  ov003: not in DQV's copy of Coll (its linker removed it)
+ov003_coll_GetSurface  ov003: not in DQV's copy of Coll (its linker removed it)
+ov003_coll_EraseObjId  ov003: not in DQV's copy of Coll (its linker removed it)
+ov003_coll_ResetObjId  ov003: not in DQV's copy of Coll (its linker removed it)
+ov003_coll_unkfunc_dqv_02059f04  ov003: not in DQV's copy of Coll (its linker removed it)
+ov003_coll_unkfunc_dqv_02059fa4  ov003: not in DQV's copy of Coll (its linker removed it)
+ov003_coll_GetPolyNoBySurface  ov003: not in DQV's copy of Coll (its linker removed it)
+ov003_coll_GetPolyNoByMapObj  ov003: not in DQV's copy of Coll (its linker removed it)
+ov003_get_xz_len  ov003: not in DQV's copy of Coll (its linker removed it)
+ov003_coll_MovePolyPos  ov003: not in DQV's copy of Coll (its linker removed it)
+ov003_coll_AddPolyPos  ov003: not in DQV's copy of Coll (its linker removed it)
+ov003_coll_PreSearchPoly  ov003: not in DQV's copy of Coll (its linker removed it)
+ov003_coll_TriangleIntersect  ov003: not in DQV's copy of Coll (its linker removed it)
+ov003_coll_CrossCheck  ov003: not in DQV's copy of Coll (its linker removed it)
+ov003_coll_SearchFloorPoly2  ov003: not in DQV's copy of Coll (its linker removed it)
+ov003_collCheckA  ov003: not in DQV's copy of Coll (its linker removed it)
+ov003_coll_AddCollPoly2  ov003: not in DQV's copy of Coll (its linker removed it)
+_ZN9fld_ov0039FLDObjectC2Ev  ov003: DQV keeps C1
+_ZN9fld_ov0039FLDObjectD2Ev  ov003: DQV keeps D1
+_ZN9fld_ov0039FLDObject11SetCameraNoEii  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject23applyRgbRateToPlttAnimsEv  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject14SetMapObjAlphaEiii  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject14SetMapObjOnOffEii  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject16SetMapObjPosFX32EiP7VecFx32  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject12GetMapObjPtrEi  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject16setMapObjRotFX32EiP7VecFx32  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject16AddMapObjPosFX32EiP7VecFx32  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject16AddMapObjRotFX32EiP7VecFx32  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject14SetMapUidAlphaEiii  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject14SetMapUidOnOffEii  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject16SetMapUidPosFX32EiP7VecFx32  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject16setMapUidRotFX32EiP7VecFx32  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject16AddMapUidPosFX32EiP7VecFx32  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject21CollGetPolyNoByMapUidEii  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject15CollEraseMapUidEi  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject15CollResetMapUidEi  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject22CollAddPolyPosByMapUidEiP7VecFx32  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject22CollAddPolyPosByMapObjEiP7VecFx32  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject18SetCommonAnimationEii  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject21GetCommonAnimationNumEi  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject20IsCommonAnimationEndEi  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject12GetMapObjUidEi  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject16GetMapObjRotFX32Ei  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject18getMapObjAnimFrameEi  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject21getMapObjAnimFrameMaxEi  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject20GetCommonAnimationNoEi  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject17GetMapObjCommonIdEi  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject8SetSepiaEv  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject10SetRGBRateEP7VecFx32i  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject8setScaleEiii  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject14setVertexColorEj  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN9fld_ov0039FLDObject14GetMapObjAlphaEi  ov003: not in DQV's copy of FLDObject (its linker removed it)
+_ZN3cmn16CommonEffectFlatC2Ev  main: DQV keeps C1 (ov009's BookEffectGroup calls it)
+_ZN3cmn17CommonEffectCubicC2Ev  main: DQV keeps C1 (idem)
+_ZN3cmn20CommonEffectResourceC2Ev  main: DQV keeps C1 (ov009's BookMonsterDraw calls it)
+_ZN11GameMonsterC2Ev  main: DQV keeps C1 (ov009's BookMonsterDraw calls it)
+_ZN4book15BookEffectGroupC2Ev  ov009: DQV keeps C1 (BookMonsterDraw calls it)
+_ZN9CWorldMapC2Ev  ov005: DQV keeps C1 (FieldData's constructor calls it); both are an empty bx lr
+_ZN3fld10FieldStageC2Ev  ov005: DQV keeps C1 (getSingleton constructs it)
+_ZN17FieldWindowSystemC2Ev  ov005: DQV keeps C1 (getSingleton constructs it)
+_ZN14FieldGlobalMapD0Ev  ov005: never used
+_ZN16FieldSubWorldMapD0Ev  ov005: never used
+_ZN19FieldSubWorldMap_GWD0Ev  ov005: never used
+_ZN19FieldSubWorldMap_YWD0Ev  ov005: never used
+_ZN19FieldSubWorldMap_GWC2Ev  ov005: DQV keeps C1 (FieldImageMap constructs it)
+_ZN19FieldSubWorldMap_YWC2Ev  ov005: DQV keeps C1 (FieldImageMap constructs it)
+_ZN18FieldSymbolManagerC2Ev  ov005: DQV keeps C1 (getSingleton constructs it)
+_ZN23DqvFieldCarrier02128174D0Ev  ov005: never used
+_ZN17FieldCarrirerDrawD0Ev  ov005: never used
+_ZN19SpriteShipCharacterD0Ev  ov005: never used
+_ZN13FieldShipDrawD0Ev  ov005: never used
+_ZN23DqvFieldCarrier02128d9cD0Ev  ov005: never used
+_ZN23DqvFieldCarrier021290a4D0Ev  ov005: never used
+_ZN17FieldCarrirerDrawD1Ev  ov005: DQV keeps D2 (its derived classes call it)
+_ZN20DqvFieldPart0212a9c0D0Ev  ov005: never used
+_ZN20DqvFieldPart0212ab30D0Ev  ov005: never used
+_ZN20DqvFieldPart0212ab6cD0Ev  ov005: never used
+_ZN20DqvFieldPart0212aba8D0Ev  ov005: never used
+_ZN20DqvFieldPart0212abe4D0Ev  ov005: never used
+_ZN20DqvFieldPart0212ac50D0Ev  ov005: never used
+_ZN20DqvFieldPart021289b0D0Ev  ov005: never used
+_ZN20DqvFieldPart02134548D0Ev  ov005: never used
+_ZN20DqvFieldPart021346fcD0Ev  ov005: never used
+_ZN20DqvFieldPart021347e4D0Ev  ov005: never used
+_ZN23DqvFieldTrigger02128974D1Ev  ov005: never used (part 1 inlines it)
+_ZN23DqvFieldTrigger0212ad78D1Ev  ov005: never used (part 1 inlines it)
+_ZN23DqvFieldTrigger02134ba8D1Ev  ov005: never used (part 1 inlines it)
+_ZN23DqvFieldTrigger0212add8D1Ev  ov005: never used (part 1 inlines it)
+_ZN23DqvFieldTrigger0212ad24D1Ev  ov005: never used (part 1 inlines it)
+_ZN23DqvFieldTrigger0212adf0D1Ev  ov005: never used (part 1 inlines it)
+_ZN23DqvFieldTrigger0212acecD1Ev  ov005: never used (part 1 inlines it)
+_ZN23DqvFieldTrigger0212acccD1Ev  ov005: never used (part 1 inlines it)
+_ZN23DqvFieldTrigger0212ae3cD1Ev  ov005: never used (part 1 inlines it)
+_ZN23DqvFieldTrigger0212adbcD1Ev  ov005: never used (part 1 inlines it)
+_ZN23DqvFieldTrigger0212a7b8D1Ev  ov005: never used (part 1 inlines it)
+_ZN23DqvFieldTrigger0212a73cD1Ev  ov005: never used (part 1 inlines it)
+_ZN23DqvFieldTrigger0212a894D1Ev  ov005: never used (part 1 inlines it)
+_ZN23DqvFieldTrigger0212aa58D1Ev  ov005: never used (part 1 inlines it)
+_ZN23DqvFieldTrigger0212a654D1Ev  ov005: never used (part 1 inlines it)
+_ZN23DqvFieldTrigger021292f0D1Ev  ov005: never used (part 1 inlines it)
+_ZN23DqvFieldTrigger02128330D1Ev  ov005: never used (part 1 inlines it)
+_ZN13ScriptCommandD2Ev  ov005: never used (inlined)
+_ZN14DqvFieldEffectD0Ev  ov005: never used
+_ZN20DqvFieldEffectScreenD0Ev  ov005: never used
+_ZN18DqvTownUnk02148e10D0Ev  ov001: never used
+_ZN3btl23BattleSelectTargetParamC2Ev  ov000: DQV keeps C1 (BattleSelectTarget constructs the param)
+_ZN6status12PlayerStatusC2Ev  main: DQV keeps C1 (ov005 FieldPartyDraw::setup constructs a PlayerStatus)
+_ZN17TownPlayerManagerD0Ev  ov001: never used
+_ZN17DqvTownRenderPartD1Ev  ov001: the implicit destructor, inlined where it is used
+_ZN14TownEventCountD0Ev  ov001: never used
+_ZN19DqvTownPart02130f94D0Ev  ov001: never used
+_ZN19DqvTownPart02130ff0D0Ev  ov001: never used
+_ZN19DqvTownPart02131040D0Ev  ov001: never used
+_ZN19DqvTownPart0213107cD0Ev  ov001: never used
+_ZN19DqvTownPart021310b8D0Ev  ov001: never used
+_ZN19DqvTownPart021310f4D0Ev  ov001: never used
+_ZN19DqvTownPart0213116cD0Ev  ov001: never used
+_ZN19DqvTownPart021312d8D0Ev  ov001: never used
+_ZN19DqvTownPart02131344D0Ev  ov001: never used
+_ZN19DqvTownPart02131394D0Ev  ov001: never used
+_ZN19DqvTownPart0213140cD0Ev  ov001: never used
+_ZN16TownPlayerAction13checkAbortPosEv  ov001: never used (DQIV's, kept for its data)
+_ZN16TownPlayerActionD0Ev  ov001: never used
+_ZN18DqvTownUnk0212e2e4D2Ev  ov001: the implicit destructor, inlined where it is used
+_ZN18DqvTownUnk02150ac4D1Ev  ov001: the implicit destructor, inlined where it is used
+_ZN18DqvTownUnk02150adcD1Ev  ov001: the implicit destructor, inlined where it is used
+_ZN18DqvTownUnk02150aacD1Ev  ov001: the implicit destructor, inlined where it is used
+_ZN18DqvTownUnk02150a94D1Ev  ov001: the implicit destructor, inlined where it is used
+_ZN15DqvTownAction20D1Ev  ov001: the implicit destructor, inlined where it is used
+_ZN19DqvTownPart0212e640D0Ev  ov001: never used
+_Z17unkfunc_unused_12iiPiii  ov018 BattleMenuDrawCommon: not in DQV (holds the NPC level lists and two message tables)
+_Z17unkfunc_unused_13Piiii  ov018 BattleMenuScreenDraw: not in DQV (holds the NPC level list)
+_ZN6status13MonsterStatusC2Ev  ov000: DQV keeps C1
+_ZN6status13MonsterStatusD0Ev  ov000: never used
+
+_ZN3btl18BattleMonsterArrayC2Ev  ov000: DQV keeps C1
+_ZN3btl18BattleMonsterArrayD2Ev  ov000: DQV keeps D1
+_ZN3btl12BattleActor2C2Ev  ov000: DQV keeps C1
+_ZN3btl12BattleActor2D2Ev  ov000: DQV keeps D1
+_ZN3btl16DqvActionEndListD1Ev  ov000 BattleActor2: an implicit destructor DQV inlines (never called)
+_ZN3btl15AfterActionTaskD1Ev  ov000 BattleActor2: an implicit destructor DQV inlines (never called)
+_ZN3btl19DqvActionRunnerListD1Ev  ov000 BattleActor2: an implicit destructor DQV inlines (never called)
+_ZN6status14UseActionParamD1Ev  ov000 BattleActor2: an implicit destructor DQV inlines (never called)
+_ZN3btl17DqvActionTaskListD1Ev  ov000 BattleActor2: an implicit destructor DQV inlines (never called)
+_ZN3btl21DqvActionTask0213c7c0D1Ev  ov000 BattleActor2: an implicit destructor DQV inlines (never called)
+_ZN3btl16AfterMessageTaskD1Ev  ov000 BattleActor2: an implicit destructor DQV inlines (never called)
+_ZN3btl17ResultMessageTaskD1Ev  ov000 BattleActor2: an implicit destructor DQV inlines (never called)
+_ZN3btl18SpecialMessageTaskD1Ev  ov000 BattleActor2: an implicit destructor DQV inlines (never called)
+_ZN3btl15ExecMessageTaskD1Ev  ov000 BattleActor2: an implicit destructor DQV inlines (never called)
+_ZN3btl21DqvActionTask02128b7cD1Ev  ov000 BattleActor2: an implicit destructor DQV inlines (never called)
+_ZN3btl14ExecActionTaskD2Ev  ov000 BattleActor2: an implicit destructor DQV inlines (never called)
+_ZN3btl17BeforeMessageTaskD1Ev  ov000 BattleActor2: an implicit destructor DQV inlines (never called)
+_ZN3btl15DqvActionRunnerC2Ev  ov000: DQV keeps C1
+_ZN3btl15DqvActionRunnerD2Ev  ov000: DQV keeps D1
+_ZN3btl15DqvActionRunnerD0Ev  ov000: never used
+_ZN7DqvTaskD1Ev  main: DQV keeps D2 (BattleActor2 calls the base destructor)
+_ZN7DqvTaskC1Ev  main: DQV keeps the base copy (BattleActor2 constructs DqvTask members)
+_ZN11DqvTaskListC1Ev  main: DQV keeps the base copy (BattleActor2 constructs DqvTask members)
+_ZN11DqvTaskListD1Ev  main: DQV keeps the base copy (BattleActor2 constructs DqvTask members)
+_ZN3btl15AutoActionParamC1Ev  ov000: DQV keeps C2 (only derived classes are built)
+_ZN3btl15AutoActionParamD1Ev  ov000: DQV keeps D2
+_ZN3btl15AutoActionParamD0Ev  ov000: never used
+_ZN3btl21AttackAutoActionParamC2Ev  ov000: DQV keeps C1
+_ZN3btl21AttackAutoActionParamD2Ev  ov000: DQV keeps D1
+_ZN3btl21AttackAutoActionParamD0Ev  ov000: never used
+_ZN3btl23RecoveryAutoActionParamC2Ev  ov000: DQV keeps C1
+_ZN3btl23RecoveryAutoActionParamD2Ev  ov000: DQV keeps D1
+_ZN3btl23RecoveryAutoActionParamD0Ev  ov000: never used
+_ZN3btl22DefenceAutoActionParamC2Ev  ov000: DQV keeps C1
+_ZN3btl22DefenceAutoActionParamD2Ev  ov000: DQV keeps D1
+_ZN3btl22DefenceAutoActionParamD0Ev  ov000: never used
+_ZN3btl21AssistAutoActionParamC2Ev  ov000: DQV keeps C1
+_ZN3btl21AssistAutoActionParamD2Ev  ov000: DQV keeps D1
+_ZN3btl21AssistAutoActionParamD0Ev  ov000: never used
+_ZN3btl10AutoActionC2Ev  ov000: DQV keeps C1
+_ZN3btl10AutoActionD2Ev  ov000: DQV keeps D1
+_ZN3btl19BattleExecVictory02D1Ev  ov000: inlined in its manager's destructor
+_ZN3btl19BattleExecVictory03D1Ev  ov000: inlined in its manager's destructor
+_ZN3btl19BattleExecVictory00D1Ev  ov000: inlined in its manager's destructor
+_ZN3btl19BattleExecVictory01D1Ev  ov000: inlined in its manager's destructor
+_ZN3btl19BattleExecVictory20D1Ev  ov000: inlined in its manager's destructor
+_ZN3btl19BattleExecVictory30D1Ev  ov000: inlined in its manager's destructor
+_ZN3btl19BattleExecVictory31D1Ev  ov000: inlined in its manager's destructor
+_ZN3btl20BattleExecVictory31aD1Ev  ov000: inlined in its manager's destructor
+_ZN3btl19BattleExecVictory32D1Ev  ov000: inlined in its manager's destructor
+_ZN3btl23BattleExecMonsterJoin00D1Ev  ov000: inlined in its manager's destructor
+_ZN3btl23BattleExecMonsterJoin01D1Ev  ov000: inlined in its manager's destructor
+_ZN3btl23BattleExecMonsterJoin02D1Ev  ov000: inlined in its manager's destructor
+_ZN3btl23BattleExecMonsterJoin03D1Ev  ov000: inlined in its manager's destructor
+_ZN3btl19BattleExecVictory33D1Ev  ov000: inlined in its manager's destructor
+_ZN3btl19BattleExecVictory34D1Ev  ov000: inlined in its manager's destructor
+_ZN3btl19BattleExecVictory35D1Ev  ov000: inlined in its manager's destructor
+_ZN3btl19BattleExecVictory36D1Ev  ov000: inlined in its manager's destructor
+_ZN3btl19BattleExecVictory37D1Ev  ov000: inlined in its manager's destructor
+_ZN3btl19BattleExecVictory38D1Ev  ov000: inlined in its manager's destructor
+_ZN3btl19BattleExecVictory39D1Ev  ov000: inlined in its manager's destructor
+_ZN3btl19BattleExecVictory40D1Ev  ov000: inlined in its manager's destructor
+_ZN13TownModelDrawD0Ev  ov001: never used
+_ZN11ModelObjectD1Ev  ov001 TownModelDraw: never used (inlined in its destructor)
+_ZN12TownImageMapD0Ev  ov001: never used
+_ZN18DqvTownUnk02148084D0Ev  ov001: never used
+_ZN14TownRiseupBaseD0Ev  ov001: never used
+_ZN14TownRiseupIconD0Ev  ov001: never used
+_ZN14TownRiseupBaseD1Ev  ov001: DQV keeps D2 (TownRiseupIcon calls it)
+_ZN15TownRiseupMedalD0Ev  ov001: never used
+_ZN21BillboardItemResourceD0Ev  ov001: never used
+_ZN20TownRiseupScriptMoveD0Ev  ov001: never used
+_ZN16TownRiseupSpriteD0Ev  ov001: never used
+_ZN21DqvTownRiseup021295a4D0Ev  ov001: never used
+_ZN18DqvTownUnk021296d0C2Ev  ov001: DQV keeps C1 (getSingleton)
+_ZN19DqvTownPart02129554D0Ev  ov001: never used
+_ZN21DqvTownRiseup02129858D0Ev  ov001: never used
+_ZN22DqvTownTrigger02129c08D0Ev  ov001: never used
+_ZN19DqvTownPart02129df8D0Ev  ov001: never used
+_ZN14TownObjectDrawD0Ev  ov001: never used
+_ZN17ModelObjectSimpleD1Ev  ov001 TownObjectDraw: never used (inlined in its destructor)
+_ZN13TownMapEffectD1Ev  ov001 DqvTownUnk02152b9c: never used (inlined in its destructor)
+_ZN19DqvTownPart0212f530D0Ev  ov001: never used
+_ZN19DqvTownPart02130698D0Ev  ov001: never used
+_ZN15TownShopListMapC2Ev  ov001: DQV keeps C1 (the shop list part constructs its static)
+_ZN19DqvTownPart0212d8bcD0Ev  ov001: never used
+_ZN15TownEncountStepD1Ev  ov001: never used (part 1 inlines it)
+_ZN19DqvSoundStepCommandD1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger021286b0D1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger02129270D1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger0212bfa0D1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger0212d84cD1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger0212d880D1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger0212fdccD1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger0212ff94D1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger0212ffc0D1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger0212ffe0D1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger021300b4D1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger021300e4D1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger021301f0D1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger02130210D1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger02130378D1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger021303c4D1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger021304f0D1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger021305d4D1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger0213060cD1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger02130d24D1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger02130d78D1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger02130e14D1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger02130e4cD1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger02130e70D1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger02130e88D1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger02130ea0D1Ev  ov001: never used (part 1 inlines it)
+_ZN22DqvTownTrigger02130f78D1Ev  ov001: never used (part 1 inlines it)
+_ZN19DqvTownPart02130704D0Ev  ov001: never used
+_ZN17TownPlayerManager13unkVirtual_14Ev  ov001: never used (the rails file calls it through the vtable)
+_ZN14DqvUnk0203cec0C2Ev  main: DQV keeps C1 (UseActionParam's member at 0x428)
+_ZN14DqvUnk0203cec0D2Ev  main: DQV keeps D1
+_ZN6status14UseActionParamD1Ev  main: UseActionParam's implicit destructor (DQV calls its member's, DqvUnk0203cec0D1, directly)
+_ZN12TownShopMenuD0Ev  main: never used
+_ZN6window15ShopMenuControlD0Ev  main: never used
+_ZN6window10MapControlD0Ev  main: never used
+_ZN6window15ShoplistControlD0Ev  main: never used
+_Z27unkfunc_dqv_unused_0201b128v  main: never used (its parts list stays)
+_Z17unkfunc_unused_12ii  ov019 TownMenuDraw: not in DQV (holds an unused parts list)
+_Z17unkfunc_unused_10Pi  ov019 TownMenuDraw: not in DQV (holds an unused parts list and an initializer)
+_ZN3btl17DqvCallFriendTaskD1Ev  ov000: inlined in its manager's destructor
+_ZN9ExecTask2D1Ev  main: DQV keeps D2 (BattleCallFriend's manager destructor calls it)
+_ZN6status15BasePartyStatusD2Ev  inline in PartyStatus's destructor in DQV
+_ZN3cmn12PlayerActionD0Ev  main: never used
+_ZN3cmn13PlayerManagerD0Ev  main: never used
+_ZN3cmn12PlayerActionD1Ev  main: DQV keeps D2 (empty, so textmap cannot tell the twins from the empty virtuals after them)
+_Z26BasePartyStatus_dqvRemovedv  stands for a function DQV's BasePartyStatus.cpp had (its 40-byte template orders the others)
+_ZN14DqvFieldPlayerD0Ev  ov005: never used
+_ZN13DqvFieldPartyD0Ev  ov005: never used
+_ZN19DqvFieldUnk02130e54D0Ev  ov005: never used
+_ZN21TownCharacterFunitureD0Ev  ov001: never used
+_ZN6status8ShopListC2Ev  main: DQV keeps C1 (its constructor and destructor look alike to tools/textmap.py)
+_ZN6status8ShopListD2Ev  main: DQV keeps D1
+_ZN14DqvUnk020a1618D2Ev  main: DQV keeps D1 (0x02015B88 is initialize)
+_Z27BaseActionStatus_dqvRemovedv  stands for a function DQV's BaseActionStatus.cpp had (it read eventBattle_, which keeps its .bss place)
+_ZN3btl11EncountTaskD1Ev  ov000 BattleRoot.cpp: inline in BattleRoot's destructor in DQV
+_ZN3btl10StatusTaskD1Ev  ov000 BattleRoot.cpp: inline in BattleRoot's destructor in DQV
+_ZN3btl15FirstAttackTaskD1Ev  ov000 BattleRoot.cpp: inline in BattleRoot's destructor in DQV
+_ZN3btl16FirstReorderTaskD1Ev  ov000 BattleRoot.cpp: inline in BattleRoot's destructor in DQV
+_ZN3btl11CommandTaskD1Ev  ov000 BattleRoot.cpp: inline in BattleRoot's destructor in DQV
+_ZN3btl9RoundTaskD1Ev  ov000 BattleRoot.cpp: inline in BattleRoot's destructor in DQV
+_ZN3btl12RoundEndTaskD1Ev  ov000 BattleRoot.cpp: inline in BattleRoot's destructor in DQV
+_ZN3btl13BattleEndTaskD1Ev  ov000 BattleRoot.cpp: inline in BattleRoot's destructor in DQV
+_ZN3btl8ExitTaskD1Ev  ov000 BattleRoot.cpp: inline in BattleRoot's destructor in DQV
+_ZN3btl12ExitWaitTaskD1Ev  ov000 BattleRoot.cpp: inline in BattleRoot's destructor in DQV
+_ZN3btl16PartyReorderTaskD1Ev  ov000 BattleRoot.cpp: inline in BattleRoot's destructor in DQV
+_ZN3btl14DemolitionTaskD1Ev  ov000 BattleRoot.cpp: inline in BattleRoot's destructor in DQV
+_ZN3btl15TimeReverseTaskD1Ev  ov000 BattleRoot.cpp: inline in BattleRoot's destructor in DQV
+_ZN3btl18TimeReverseEndTaskD1Ev  ov000 BattleRoot.cpp: inline in BattleRoot's destructor in DQV
+_ZN3btl10EscapeTaskD1Ev  ov000 BattleRoot.cpp: inline in BattleRoot's destructor in DQV
+_ZN3btl14StadiumEndTaskD1Ev  ov000 BattleRoot.cpp: inline in BattleRoot's destructor in DQV
+_ZN3btl15StadiumDrawTaskD1Ev  ov000 BattleRoot.cpp: inline in BattleRoot's destructor in DQV
+_ZN3btl17StadiumResultTaskD1Ev  ov000 BattleRoot.cpp: inline in BattleRoot's destructor in DQV
+_ZN3btl16DqvPoisonManagerD1Ev  ov000 BattleRoot.cpp: inline in BattleRound's destructor in DQV
+_ZN3btl15DqvPoisonRunnerD1Ev  ov000 BattleRoot.cpp: inline in BattleRound's destructor in DQV
+_ZN3btl16DqvHealManager10D1Ev  ov000 BattleRoot.cpp: inline in BattleRound's destructor in DQV
+_ZN3btl15DqvHealRunner10D1Ev  ov000 BattleRoot.cpp: inline in BattleRound's destructor in DQV
+_ZN3btl16DqvHealManager30D1Ev  ov000 BattleRoot.cpp: inline in BattleRound's destructor in DQV
+_ZN3btl15DqvHealRunner30D1Ev  ov000 BattleRoot.cpp: inline in BattleRound's destructor in DQV
+_ZN3btl20DqvHealManagerRandomD1Ev  ov000 BattleRoot.cpp: inline in BattleRound's destructor in DQV
+_ZN3btl19DqvHealRunnerRandomD1Ev  ov000 BattleRoot.cpp: inline in BattleRound's destructor in DQV
+_ZN3btl16DqvAstronEndTaskD1Ev  ov000 BattleRoot.cpp: inline in BattleRound's destructor in DQV
+_ZN3btl18DqvRoundEndManagerD1Ev  ov000 BattleRoot.cpp: inline in BattleRound's destructor in DQV
+_ZN15DqvTaskSwitcherC2Ev  main: DQV keeps C1 (ov000 BattleRoot.cpp constructs g_BattleTaskSwitcher)
+_ZN16EndingTheEndPartD0Ev  ov004: never used
+_ZN15GameApplicationD0Ev  main: never used
+_ZN19DqvMusicFadeCommandD0Ev  main: never used
+_ZN9CharaDataC2Ev  main: DQV keeps C1 (g_charaData)
+_ZN9CharaDataD2Ev  main: DQV keeps D1 (g_charaData)
+_ZN7encount7Encount4TileC2Ev  main: DQV keeps C1 (its constructor and destructor look alike to tools/textmap.py)
+_ZN7encount7Encount4TileD2Ev  main: DQV keeps D1
+_ZN7encount7Encount7SpecialC2Ev  main: DQV keeps C1
+_ZN7encount7Encount7SpecialD2Ev  main: DQV keeps D1
+_ZN10DqvTriggerD1Ev  main DqvPartManager.cpp: never used (DQV keeps D2 only)
+_ZN10DqvTriggerD0Ev  main DqvPartManager.cpp: never used
+_ZN8DemoPartD1Ev  main DqvPartManager.cpp: never used (DQV keeps D2 only)
+_ZN8DemoPartD0Ev  main DqvPartManager.cpp: never used
+_ZN14DqvPartManagerC2Ev  main DqvPartManager.cpp: never used (getSingleton calls C1)
+_ZN16DqvEndingFinPartD0Ev  main DqvEndingFinPart.cpp: never used
+
+_ZN15DqvSugorokuDiceC2Ev  ov001 DqvSugorokuParts.cpp: never used
+_ZN13PolygonObjectD1Ev  ov001 DqvSugorokuParts.cpp: never used
+_ZN7encount7Encount14DqvUnk02036bbcC2Ev  main EncountLookup.cpp: DQV keeps C1
+_ZN7encount7Encount14DqvUnk02036bbcD2Ev  main EncountLookup.cpp: DQV keeps D1
+_ZN15DqvBattleTablesC2Ev  main DqvBattleTables.cpp: DQV keeps C1
+_ZN15DqvBattleTablesD2Ev  main DqvBattleTables.cpp: DQV keeps D1
+_ZN18DqvTownUnk0214baa8C2Ev  ov001 DqvTownUnk0214baa8.cpp: never used (s_board constructs with C1)
+_Z21InitBattleExecEvent00v  ov000: DQIV's Velorinman event, dead code in DQV (the link drops it)
+_ZN3btl17BattleExecEvent0017getRealVelorinmanEv  ov000: DQIV's Velorinman event, dead code in DQV (the link drops it)
+_ZN3btl17BattleExecEvent005setupEv  ov000: DQIV's Velorinman event, dead code in DQV (the link drops it)
+_ZN3btl17BattleExecEvent007cleanupEv  ov000: DQIV's Velorinman event, dead code in DQV (the link drops it)
+_ZN3btl17BattleExecEvent005isEndEv  ov000: DQIV's Velorinman event, dead code in DQV (the link drops it)
+_ZN3btl17BattleExecEvent0012setupMonsterEi  ov000: DQIV's Velorinman event, dead code in DQV (the link drops it)
+_ZN3btl18BattleExecEvent00b5setupEv  ov000: DQIV's Velorinman event, dead code in DQV (the link drops it)
+_ZN3btl18BattleExecEvent00b7cleanupEv  ov000: DQIV's Velorinman event, dead code in DQV (the link drops it)
+_ZN3btl18BattleExecEvent00b5isEndEv  ov000: DQIV's Velorinman event, dead code in DQV (the link drops it)
+_ZN3btl18BattleExecEvent00b4moveEv  ov000: DQIV's Velorinman event, dead code in DQV (the link drops it)
+_ZN3btl17BattleExecEvent015setupEv  ov000: DQIV's Velorinman event, dead code in DQV (the link drops it)
+_ZN3btl17BattleExecEvent017cleanupEv  ov000: DQIV's Velorinman event, dead code in DQV (the link drops it)
+_ZN3btl17BattleExecEvent015isEndEv  ov000: DQIV's Velorinman event, dead code in DQV (the link drops it)
+_ZN3btl17BattleExecEvent115setupEv  ov000: DQIV's Velorinman event, dead code in DQV (the link drops it)
+_ZN3btl17BattleExecEvent117cleanupEv  ov000: DQIV's Velorinman event, dead code in DQV (the link drops it)
+_ZN3btl17BattleExecEvent115isEndEv  ov000: DQIV's Velorinman event, dead code in DQV (the link drops it)

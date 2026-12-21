@@ -1,0 +1,11 @@
+    .text       start:0x02186980 end:0x02187448 kind:code align:32
+    .rodata     start:0x02187448 end:0x0218746c kind:rodata align:4
+    .ctor       start:0x0218746c end:0x0218746c kind:rodata align:4
+    .data       start:0x02187480 end:0x021874a0 kind:data align:32
+    .bss        start:0x021874a0 end:0x021874a0 kind:bss align:32
+
+src/ov036/MaterielMenu_LOAD.cpp:
+    complete
+    .text start:0x02186980 end:0x02187448
+    .rodata start:0x02187448 end:0x0218746c
+    .data start:0x02187480 end:0x021874a0

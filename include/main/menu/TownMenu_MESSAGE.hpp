@@ -1,0 +1,60 @@
+#pragma once
+#include "globaldefs.h"
+#include "GameInfo.hpp"
+#include "main/menu/MenuBase.hpp"
+#include "main/menu/UiMsg.hpp"
+#include "main/menu/MenuDisplay.hpp"
+#include "main/menu/MessageWindow.hpp"
+#include "main/menu/MenuFaceDisplay.hpp"
+
+struct TownMenu_MESSAGE : menu::MenuBase
+{
+    int closeKeys_;                 // 0x1C  DQV: the buttons that closed the last message
+    int keyEnable_;                 // 0x20
+    int yesNo_;
+    int ynExec_;
+    int yesNoCursor_;
+    int ynPosX_;
+    int ynPosY_;
+    int yesNoSuperCancel_;
+    int suspendInput_;
+    menu::MenuItem yesNoItem_;
+    int noClose_;                   // 0xA4
+    int closeTimer_;                // 0xA8  DQV: counts down; at 0 sets noClose_
+    int windowType_;                // 0xAC  DQV: the eMessageWindow opened (7: drawn on a menu frame)
+
+    virtual void menuSetup();
+    virtual void menuExecute();
+    virtual void menuDraw();
+    virtual void menuUpdate();
+
+    void openMessageForTEST();
+    void openMessageForTALK();
+    void openMessageForMENU();
+    void openMessageForENCOUNT();
+    void openMessageForBATTLE();
+    void openMessageForSCREEN();        // DQV
+    void openMessage(eMessageWindow type);
+    void addMessageNOWAIT(int messageID);
+    void addMessage(int messageID);
+    void addMessage(int messageID1, int messageID2);
+    void addMessage(int messageID1, int messageID2, int messageID3);
+    void addMessage(int messageID1, int messageID2, int messageID3, int messageID4);
+    void addMessageCount(int messageID, int count);
+    void addMessageSerial(int messageID);
+    void addMessage(const char* message);
+    void setYesNo();
+    void setYesNo(int cursor);
+    void setYesNoPosition(int x, int y);
+    void setYesNoSuperCancel(bool flag);
+    void restartMessage();
+    void addMessageWAITKEY();
+    bool isMessageWAITPROG();
+    void clearMessageWAITPROG();
+    void setMessageCursor(bool flag);
+    void setMessageIntervalCursor(bool flag);
+    void setMessageLastCursor(bool flag);
+    void SetNoClose(bool flag);
+};
+
+extern TownMenu_MESSAGE g_TownMenuMessage; //gTownMenu_MESSAGE 

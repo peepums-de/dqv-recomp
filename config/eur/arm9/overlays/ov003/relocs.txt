@@ -1,0 +1,759 @@
+from:0x02128088 kind:arm_call_thumb to:0x0207e7ac module:main
+from:0x0212809c kind:load to:0x02131a40 module:overlay(3)
+from:0x021280a0 kind:load to:0x02131a40 add:0x34 module:overlay(3)
+from:0x021280d0 kind:load to:0x02130920 add:0x4 module:overlay(3)
+from:0x021280d4 kind:load to:0x02131a40 module:overlay(3)
+from:0x02128118 kind:arm_call to:0x02005fb4 module:main
+from:0x02128148 kind:load to:0x02130920 add:0x4 module:overlay(3)
+from:0x0212814c kind:load to:0x02131a40 module:overlay(3)
+from:0x0212816c kind:load to:0x02131a40 module:overlay(3)
+from:0x021281ac kind:arm_call to:0x020760b4 module:main
+from:0x02128204 kind:arm_call_thumb to:0x0207ec9c module:main
+from:0x02128210 kind:arm_call to:0x021298c4 module:overlay(3)
+from:0x02128218 kind:arm_call to:0x02128170 module:overlay(3)
+from:0x02128268 kind:arm_call_thumb to:0x0207eca8 module:main
+from:0x021282b0 kind:load to:0x02131a40 module:overlay(3)
+from:0x021282b4 kind:load to:0x02130920 add:0x4 module:overlay(3)
+from:0x021282cc kind:load to:0x02131a40 module:overlay(3)
+from:0x021282dc kind:load to:0x02131a40 module:overlay(3)
+from:0x021282e4 kind:arm_call to:0x0212844c module:overlay(3)
+from:0x021282e8 kind:arm_call to:0x021295c8 module:overlay(3)
+from:0x021282ec kind:arm_call to:0x0212855c module:overlay(3)
+from:0x021282f0 kind:arm_call to:0x0212a030 module:overlay(3)
+from:0x021282f4 kind:arm_call to:0x02128748 module:overlay(3)
+from:0x021282f8 kind:arm_call to:0x021280a4 module:overlay(3)
+from:0x02128308 kind:arm_call to:0x021280a8 module:overlay(3)
+from:0x02128328 kind:arm_call to:0x021280d8 module:overlay(3)
+from:0x0212832c kind:arm_call to:0x02128150 module:overlay(3)
+from:0x02128344 kind:arm_call to:0x02128748 module:overlay(3)
+from:0x0212834c kind:arm_call to:0x0212afe4 module:overlay(3)
+from:0x0212835c kind:arm_call to:0x0206fa88 module:main
+from:0x0212836c kind:arm_call to:0x021280a8 module:overlay(3)
+from:0x02128384 kind:arm_call to:0x021280d8 module:overlay(3)
+from:0x02128388 kind:arm_call to:0x02128150 module:overlay(3)
+from:0x02128394 kind:arm_call to:0x0212b3a8 module:overlay(3)
+from:0x021283c0 kind:arm_call to:0x0212b1a0 module:overlay(3)
+from:0x021283c8 kind:arm_call to:0x021281d0 module:overlay(3)
+from:0x021283cc kind:arm_call to:0x02128734 module:overlay(3)
+from:0x021283d4 kind:load to:0x02131a40 module:overlay(3)
+from:0x021283f0 kind:arm_call_thumb to:0x020885e0 module:main
+from:0x02128400 kind:arm_call to:0x021282e0 module:overlay(3)
+from:0x02128418 kind:arm_call to:0x02128310 module:overlay(3)
+from:0x02128430 kind:arm_call to:0x021283a4 module:overlay(3)
+from:0x02128444 kind:load to:0x02130920 add:0x1c module:overlay(3)
+from:0x02128448 kind:load to:0x02130920 add:0x4 module:overlay(3)
+from:0x02128450 kind:arm_call to:0x02128060 module:overlay(3)
+from:0x02128464 kind:arm_call_thumb to:0x0207ebe4 module:main
+from:0x0212847c kind:arm_call_thumb to:0x0207e968 module:main
+from:0x02128484 kind:load to:0x02131a40 add:0xec module:overlay(3)
+from:0x02128488 kind:load to:0x02131a40 module:overlay(3)
+from:0x021284a0 kind:load to:0x02131a40 module:overlay(3)
+from:0x021284a4 kind:load to:0x0207ebcd module:main
+from:0x021284bc kind:load to:0x02131a40 module:overlay(3)
+from:0x021284c0 kind:load to:0x0207ebd9 module:main
+from:0x021284dc kind:arm_call to:0x0200330c module:main
+from:0x021284e4 kind:arm_call_thumb to:0x02073868 module:main
+from:0x021284f0 kind:arm_call_thumb to:0x02073a3c module:main
+from:0x0212850c kind:arm_call to:0x0212848c module:overlay(3)
+from:0x02128524 kind:arm_call_thumb to:0x02073b58 module:main
+from:0x02128534 kind:arm_call to:0x021284a8 module:overlay(3)
+from:0x02128540 kind:arm_call_thumb to:0x02073a68 module:main
+from:0x02128558 kind:load to:0x02130920 add:0x1044 module:overlay(3)
+from:0x02128568 kind:arm_call_thumb to:0x020888a0 module:main
+from:0x02128578 kind:arm_call to:0x0208a920 module:main
+from:0x02128600 kind:load to:0x02131a40 module:overlay(3)
+from:0x02128668 kind:load to:0x02131a40 module:overlay(3)
+from:0x02128710 kind:load to:0x02131a40 module:overlay(3)
+from:0x02128744 kind:load to:0x02131a40 module:overlay(3)
+from:0x0212879c kind:load to:0x02131a40 module:overlay(3)
+from:0x02128824 kind:arm_call to:0x0200330c module:main
+from:0x02128830 kind:arm_call to:0x021284c4 module:overlay(3)
+from:0x02128840 kind:arm_call to:0x02129b18 module:overlay(3)
+from:0x021289b0 kind:arm_call to:0x02129744 module:overlay(3)
+from:0x021289cc kind:arm_call to:0x02129664 module:overlay(3)
+from:0x021289d4 kind:arm_call to:0x021284a8 module:overlay(3)
+from:0x02128a38 kind:arm_call to:0x0200330c module:main
+from:0x02128a44 kind:arm_call to:0x021284c4 module:overlay(3)
+from:0x02128a54 kind:arm_call to:0x02129b64 module:overlay(3)
+from:0x02128a60 kind:arm_call to:0x02129764 module:overlay(3)
+from:0x02128a7c kind:arm_call to:0x021296d4 module:overlay(3)
+from:0x02128a84 kind:arm_call to:0x021284a8 module:overlay(3)
+from:0x02128a94 kind:load to:0x02131a40 add:0x1484 module:overlay(3)
+from:0x02128a98 kind:load to:0x02130920 add:0x1050 module:overlay(3)
+from:0x02128a9c kind:load to:0x02130920 add:0x106c module:overlay(3)
+from:0x02128ab4 kind:arm_call to:0x021287a4 module:overlay(3)
+from:0x02128ad8 kind:arm_call to:0x021287a4 module:overlay(3)
+from:0x02128ae8 kind:arm_call to:0x021287a4 module:overlay(3)
+from:0x02128af8 kind:arm_call to:0x021287a4 module:overlay(3)
+from:0x02128b58 kind:arm_call to:0x0212848c module:overlay(3)
+from:0x02128b60 kind:arm_call to:0x02128b04 module:overlay(3)
+from:0x02128b84 kind:arm_call to:0x02128df0 module:overlay(3)
+from:0x02128bd8 kind:arm_call to:0x02129784 module:overlay(3)
+from:0x02128c0c kind:arm_call to:0x02129824 module:overlay(3)
+from:0x02128c68 kind:load to:0x02131a40 add:0x1484 module:overlay(3)
+from:0x02128c88 kind:arm_call to:0x02128de0 module:overlay(3)
+from:0x02128c94 kind:arm_call to:0x02128b90 module:overlay(3)
+from:0x02128cb4 kind:arm_call to:0x02129318 module:overlay(3)
+from:0x02128ce0 kind:arm_call to:0x021284a8 module:overlay(3)
+from:0x02128cf4 kind:arm_call_thumb to:0x02086b40 module:main
+from:0x02128d04 kind:arm_call to:0x021284a8 module:overlay(3)
+from:0x02128d18 kind:arm_call_thumb to:0x02086d84 module:main
+from:0x02128d28 kind:arm_call to:0x020010f8 module:main
+from:0x02128d40 kind:load to:0x02131a40 add:0x1484 module:overlay(3)
+from:0x02128d90 kind:arm_call to:0x021284c4 module:overlay(3)
+from:0x02128d94 kind:arm_call to:0x0212952c module:overlay(3)
+from:0x02128db8 kind:arm_call to:0x02128aa0 module:overlay(3)
+from:0x02128dd4 kind:load to:0x02131a40 add:0x604 module:overlay(3)
+from:0x02128dd8 kind:load to:0x02131a40 add:0x230 module:overlay(3)
+from:0x02128ddc kind:load to:0x02130920 add:0x1b4 module:overlay(3)
+from:0x02128dec kind:load to:0x02131a40 add:0x230 module:overlay(3)
+from:0x02128e00 kind:load to:0x02131a40 add:0x230 module:overlay(3)
+from:0x02128e1c kind:arm_call to:0x021298c4 module:overlay(3)
+from:0x02128e2c kind:arm_call to:0x02128b90 module:overlay(3)
+from:0x02128e54 kind:arm_call to:0x02129158 module:overlay(3)
+from:0x02128e60 kind:load to:0x02131a40 add:0x230 module:overlay(3)
+from:0x02128e88 kind:arm_call to:0x02128b90 module:overlay(3)
+from:0x02128eb0 kind:arm_call to:0x02129318 module:overlay(3)
+from:0x02128ebc kind:load to:0x02131a40 add:0x230 module:overlay(3)
+from:0x02128f48 kind:load to:0x02131a40 add:0x604 module:overlay(3)
+from:0x02128fb0 kind:arm_call to:0x02128e64 module:overlay(3)
+from:0x02128fcc kind:arm_call to:0x02128e04 module:overlay(3)
+from:0x02129030 kind:load to:0x02131a40 add:0x604 module:overlay(3)
+from:0x02129034 kind:load to:0x02131a40 add:0x230 module:overlay(3)
+from:0x02129288 kind:arm_call to:0x020761dc module:main
+from:0x021292d0 kind:arm_call to:0x02129038 module:overlay(3)
+from:0x02129310 kind:load to:0x0208ed20 module:main
+from:0x0212937c kind:arm_call to:0x02129928 module:overlay(3)
+from:0x021293ac kind:arm_call to:0x02089e40 module:main
+from:0x021293c0 kind:arm_call to:0x02075ac8 module:main
+from:0x021294a4 kind:arm_call to:0x020761dc module:main
+from:0x021294ec kind:arm_call to:0x02129038 module:overlay(3)
+from:0x02129524 kind:load to:0x0208ed20 module:main
+from:0x021295dc kind:load to:0x02131a40 module:overlay(3)
+from:0x02129600 kind:arm_call to:0x02129758 module:overlay(3)
+from:0x02129634 kind:arm_call to:0x02129778 module:overlay(3)
+from:0x02129658 kind:load to:0x02131a40 module:overlay(3)
+from:0x0212965c kind:load to:0x02131a40 add:0x384 module:overlay(3)
+from:0x02129660 kind:load to:0x02131a40 add:0x304 module:overlay(3)
+from:0x0212969c kind:arm_call_thumb to:0x020867d0 module:main
+from:0x021296ac kind:arm_call to:0x02087e04 module:main
+from:0x021296b0 kind:arm_call to:0x02076e98 module:main
+from:0x021296c0 kind:arm_call to:0x02076ef4 module:main
+from:0x021296c4 kind:arm_call to:0x02077034 module:main
+from:0x02129710 kind:arm_call_thumb to:0x020867d0 module:main
+from:0x02129720 kind:arm_call to:0x02087e04 module:main
+from:0x02129724 kind:arm_call to:0x02077080 module:main
+from:0x02129734 kind:arm_call to:0x020770b4 module:main
+from:0x02129738 kind:arm_call to:0x02077120 module:main
+from:0x02129754 kind:load to:0x02086add module:main
+from:0x02129760 kind:load to:0x02086b41 module:main
+from:0x02129774 kind:load to:0x02086d01 module:main
+from:0x02129780 kind:load to:0x02086d85 module:main
+from:0x021297d4 kind:arm_call_thumb to:0x02086adc module:main
+from:0x0212980c kind:arm_call to:0x02129664 module:overlay(3)
+from:0x02129818 kind:load to:0x02131a40 module:overlay(3)
+from:0x0212981c kind:load to:0x02131a40 add:0x384 module:overlay(3)
+from:0x02129820 kind:load to:0x02131a40 add:0x388 module:overlay(3)
+from:0x02129874 kind:arm_call_thumb to:0x02086d00 module:main
+from:0x021298ac kind:arm_call to:0x021296d4 module:overlay(3)
+from:0x021298b8 kind:load to:0x02131a40 module:overlay(3)
+from:0x021298bc kind:load to:0x02131a40 add:0x304 module:overlay(3)
+from:0x021298c0 kind:load to:0x02131a40 add:0x308 module:overlay(3)
+from:0x02129904 kind:arm_call to:0x020760b4 module:main
+from:0x02129948 kind:arm_call to:0x02089488 module:main
+from:0x02129980 kind:arm_call to:0x0208a124 module:main
+from:0x02129a08 kind:arm_call to:0x0208a0c8 module:main
+from:0x02129aa8 kind:arm_call_thumb to:0x0208069c module:main
+from:0x02129b00 kind:load to:0x02124bb4 add:0x8 module:main
+from:0x02129b04 kind:load to:0x02124bb4 add:0x4c module:main
+from:0x02129b24 kind:arm_call_thumb to:0x0207ebf8 module:main
+from:0x02129b3c kind:arm_call to:0x02129b08 module:overlay(3)
+from:0x02129b70 kind:arm_call_thumb to:0x0207ebf8 module:main
+from:0x02129b88 kind:arm_call to:0x02129b54 module:overlay(3)
+from:0x02129bb8 kind:arm_call to:0x0200330c module:main
+from:0x02129bc4 kind:arm_call to:0x021284c4 module:overlay(3)
+from:0x02129bdc kind:arm_call to:0x0200330c module:main
+from:0x02129be8 kind:arm_call to:0x021284c4 module:overlay(3)
+from:0x02129c00 kind:arm_call to:0x0200330c module:main
+from:0x02129c0c kind:arm_call to:0x021284c4 module:overlay(3)
+from:0x02129c18 kind:arm_call to:0x02128060 module:overlay(3)
+from:0x02129c38 kind:arm_call to:0x0212bbbc module:overlay(3)
+from:0x02129c5c kind:arm_call to:0x0200330c module:main
+from:0x02129c68 kind:arm_call to:0x021284c4 module:overlay(3)
+from:0x02129c80 kind:arm_call to:0x0200330c module:main
+from:0x02129c8c kind:arm_call to:0x021284c4 module:overlay(3)
+from:0x02129c98 kind:arm_call to:0x02128060 module:overlay(3)
+from:0x02129cb8 kind:arm_call to:0x0212bbbc module:overlay(3)
+from:0x02129cd0 kind:load to:0x02130920 add:0x1088 module:overlay(3)
+from:0x02129cd4 kind:load to:0x02131a40 module:overlay(3)
+from:0x02129cd8 kind:load to:0x02130920 add:0x10a4 module:overlay(3)
+from:0x02129cdc kind:load to:0x02130920 add:0x10c0 module:overlay(3)
+from:0x02129ce0 kind:load to:0x02131a40 add:0x884 module:overlay(3)
+from:0x02129ce4 kind:load to:0x02130920 add:0x10dc module:overlay(3)
+from:0x02129ce8 kind:load to:0x02130920 add:0x10f8 module:overlay(3)
+from:0x02129cec kind:load to:0x02131a40 add:0xe84 module:overlay(3)
+from:0x02129cf0 kind:load to:0x02131a40 add:0x1000 module:overlay(3)
+from:0x02129d08 kind:arm_call to:0x021287a4 module:overlay(3)
+from:0x02129d0c kind:arm_call to:0x02128b4c module:overlay(3)
+from:0x02129da8 kind:arm_call to:0x02089cf4 module:main
+from:0x02129dc4 kind:arm_call to:0x02128714 module:overlay(3)
+from:0x02129e78 kind:arm_call to:0x02089528 module:main
+from:0x02129e94 kind:load to:0x02130920 add:0x4 module:overlay(3)
+from:0x02129e9c kind:load to:0x0208ed20 module:main
+from:0x02129ea0 kind:load to:0x02131a40 module:overlay(3)
+from:0x02129ea4 kind:load to:0x02124bb4 add:0x8 module:main
+from:0x02129eac kind:load to:0x02124bb4 module:main
+from:0x02129eb4 kind:load to:0x02131a40 add:0xa4 module:overlay(3)
+from:0x02129eb8 kind:load to:0x02130920 add:0x54 module:overlay(3)
+from:0x02129ebc kind:load to:0x02131a40 add:0xb0 module:overlay(3)
+from:0x02129ec0 kind:load to:0x02124bb4 add:0x4c module:main
+from:0x02129ee4 kind:load to:0x02131a40 add:0x484 module:overlay(3)
+from:0x02129f00 kind:load to:0x02131a40 add:0x484 module:overlay(3)
+from:0x02129f18 kind:load to:0x02131a40 module:overlay(3)
+from:0x02129f34 kind:arm_call to:0x02128714 module:overlay(3)
+from:0x02129f54 kind:arm_call to:0x02128df0 module:overlay(3)
+from:0x02129f70 kind:load to:0x02131a40 module:overlay(3)
+from:0x02129fb4 kind:arm_call to:0x02089e40 module:main
+from:0x02129ff4 kind:arm_call_thumb to:0x02088dd0 module:main
+from:0x02129ff8 kind:arm_call to:0x02128714 module:overlay(3)
+from:0x0212a01c kind:load to:0x02124bb4 add:0x8 module:main
+from:0x0212a020 kind:load to:0x02130920 add:0x4 module:overlay(3)
+from:0x0212a024 kind:load to:0x02124bb4 module:main
+from:0x0212a028 kind:load to:0x0208ed20 module:main
+from:0x0212a02c kind:load to:0x02124bb4 add:0x4c module:main
+from:0x0212a034 kind:arm_call to:0x0212b594 module:overlay(3)
+from:0x0212a038 kind:arm_call to:0x021282d0 module:overlay(3)
+from:0x0212a044 kind:arm_call to:0x021282d0 module:overlay(3)
+from:0x0212a050 kind:arm_call to:0x021282d0 module:overlay(3)
+from:0x0212a05c kind:arm_call to:0x021282d0 module:overlay(3)
+from:0x0212a094 kind:arm_call to:0x02129ec4 module:overlay(3)
+from:0x0212a0e8 kind:arm_call to:0x0212b3e8 module:overlay(3)
+from:0x0212a0f0 kind:arm_call to:0x0212b3f4 module:overlay(3)
+from:0x0212a120 kind:arm_call to:0x021282d0 module:overlay(3)
+from:0x0212a140 kind:arm_call to:0x021282d0 module:overlay(3)
+from:0x0212a150 kind:arm_call to:0x021282d0 module:overlay(3)
+from:0x0212a190 kind:arm_call to:0x02129ec4 module:overlay(3)
+from:0x0212a1a0 kind:arm_call to:0x02128610 module:overlay(3)
+from:0x0212a1b0 kind:arm_call to:0x02128610 module:overlay(3)
+from:0x0212a1d8 kind:arm_call to:0x02129cf4 module:overlay(3)
+from:0x0212a1e8 kind:arm_call to:0x02129cf4 module:overlay(3)
+from:0x0212a224 kind:arm_call to:0x0212b3e8 module:overlay(3)
+from:0x0212a268 kind:arm_call to:0x02005fb4 module:main
+from:0x0212a2dc kind:arm_call to:0x02128d44 module:overlay(3)
+from:0x0212a2e0 kind:arm_call to:0x021282d0 module:overlay(3)
+from:0x0212a2ec kind:arm_call to:0x02129ba0 module:overlay(3)
+from:0x0212a2f0 kind:arm_call to:0x02129f04 module:overlay(3)
+from:0x0212a2f8 kind:arm_call to:0x0212b3d8 module:overlay(3)
+from:0x0212a300 kind:load to:0x02131a40 add:0xfc module:overlay(3)
+from:0x0212a304 kind:load to:0x02131a40 add:0x12c module:overlay(3)
+from:0x0212a308 kind:load to:0x02131a40 add:0x144 module:overlay(3)
+from:0x0212a30c kind:load to:0x02131a40 module:overlay(3)
+from:0x0212a34c kind:arm_call to:0x0212b400 module:overlay(3)
+from:0x0212a35c kind:arm_call to:0x0212b400 module:overlay(3)
+from:0x0212a3dc kind:arm_call to:0x0212866c module:overlay(3)
+from:0x0212a3e8 kind:load to:0x02131a40 add:0x198 module:overlay(3)
+from:0x0212a3ec kind:load to:0x02131a40 add:0x1ac module:overlay(3)
+from:0x0212a420 kind:arm_call to:0x0213012c module:overlay(3)
+from:0x0212a434 kind:load to:0x02131a40 module:overlay(3)
+from:0x0212a444 kind:arm_call to:0x0212a3f0 module:overlay(3)
+from:0x0212a454 kind:arm_call to:0x0212b4e4 module:overlay(3)
+from:0x0212a464 kind:arm_call to:0x0212b4e4 module:overlay(3)
+from:0x0212a474 kind:arm_call to:0x0212866c module:overlay(3)
+from:0x0212a498 kind:arm_call to:0x0212b44c module:overlay(3)
+from:0x0212a4a8 kind:arm_call to:0x0212b58c module:overlay(3)
+from:0x0212a4c4 kind:arm_call to:0x0212b530 module:overlay(3)
+from:0x0212a4d8 kind:arm_call to:0x0212b530 module:overlay(3)
+from:0x0212a4ec kind:arm_call to:0x0212b530 module:overlay(3)
+from:0x0212a4fc kind:arm_call to:0x0212b530 module:overlay(3)
+from:0x0212a50c kind:arm_call to:0x0212866c module:overlay(3)
+from:0x0212a51c kind:arm_call to:0x0212b58c module:overlay(3)
+from:0x0212a56c kind:arm_call to:0x0212b44c module:overlay(3)
+from:0x0212a584 kind:arm_call to:0x0212b44c module:overlay(3)
+from:0x0212a594 kind:arm_call to:0x02128610 module:overlay(3)
+from:0x0212a5c4 kind:arm_call to:0x02129ee8 module:overlay(3)
+from:0x0212a5d0 kind:arm_call to:0x0212a5a4 module:overlay(3)
+from:0x0212a5f4 kind:arm_call to:0x0212b44c module:overlay(3)
+from:0x0212a614 kind:arm_call to:0x0212a43c module:overlay(3)
+from:0x0212a624 kind:arm_call to:0x0212a484 module:overlay(3)
+from:0x0212a640 kind:arm_call to:0x0212a530 module:overlay(3)
+from:0x0212a674 kind:arm_call to:0x0212a328 module:overlay(3)
+from:0x0212a688 kind:arm_call to:0x0212a530 module:overlay(3)
+from:0x0212a6a0 kind:load to:0x02131a40 add:0x1c0 module:overlay(3)
+from:0x0212a6a4 kind:load to:0x02131a40 add:0x1d8 module:overlay(3)
+from:0x0212a72c kind:arm_call to:0x0212b44c module:overlay(3)
+from:0x0212a744 kind:load to:0x02130920 add:0x7c module:overlay(3)
+from:0x0212a81c kind:arm_call to:0x0212a5ac module:overlay(3)
+from:0x0212a86c kind:arm_call to:0x0212a6a8 module:overlay(3)
+from:0x0212a888 kind:arm_call to:0x0212a5ac module:overlay(3)
+from:0x0212a8a0 kind:arm_call to:0x0212a6f8 module:overlay(3)
+from:0x0212a8b8 kind:load to:0x02131a40 module:overlay(3)
+from:0x0212a8e0 kind:arm_call to:0x0212b44c module:overlay(3)
+from:0x0212a8e4 kind:arm_call to:0x02128df0 module:overlay(3)
+from:0x0212a978 kind:arm_call to:0x0212a748 module:overlay(3)
+from:0x0212a9f8 kind:arm_call to:0x02129ee8 module:overlay(3)
+from:0x0212aa00 kind:arm_call to:0x021282d0 module:overlay(3)
+from:0x0212aa38 kind:arm_call to:0x0212b3d8 module:overlay(3)
+from:0x0212aa48 kind:arm_call to:0x0212b3e8 module:overlay(3)
+from:0x0212aa50 kind:arm_call to:0x0212b3f4 module:overlay(3)
+from:0x0212aa5c kind:arm_call to:0x0212a980 module:overlay(3)
+from:0x0212aa6c kind:arm_call to:0x021282d0 module:overlay(3)
+from:0x0212aaa0 kind:arm_call to:0x021282d0 module:overlay(3)
+from:0x0212aab8 kind:arm_call to:0x021282d0 module:overlay(3)
+from:0x0212aac4 kind:arm_call to:0x02129ec4 module:overlay(3)
+from:0x0212aaec kind:load to:0x02131a40 module:overlay(3)
+from:0x0212aaf0 kind:load to:0x02131a40 add:0x144 module:overlay(3)
+from:0x0212ab20 kind:arm_call to:0x0212a9cc module:overlay(3)
+from:0x0212ab3c kind:arm_call to:0x0212a9cc module:overlay(3)
+from:0x0212ab58 kind:arm_call to:0x0212b44c module:overlay(3)
+from:0x0212ab68 kind:arm_call to:0x0212b44c module:overlay(3)
+from:0x0212ab90 kind:arm_call to:0x0212b44c module:overlay(3)
+from:0x0212ac54 kind:arm_call to:0x0212aaf8 module:overlay(3)
+from:0x0212ac88 kind:arm_call to:0x02129ec4 module:overlay(3)
+from:0x0212ad14 kind:load to:0x02131a40 module:overlay(3)
+from:0x0212ad18 kind:load to:0x02131a40 add:0x12c module:overlay(3)
+from:0x0212ad1c kind:load to:0x02131a40 add:0x114 module:overlay(3)
+from:0x0212ad24 kind:arm_call to:0x0212b3f4 module:overlay(3)
+from:0x0212ad6c kind:arm_call to:0x02129ec4 module:overlay(3)
+from:0x0212ad98 kind:load to:0x02131a40 module:overlay(3)
+from:0x0212adc4 kind:arm_call to:0x02129ec4 module:overlay(3)
+from:0x0212adf8 kind:load to:0x02131a40 module:overlay(3)
+from:0x0212ae14 kind:arm_call to:0x0212ad4c module:overlay(3)
+from:0x0212ae48 kind:arm_call to:0x0206fa60 module:main
+from:0x0212ae78 kind:arm_call to:0x0212f050 module:overlay(3)
+from:0x0212aeac kind:arm_call to:0x0212ad9c module:overlay(3)
+from:0x0212aec0 kind:arm_call to:0x0212b3d8 module:overlay(3)
+from:0x0212aecc kind:arm_call to:0x0206fa60 module:main
+from:0x0212aed4 kind:load to:0x02131a40 module:overlay(3)
+from:0x0212aed8 kind:load to:0x02131a40 add:0xe84 module:overlay(3)
+from:0x0212aee0 kind:arm_call to:0x0212b3c8 module:overlay(3)
+from:0x0212af14 kind:arm_call to:0x021282d0 module:overlay(3)
+from:0x0212af28 kind:arm_call to:0x0212b3d8 module:overlay(3)
+from:0x0212af34 kind:arm_call to:0x0212b3d8 module:overlay(3)
+from:0x0212af40 kind:arm_call to:0x0206fa60 module:main
+from:0x0212af48 kind:arm_call to:0x021282d0 module:overlay(3)
+from:0x0212af50 kind:arm_call to:0x0212ad20 module:overlay(3)
+from:0x0212af68 kind:arm_call to:0x0212ad9c module:overlay(3)
+from:0x0212af70 kind:arm_call to:0x0212b3d8 module:overlay(3)
+from:0x0212af78 kind:arm_call to:0x0206fa88 module:main
+from:0x0212af80 kind:arm_call to:0x0212adfc module:overlay(3)
+from:0x0212af9c kind:arm_call to:0x0212b3d8 module:overlay(3)
+from:0x0212afa8 kind:arm_call to:0x0206fa60 module:main
+from:0x0212afb4 kind:arm_call to:0x0212ad4c module:overlay(3)
+from:0x0212afc4 kind:arm_call to:0x0212b3d8 module:overlay(3)
+from:0x0212afdc kind:load to:0x02130920 add:0x4 module:overlay(3)
+from:0x0212afe0 kind:load to:0x02131a40 module:overlay(3)
+from:0x0212b000 kind:arm_call to:0x02129f1c module:overlay(3)
+from:0x0212b004 kind:arm_call to:0x0212aedc module:overlay(3)
+from:0x0212b02c kind:arm_call to:0x02129ec4 module:overlay(3)
+from:0x0212b040 kind:arm_call to:0x0212a8bc module:overlay(3)
+from:0x0212b04c kind:arm_call to:0x0212ab44 module:overlay(3)
+from:0x0212b050 kind:arm_call to:0x0212ac60 module:overlay(3)
+from:0x0212b054 kind:arm_call to:0x02128714 module:overlay(3)
+from:0x0212b098 kind:arm_call to:0x0212e354 module:overlay(3)
+from:0x0212b0a0 kind:arm_call to:0x0212e354 module:overlay(3)
+from:0x0212b0ac kind:load to:0x02131a40 module:overlay(3)
+from:0x0212b0b0 kind:load to:0x02131a40 add:0x884 module:overlay(3)
+from:0x0212b0b4 kind:load to:0x02131a40 add:0xe84 module:overlay(3)
+from:0x0212b0d0 kind:arm_call to:0x0212b44c module:overlay(3)
+from:0x0212b0f0 kind:arm_call to:0x0212a3f0 module:overlay(3)
+from:0x0212b164 kind:arm_call to:0x02128ec0 module:overlay(3)
+from:0x0212b19c kind:load to:0x02130920 add:0x26c module:overlay(3)
+from:0x0212b1ac kind:arm_call to:0x02129ec4 module:overlay(3)
+from:0x0212b1c0 kind:arm_call to:0x021282d0 module:overlay(3)
+from:0x0212b1d0 kind:arm_call to:0x02129ec4 module:overlay(3)
+from:0x0212b1e0 kind:arm_call to:0x02129ec4 module:overlay(3)
+from:0x0212b1ec kind:arm_call to:0x02129d18 module:overlay(3)
+from:0x0212b22c kind:arm_call to:0x02089cf4 module:main
+from:0x0212b244 kind:arm_call to:0x0212e7ac module:overlay(3)
+from:0x0212b274 kind:arm_call to:0x02089cf4 module:main
+from:0x0212b28c kind:arm_call to:0x0212e7ac module:overlay(3)
+from:0x0212b2b0 kind:arm_call to:0x02129ec4 module:overlay(3)
+from:0x0212b2d4 kind:arm_call to:0x0212b44c module:overlay(3)
+from:0x0212b300 kind:arm_call to:0x02128df0 module:overlay(3)
+from:0x0212b314 kind:arm_call to:0x02128b70 module:overlay(3)
+from:0x0212b31c kind:arm_call to:0x02128c78 module:overlay(3)
+from:0x0212b348 kind:arm_call to:0x02128b70 module:overlay(3)
+from:0x0212b350 kind:arm_call to:0x02128c78 module:overlay(3)
+from:0x0212b358 kind:arm_call to:0x0212b0bc module:overlay(3)
+from:0x0212b36c kind:arm_call to:0x02128714 module:overlay(3)
+from:0x0212b370 kind:arm_call to:0x02128f4c module:overlay(3)
+from:0x0212b374 kind:arm_call to:0x0212b0b8 module:overlay(3)
+from:0x0212b378 kind:arm_call to:0x02129f78 module:overlay(3)
+from:0x0212b37c kind:arm_call to:0x02129f74 module:overlay(3)
+from:0x0212b38c kind:load to:0x02131a40 module:overlay(3)
+from:0x0212b390 kind:load to:0x02130920 add:0x4 module:overlay(3)
+from:0x0212b394 kind:load to:0x02124bb4 add:0x8 module:main
+from:0x0212b39c kind:load to:0x02124bb4 module:main
+from:0x0212b3a0 kind:load to:0x02131a40 add:0xe84 module:overlay(3)
+from:0x0212b3a4 kind:load to:0x02131a40 add:0x884 module:overlay(3)
+from:0x0212b3b0 kind:arm_call to:0x0212eeec module:overlay(3)
+from:0x0212b3b8 kind:arm_call to:0x0212eeec module:overlay(3)
+from:0x0212b3c0 kind:load to:0x02131a40 add:0x884 module:overlay(3)
+from:0x0212b3c4 kind:load to:0x02131a40 add:0xe84 module:overlay(3)
+from:0x0212b3d4 kind:load to:0x02130920 add:0x4 module:overlay(3)
+from:0x0212b3e4 kind:load to:0x02130920 add:0x4 module:overlay(3)
+from:0x0212b3f0 kind:load to:0x02131a40 add:0x28c module:overlay(3)
+from:0x0212b3fc kind:load to:0x02131a40 add:0x2c8 module:overlay(3)
+from:0x0212b448 kind:load to:0x02130920 add:0x628 module:overlay(3)
+from:0x0212b4dc kind:load to:0x02130920 add:0x88c module:overlay(3)
+from:0x0212b4e0 kind:load to:0x02130920 add:0x9c module:overlay(3)
+from:0x0212b52c kind:load to:0x02130920 add:0xe8 module:overlay(3)
+from:0x0212b588 kind:load to:0x02130920 add:0x468 module:overlay(3)
+from:0x0212b634 kind:arm_call_thumb to:0x02083270 module:main
+from:0x0212b640 kind:arm_call_thumb to:0x0207fc2c module:main
+from:0x0212b64c kind:arm_call_thumb to:0x0207fd08 module:main
+from:0x0212b654 kind:arm_call to:0x02076e98 module:main
+from:0x0212b708 kind:arm_call to:0x02076ef4 module:main
+from:0x0212b72c kind:arm_call to:0x02077034 module:main
+from:0x0212b7cc kind:arm_call_thumb to:0x0207fd18 module:main
+from:0x0212b7d8 kind:arm_call_thumb to:0x0207fd1c module:main
+from:0x0212b7f4 kind:arm_call_thumb to:0x02083268 module:main
+from:0x0212b804 kind:arm_call_thumb to:0x0208012c module:main
+from:0x0212b884 kind:load to:0x0209c788 module:main
+from:0x0212b888 kind:load to:0x0209c790 module:main
+from:0x0212b88c kind:load to:0x0209c794 module:main
+from:0x0212b890 kind:load to:0x0209c78c module:main
+from:0x0212b90c kind:arm_call_thumb to:0x02083268 module:main
+from:0x0212b918 kind:arm_call_thumb to:0x02083270 module:main
+from:0x0212b928 kind:arm_call_thumb to:0x02080194 module:main
+from:0x0212b93c kind:arm_call_thumb to:0x0207fd4c module:main
+from:0x0212b950 kind:arm_call_thumb to:0x0207fcd8 module:main
+from:0x0212b9e0 kind:load to:0x0209c794 module:main
+from:0x0212b9e4 kind:load to:0x0209c78c module:main
+from:0x0212ba9c kind:arm_call to:0x0212babc module:overlay(3)
+from:0x0212bab0 kind:arm_call to:0x0212eeec module:overlay(3)
+from:0x0212bb38 kind:arm_call to:0x0212cca0 module:overlay(3)
+from:0x0212bb50 kind:arm_call to:0x0212ccc0 module:overlay(3)
+from:0x0212bb68 kind:arm_call to:0x0212cce0 module:overlay(3)
+from:0x0212bbf0 kind:arm_call to:0x0212eeec module:overlay(3)
+from:0x0212bbf8 kind:arm_call to:0x0212b5a0 module:overlay(3)
+from:0x0212bc08 kind:arm_call_thumb to:0x0207ebe4 module:main
+from:0x0212bf78 kind:arm_call to:0x0212f780 module:overlay(3)
+from:0x0212bf8c kind:arm_call to:0x020010f8 module:main
+from:0x0212bfa8 kind:arm_call_thumb to:0x02083268 module:main
+from:0x0212c014 kind:arm_call to:0x0212f780 module:overlay(3)
+from:0x0212c038 kind:arm_call_thumb to:0x02083018 module:main
+from:0x0212c0ac kind:arm_call to:0x0212f780 module:overlay(3)
+from:0x0212c0c0 kind:arm_call to:0x0212eeec module:overlay(3)
+from:0x0212c0d4 kind:arm_call_thumb to:0x02082d7c module:main
+from:0x0212c0ec kind:arm_call_thumb to:0x0207fa78 module:main
+from:0x0212c100 kind:arm_call_thumb to:0x02083018 module:main
+from:0x0212c230 kind:arm_call to:0x0212c60c module:overlay(3)
+from:0x0212c24c kind:arm_call to:0x0212c54c module:overlay(3)
+from:0x0212c254 kind:arm_call to:0x0212f428 module:overlay(3)
+from:0x0212c270 kind:arm_call_thumb to:0x02083268 module:main
+from:0x0212c290 kind:arm_call to:0x0212f780 module:overlay(3)
+from:0x0212c2dc kind:arm_call to:0x0212eeec module:overlay(3)
+from:0x0212c36c kind:arm_call to:0x020703cc module:main
+from:0x0212c37c kind:arm_call to:0x02070488 module:main
+from:0x0212c388 kind:arm_call_thumb to:0x02083180 module:main
+from:0x0212c3e4 kind:arm_call to:0x0212f780 module:overlay(3)
+from:0x0212c3f8 kind:arm_call to:0x0212eeec module:overlay(3)
+from:0x0212c410 kind:arm_call to:0x02070488 module:main
+from:0x0212c488 kind:arm_call to:0x0212f7a8 module:overlay(3)
+from:0x0212c4a0 kind:arm_call to:0x0212f7a8 module:overlay(3)
+from:0x0212c4b4 kind:arm_call to:0x0212f7ac module:overlay(3)
+from:0x0212c4c4 kind:arm_call to:0x0212eeec module:overlay(3)
+from:0x0212c4d8 kind:arm_call_thumb to:0x020825dc module:main
+from:0x0212c5b8 kind:arm_call to:0x0208a960 module:main
+from:0x0212c608 kind:load to:0x0212c53c module:overlay(3)
+from:0x0212c72c kind:arm_call_thumb to:0x02088a70 module:main
+from:0x0212c738 kind:arm_call to:0x02088970 module:main
+from:0x0212c774 kind:arm_call_thumb to:0x02088a54 module:main
+from:0x0212c784 kind:arm_call to:0x02088aa4 module:main
+from:0x0212c7c0 kind:arm_call_thumb to:0x02088a8c module:main
+from:0x0212c7d0 kind:arm_call to:0x02088aa4 module:main
+from:0x0212c7e8 kind:arm_call to:0x02088cc4 module:main
+from:0x0212c7f8 kind:arm_call to:0x0208a1a8 module:main
+from:0x0212c854 kind:arm_call to:0x02088994 module:main
+from:0x0212c87c kind:arm_call to:0x02088cc4 module:main
+from:0x0212c8bc kind:arm_call to:0x02088cc4 module:main
+from:0x0212c92c kind:arm_call to:0x0208a094 module:main
+from:0x0212c940 kind:arm_call to:0x0208a1a8 module:main
+from:0x0212c954 kind:load to:0x0208ed20 module:main
+from:0x0212ca6c kind:arm_call to:0x0208a048 module:main
+from:0x0212cb0c kind:load to:0x021337c4 module:overlay(3)
+from:0x0212cb9c kind:arm_call to:0x0212cca0 module:overlay(3)
+from:0x0212cc14 kind:arm_call to:0x0212ccc0 module:overlay(3)
+from:0x0212cc8c kind:arm_call to:0x0212cce0 module:overlay(3)
+from:0x0212cc9c kind:load to:0x021337c4 module:overlay(3)
+from:0x0212cd44 kind:arm_call to:0x0212c958 module:overlay(3)
+from:0x0212cd4c kind:load to:0x021337c4 module:overlay(3)
+from:0x0212cd50 kind:load to:0x0212cb10 module:overlay(3)
+from:0x0212d02c kind:arm_call to:0x0212c60c module:overlay(3)
+from:0x0212d318 kind:arm_call to:0x0212c60c module:overlay(3)
+from:0x0212d3ac kind:arm_call to:0x0212c958 module:overlay(3)
+from:0x0212d3bc kind:arm_call to:0x0212c958 module:overlay(3)
+from:0x0212d3e0 kind:arm_call to:0x0212c958 module:overlay(3)
+from:0x0212d3f0 kind:arm_call to:0x0212c958 module:overlay(3)
+from:0x0212d3f8 kind:load to:0x0212d038 module:overlay(3)
+from:0x0212d3fc kind:load to:0x0212cd54 module:overlay(3)
+from:0x0212d430 kind:arm_call to:0x0212d328 module:overlay(3)
+from:0x0212d758 kind:arm_call to:0x0212c60c module:overlay(3)
+from:0x0212d874 kind:arm_call to:0x0212d994 module:overlay(3)
+from:0x0212d88c kind:arm_call to:0x0212d8d4 module:overlay(3)
+from:0x0212d8a4 kind:arm_call to:0x0212da6c module:overlay(3)
+from:0x0212d8bc kind:arm_call to:0x0212dbac module:overlay(3)
+from:0x0212dc38 kind:arm_call to:0x0212b9e8 module:overlay(3)
+from:0x0212dedc kind:arm_call to:0x0212c958 module:overlay(3)
+from:0x0212def8 kind:arm_call to:0x0212c958 module:overlay(3)
+from:0x0212df2c kind:load to:0x0212d468 module:overlay(3)
+from:0x0212df30 kind:load to:0x0212d448 module:overlay(3)
+from:0x0212df78 kind:arm_call to:0x0212d764 module:overlay(3)
+from:0x0212dfe8 kind:arm_call to:0x0212e10c module:overlay(3)
+from:0x0212e044 kind:arm_call to:0x0212e10c module:overlay(3)
+from:0x0212e108 kind:load to:0x021337c4 module:overlay(3)
+from:0x0212e16c kind:arm_call to:0x02070488 module:main
+from:0x0212e178 kind:arm_call to:0x02070488 module:main
+from:0x0212e1c8 kind:arm_call to:0x0212b9e8 module:overlay(3)
+from:0x0212e1e8 kind:arm_call to:0x0212b9e8 module:overlay(3)
+from:0x0212e208 kind:arm_call to:0x0212b9e8 module:overlay(3)
+from:0x0212e228 kind:arm_call to:0x0212b9e8 module:overlay(3)
+from:0x0212e2a8 kind:arm_call_thumb to:0x02082ed8 module:main
+from:0x0212e2b8 kind:arm_call_thumb to:0x02082f28 module:main
+from:0x0212e2c8 kind:arm_call_thumb to:0x02082f78 module:main
+from:0x0212e2d8 kind:arm_call_thumb to:0x02082e88 module:main
+from:0x0212e2e8 kind:arm_call_thumb to:0x02082fc8 module:main
+from:0x0212e338 kind:arm_call to:0x0212c958 module:overlay(3)
+from:0x0212e350 kind:load to:0x0212e180 module:overlay(3)
+from:0x0212e398 kind:arm_call to:0x0212cd00 module:overlay(3)
+from:0x0212e3b4 kind:arm_call to:0x0212cd00 module:overlay(3)
+from:0x0212e408 kind:arm_call to:0x0212d400 module:overlay(3)
+from:0x0212e410 kind:arm_call to:0x0212df80 module:overlay(3)
+from:0x0212e418 kind:arm_call to:0x0212e304 module:overlay(3)
+from:0x0212e434 kind:arm_call to:0x0212f67c module:overlay(3)
+from:0x0212e448 kind:arm_call to:0x0212f738 module:overlay(3)
+from:0x0212e450 kind:load to:0x021337c4 module:overlay(3)
+from:0x0212e4d0 kind:arm_call to:0x0208a574 module:main
+from:0x0212e4e0 kind:arm_call to:0x0208a1dc module:main
+from:0x0212e4ec kind:arm_call to:0x0208a210 module:main
+from:0x0212e510 kind:arm_call to:0x0208a574 module:main
+from:0x0212e520 kind:arm_call to:0x0208a1dc module:main
+from:0x0212e52c kind:arm_call to:0x0208a210 module:main
+from:0x0212e544 kind:load to:0x021337c4 module:overlay(3)
+from:0x0212e548 kind:load to:0x021337c4 add:0x14 module:overlay(3)
+from:0x0212e54c kind:load to:0x021337c4 add:0x8 module:overlay(3)
+from:0x0212e550 kind:load to:0x021337c4 add:0x20 module:overlay(3)
+from:0x0212e5b0 kind:arm_call to:0x020761a0 module:main
+from:0x0212e5e0 kind:arm_call to:0x02076164 module:main
+from:0x0212e610 kind:arm_call to:0x020761dc module:main
+from:0x0212e658 kind:arm_call to:0x02075ff4 module:main
+from:0x0212e680 kind:load to:0x0208ed20 module:main
+from:0x0212e6c8 kind:arm_call to:0x0208a5d0 module:main
+from:0x0212e6f0 kind:arm_call to:0x0208a048 module:main
+from:0x0212e748 kind:load to:0x02124bb4 add:0x240 module:main
+from:0x0212e790 kind:arm_call_thumb to:0x02082fc8 module:main
+from:0x0212e7d8 kind:arm_call_thumb to:0x02087ff8 module:main
+from:0x0212e848 kind:arm_call to:0x02088d9c module:main
+from:0x0212e86c kind:arm_call to:0x0208a708 module:main
+from:0x0212e8a0 kind:arm_call_thumb to:0x02088a70 module:main
+from:0x0212e8cc kind:arm_call to:0x02088970 module:main
+from:0x0212e8d4 kind:arm_call_thumb to:0x0208032c module:main
+from:0x0212e8e0 kind:arm_call to:0x02070360 module:main
+from:0x0212e8f8 kind:arm_call_thumb to:0x02080308 module:main
+from:0x0212e8fc kind:arm_call_thumb to:0x020802dc module:main
+from:0x0212e910 kind:arm_call_thumb to:0x0208069c module:main
+from:0x0212e94c kind:arm_call_thumb to:0x02082b90 module:main
+from:0x0212e960 kind:arm_call_thumb to:0x02082b90 module:main
+from:0x0212e974 kind:arm_call_thumb to:0x02082b90 module:main
+from:0x0212e988 kind:arm_call_thumb to:0x02082b90 module:main
+from:0x0212e9c4 kind:arm_call to:0x0208a1dc module:main
+from:0x0212e9d4 kind:arm_call to:0x0208a1dc module:main
+from:0x0212e9e4 kind:arm_call to:0x0208a24c module:main
+from:0x0212e9f0 kind:arm_call to:0x0208a330 module:main
+from:0x0212ea00 kind:arm_call to:0x0208a1dc module:main
+from:0x0212ea10 kind:arm_call to:0x0208a1dc module:main
+from:0x0212ea20 kind:arm_call to:0x0208a24c module:main
+from:0x0212ea2c kind:arm_call to:0x0208a330 module:main
+from:0x0212eabc kind:arm_call to:0x0212c60c module:overlay(3)
+from:0x0212ead4 kind:arm_call to:0x0212dd2c module:overlay(3)
+from:0x0212eae8 kind:arm_call to:0x0212e454 module:overlay(3)
+from:0x0212eb08 kind:arm_call to:0x0212df34 module:overlay(3)
+from:0x0212ebb4 kind:arm_call to:0x0212c60c module:overlay(3)
+from:0x0212ebcc kind:arm_call to:0x0212dd2c module:overlay(3)
+from:0x0212ebf4 kind:arm_call to:0x0212e554 module:overlay(3)
+from:0x0212ec14 kind:arm_call to:0x0212df34 module:overlay(3)
+from:0x0212ec2c kind:arm_call to:0x02087d6c module:main
+from:0x0212ec7c kind:arm_call to:0x0212e6b0 module:overlay(3)
+from:0x0212ece0 kind:arm_call to:0x0212e74c module:overlay(3)
+from:0x0212ecf0 kind:arm_call_thumb to:0x020826d0 module:main
+from:0x0212ed04 kind:arm_call_thumb to:0x020826d0 module:main
+from:0x0212ed20 kind:arm_call_thumb to:0x020803f8 module:main
+from:0x0212ed30 kind:arm_call_thumb to:0x020826d0 module:main
+from:0x0212ed44 kind:arm_call_thumb to:0x020826d0 module:main
+from:0x0212ed58 kind:arm_call_thumb to:0x020826d0 module:main
+from:0x0212ed64 kind:arm_call_thumb to:0x02080d8c module:main
+from:0x0212edd0 kind:arm_call to:0x0212e74c module:overlay(3)
+from:0x0212ede0 kind:arm_call_thumb to:0x020826d0 module:main
+from:0x0212edf4 kind:arm_call_thumb to:0x020826d0 module:main
+from:0x0212ee10 kind:arm_call_thumb to:0x020803f8 module:main
+from:0x0212ee20 kind:arm_call_thumb to:0x020826d0 module:main
+from:0x0212ee34 kind:arm_call_thumb to:0x020826d0 module:main
+from:0x0212ee48 kind:arm_call_thumb to:0x020826d0 module:main
+from:0x0212ee54 kind:arm_call_thumb to:0x02080d8c module:main
+from:0x0212ee64 kind:arm_call_thumb to:0x02082604 module:main
+from:0x0212eeac kind:load to:0x02124bb4 add:0x4c module:main
+from:0x0212eeb0 kind:load to:0x0212e68c module:overlay(3)
+from:0x0212eeb4 kind:load to:0x0209c6a8 module:main
+from:0x0212eeb8 kind:load to:0x02124bb4 add:0x240 module:main
+from:0x0212eebc kind:load to:0x02124bb4 add:0x258 module:main
+from:0x0212eec0 kind:load to:0x0208ed20 module:main
+from:0x0212eec4 kind:load to:0x02130890 module:overlay(3)
+from:0x0212eec8 kind:load to:0x02124bb4 add:0xbc module:main
+from:0x0212eecc kind:load to:0x02124bb4 module:main
+from:0x0212eed0 kind:load to:0x021337c4 module:overlay(3)
+from:0x0212eed4 kind:load to:0x021337c4 add:0x14 module:overlay(3)
+from:0x0212eed8 kind:load to:0x021337c4 add:0x20 module:overlay(3)
+from:0x0212eee4 kind:load to:0x020817a5 module:main
+from:0x0212eee8 kind:load to:0x020819b1 module:main
+from:0x0212ef30 kind:arm_call_thumb to:0x02082d88 module:main
+from:0x0212ef3c kind:arm_call to:0x0212f7a8 module:overlay(3)
+from:0x0212ef8c kind:arm_call to:0x0212f7a8 module:overlay(3)
+from:0x0212efa0 kind:arm_call_thumb to:0x020825f0 module:main
+from:0x0212efac kind:arm_call to:0x0212b894 module:overlay(3)
+from:0x0212efc8 kind:arm_call_thumb to:0x0207ebd8 module:main
+from:0x0212efd4 kind:arm_call to:0x0212f7a8 module:overlay(3)
+from:0x0212f010 kind:arm_call to:0x0212f7a8 module:overlay(3)
+from:0x0212f034 kind:arm_call to:0x0212f7a8 module:overlay(3)
+from:0x0212f048 kind:arm_call to:0x0212babc module:overlay(3)
+from:0x0212f0b0 kind:arm_call to:0x0212f318 module:overlay(3)
+from:0x0212f0e4 kind:arm_call to:0x0212f318 module:overlay(3)
+from:0x0212f10c kind:arm_call to:0x0212f318 module:overlay(3)
+from:0x0212f14c kind:arm_call to:0x0212f318 module:overlay(3)
+from:0x0212f1a0 kind:arm_call to:0x0212f318 module:overlay(3)
+from:0x0212f1ac kind:arm_call to:0x0212f354 module:overlay(3)
+from:0x0212f1c4 kind:arm_call to:0x0212d328 module:overlay(3)
+from:0x0212f20c kind:arm_call to:0x0212f318 module:overlay(3)
+from:0x0212f290 kind:arm_call to:0x0212c958 module:overlay(3)
+from:0x0212f314 kind:load to:0x0212e180 module:overlay(3)
+from:0x0212f434 kind:arm_call_thumb to:0x02083270 module:main
+from:0x0212f468 kind:arm_call to:0x0212f780 module:overlay(3)
+from:0x0212f52c kind:arm_call to:0x02070488 module:main
+from:0x0212f540 kind:arm_call to:0x02070488 module:main
+from:0x0212f55c kind:arm_call to:0x02070488 module:main
+from:0x0212f56c kind:arm_call to:0x02070488 module:main
+from:0x0212f5a8 kind:arm_call_thumb to:0x02083064 module:main
+from:0x0212f6cc kind:arm_call to:0x020036e0 module:main
+from:0x0212f720 kind:arm_call to:0x0212f5dc module:overlay(3)
+from:0x0212f734 kind:load to:0x02131a38 module:overlay(3)
+from:0x0212f754 kind:arm_call to:0x02087de8 module:main
+from:0x0212f76c kind:arm_call_thumb to:0x0207fd1c module:main
+from:0x0212f7d8 kind:arm_call_thumb to:0x0207ebcc module:main
+from:0x0212f8c8 kind:arm_call to:0x0208a1dc module:main
+from:0x0212f8d4 kind:arm_call to:0x0208a210 module:main
+from:0x0212f908 kind:arm_call to:0x0208a048 module:main
+from:0x0212fc90 kind:arm_call to:0x0212f930 module:overlay(3)
+from:0x0212fcc8 kind:arm_call to:0x0212f930 module:overlay(3)
+from:0x0212fd08 kind:arm_call to:0x0212f930 module:overlay(3)
+from:0x0212fd48 kind:arm_call to:0x0212f930 module:overlay(3)
+from:0x0212fe88 kind:arm_call to:0x0208a048 module:main
+from:0x0212ff50 kind:arm_call to:0x0208a1dc module:main
+from:0x0213005c kind:arm_call to:0x0208a1a8 module:main
+from:0x02130074 kind:arm_call to:0x0208a1dc module:main
+from:0x021301a0 kind:arm_call to:0x0212fd60 module:overlay(3)
+from:0x0213021c kind:arm_call to:0x0212fd60 module:overlay(3)
+from:0x02130284 kind:arm_call to:0x02130594 module:overlay(3)
+from:0x02130448 kind:arm_call to:0x020703cc module:main
+from:0x02130458 kind:arm_call to:0x021302bc module:overlay(3)
+from:0x021304a8 kind:arm_call to:0x02130364 module:overlay(3)
+from:0x021304f8 kind:arm_call to:0x021302bc module:overlay(3)
+from:0x02130548 kind:arm_call to:0x02130364 module:overlay(3)
+from:0x02130668 kind:arm_call to:0x0213040c module:overlay(3)
+from:0x021306bc kind:arm_call to:0x0212fc80 module:overlay(3)
+from:0x021306dc kind:arm_call to:0x0212f8a8 module:overlay(3)
+from:0x021307bc kind:arm_call to:0x020010d8 module:main
+from:0x021307c4 kind:arm_call to:0x021282c0 module:overlay(3)
+from:0x021307cc kind:arm_call to:0x021283d8 module:overlay(3)
+from:0x021307d4 kind:load to:0x02131a40 add:0x74 module:overlay(3)
+from:0x021307d8 kind:load to:0x02131a40 add:0x5c module:overlay(3)
+from:0x021307dc kind:load to:0x021337f8 module:overlay(3)
+from:0x021307e0 kind:load to:0x021337f0 module:overlay(3)
+from:0x021307e4 kind:load to:0x021337f8 add:0x8 module:overlay(3)
+from:0x021307e8 kind:load to:0x021337f0 module:overlay(3)
+from:0x021307f4 kind:arm_call to:0x021283d8 module:overlay(3)
+from:0x02130804 kind:load to:0x021337f0 module:overlay(3)
+from:0x02130808 kind:load to:0x021337f0 module:overlay(3)
+from:0x02130814 kind:load to:0x021295e0 module:overlay(3)
+from:0x0213081c kind:arm_call to:0x021295e0 module:overlay(3)
+from:0x02130820 kind:arm_call to:0x0212b3a8 module:overlay(3)
+from:0x02130824 kind:arm_call to:0x02128cc0 module:overlay(3)
+from:0x02130828 kind:arm_call to:0x02128060 module:overlay(3)
+from:0x02130830 kind:arm_call_thumb to:0x0207e7cc module:main
+from:0x02130844 kind:arm_call to:0x020010d8 module:main
+from:0x02130848 kind:arm_call to:0x02130860 module:overlay(3)
+from:0x0213085c kind:load to:0x021337f8 add:0x8 module:overlay(3)
+from:0x02130868 kind:load to:0x0212b3c8 module:overlay(3)
+from:0x02130874 kind:load to:0x0212b3d8 module:overlay(3)
+from:0x02130880 kind:load to:0x0212b3e8 module:overlay(3)
+from:0x0213088c kind:load to:0x0212b3f4 module:overlay(3)
+from:0x021308b8 kind:arm_call to:0x02007994 module:main
+from:0x021308c0 kind:arm_call to:0x0212ba8c module:overlay(3)
+from:0x021308d0 kind:arm_call to:0x02007ad0 module:main
+from:0x021308d8 kind:arm_call to:0x0212ba8c module:overlay(3)
+from:0x021308e8 kind:arm_call to:0x02007ad0 module:main
+from:0x021308f0 kind:load to:0x02131a40 add:0x1f0 module:overlay(3)
+from:0x021308f4 kind:load to:0x0212b59c module:overlay(3)
+from:0x021308f8 kind:load to:0x02131a40 add:0x884 module:overlay(3)
+from:0x021308fc kind:load to:0x0212baa8 module:overlay(3)
+from:0x02130900 kind:load to:0x02131a40 add:0xc8 module:overlay(3)
+from:0x02130904 kind:load to:0x02131a40 add:0xe84 module:overlay(3)
+from:0x02130908 kind:load to:0x02131a40 add:0xd4 module:overlay(3)
+from:0x0213090c kind:load to:0x0213089c module:overlay(3)
+from:0x02130a08 kind:load to:0x02130920 add:0xc1c module:overlay(3)
+from:0x02130a14 kind:load to:0x02130920 add:0xc28 module:overlay(3)
+from:0x02130a20 kind:load to:0x02130920 add:0xce0 module:overlay(3)
+from:0x02130a2c kind:load to:0x02130920 add:0xbe4 module:overlay(3)
+from:0x02130a38 kind:load to:0x02130920 add:0xbf4 module:overlay(3)
+from:0x02130a44 kind:load to:0x02130920 add:0xbec module:overlay(3)
+from:0x02130a50 kind:load to:0x02130920 add:0xbd0 module:overlay(3)
+from:0x02130ad4 kind:load to:0x02130920 add:0x1000 module:overlay(3)
+from:0x02130adc kind:load to:0x02130920 add:0x1020 module:overlay(3)
+from:0x02130ae4 kind:load to:0x02130920 add:0xd8c module:overlay(3)
+from:0x02130aec kind:load to:0x02130920 add:0xda8 module:overlay(3)
+from:0x02130af4 kind:load to:0x02130920 add:0xfc0 module:overlay(3)
+from:0x02130afc kind:load to:0x02130920 add:0xfe0 module:overlay(3)
+from:0x02130b04 kind:load to:0x02130920 add:0xde0 module:overlay(3)
+from:0x02130b0c kind:load to:0x02130920 add:0xdfc module:overlay(3)
+from:0x02130b14 kind:load to:0x02130920 add:0xe18 module:overlay(3)
+from:0x02130b1c kind:load to:0x02130920 add:0xe34 module:overlay(3)
+from:0x02130b24 kind:load to:0x02130920 add:0xe50 module:overlay(3)
+from:0x02130b2c kind:load to:0x02130920 add:0xe6c module:overlay(3)
+from:0x02130b34 kind:load to:0x02130920 add:0xe88 module:overlay(3)
+from:0x02130b3c kind:load to:0x02130920 add:0xea4 module:overlay(3)
+from:0x02130b44 kind:load to:0x02130920 add:0xec0 module:overlay(3)
+from:0x02130b4c kind:load to:0x02130920 add:0xedc module:overlay(3)
+from:0x02130b54 kind:load to:0x02130920 add:0xef8 module:overlay(3)
+from:0x02130b5c kind:load to:0x02130920 add:0xf14 module:overlay(3)
+from:0x02130b64 kind:load to:0x02130920 add:0xf30 module:overlay(3)
+from:0x02130b6c kind:load to:0x02130920 add:0xf4c module:overlay(3)
+from:0x02130b74 kind:load to:0x02130920 add:0xf68 module:overlay(3)
+from:0x02130b7c kind:load to:0x02130920 add:0xf84 module:overlay(3)
+from:0x02130b84 kind:load to:0x02130920 add:0xfa0 module:overlay(3)
+from:0x02130f48 kind:load to:0x02130920 add:0xc80 module:overlay(3)
+from:0x02130f8c kind:load to:0x02130920 add:0xd24 module:overlay(3)
+from:0x02130fd0 kind:load to:0x02130920 add:0xd38 module:overlay(3)
+from:0x02131014 kind:load to:0x02130920 add:0xd4c module:overlay(3)
+from:0x02131058 kind:load to:0x02130920 add:0xcf0 module:overlay(3)
+from:0x0213109c kind:load to:0x02130920 add:0xc40 module:overlay(3)
+from:0x021310e0 kind:load to:0x02130920 add:0xbfc module:overlay(3)
+from:0x02131124 kind:load to:0x02130920 add:0xd00 module:overlay(3)
+from:0x02131168 kind:load to:0x02130920 add:0xc4c module:overlay(3)
+from:0x021311ac kind:load to:0x02130920 add:0xc64 module:overlay(3)
+from:0x021311d8 kind:load to:0x02130920 add:0xc70 module:overlay(3)
+from:0x02131204 kind:load to:0x02130920 add:0xc90 module:overlay(3)
+from:0x02131230 kind:load to:0x02130920 add:0xca0 module:overlay(3)
+from:0x0213125c kind:load to:0x02130920 add:0xcb0 module:overlay(3)
+from:0x02131288 kind:load to:0x02130920 add:0xc04 module:overlay(3)
+from:0x021312b4 kind:load to:0x02130920 module:overlay(3)
+from:0x021312e0 kind:load to:0x02130920 module:overlay(3)
+from:0x0213130c kind:load to:0x02130920 add:0xcc0 module:overlay(3)
+from:0x02131338 kind:load to:0x02130920 add:0xcd0 module:overlay(3)
+from:0x02131364 kind:load to:0x02130920 add:0xbd4 module:overlay(3)
+from:0x02131390 kind:load to:0x02130920 add:0xbdc module:overlay(3)
+from:0x021313bc kind:load to:0x02130920 add:0xc10 module:overlay(3)
+from:0x021313e8 kind:load to:0x02130920 add:0xc34 module:overlay(3)
+from:0x02131414 kind:load to:0x02130920 add:0xd60 module:overlay(3)
+from:0x02131440 kind:load to:0x02130920 add:0xdc4 module:overlay(3)
+from:0x0213146c kind:load to:0x02130920 add:0xd74 module:overlay(3)
+from:0x02131498 kind:load to:0x02130920 add:0xc58 module:overlay(3)
+from:0x021314c4 kind:load to:0x02130920 add:0xd10 module:overlay(3)

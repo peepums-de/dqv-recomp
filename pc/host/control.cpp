@@ -1,0 +1,137 @@
+// PC host: a test channel into the running game (debug), so checks need no
+// restart: with DQV_CONTROL=1 the game reads data\control.txt (written by a
+// test script) a few times a second, runs its lines, deletes it, and writes
+// "done <line> @<frame>" for each to data\control_log.txt. Lines:
+//   keys HEX FRAMES    hold the DS's buttons (A 1 B 2 Sel 4 Start 8 R 10 L 20
+//                      U 40 D 80 R 100 L 200 X 400 Y 800) for FRAMES frames
+//   wait FRAMES        nothing for FRAMES frames (the next lines wait too)
+//   shot NAME          the window's picture to data\NAME.bmp (next frame shown)
+//   screen NAME        open an app screen (settings, book, give, travel, ...)
+//   nav LETTERS        on the open screen: U D L R A B, one a tick
+//   panel              the Panel key (full, compact, off)
+//   light 0|1          the lighting (gx3d::hd_lighting) off or on, until a setting changes
+//   travel N           Zoom destination N (the Travel cheat)
+//   action N           a cheat action (play::CHEAT_*: 4 day, 6 night; shown from the next map)
+//   quit               end the game
+#include "pc_control.h"
+#include "pc_screens.h"
+#include "pc_panel.h"
+#include "pc_video.h"
+
+#include "gx3d.h"
+#include "rt.h"
+#include "version.h"
+
+#include <windows.h>
+
+#include <cstdio>
+#include <cstdlib>
+#include <deque>
+#include <string>
+
+namespace pccontrol {
+namespace {
+bool g_on;
+std::deque<std::string> g_lines;
+u32 g_keys;
+long g_hold, g_wait;
+u64 g_frame;
+int g_poll;
+
+std::wstring path(const wchar_t* name) { return pc_data_dir() + L"\\" + name; }
+
+void log_done(const std::string& line) {
+    FILE* f = _wfopen(path(L"control_log.txt").c_str(), L"a");
+    if (!f) return;
+    fprintf(f, "done %s @%llu\n", line.c_str(), static_cast<unsigned long long>(g_frame));
+    fclose(f);
+}
+
+void read_file() {
+    std::wstring p = path(L"control.txt");
+    if (GetFileAttributesW(p.c_str()) == INVALID_FILE_ATTRIBUTES) return;
+    FILE* f = _wfopen(p.c_str(), L"r");
+    if (!f) return;
+    char buf[512];
+    while (fgets(buf, sizeof(buf), f)) {
+        std::string s = buf;
+        while (!s.empty() && (s.back() == '\n' || s.back() == '\r' || s.back() == ' ')) s.pop_back();
+        if (!s.empty()) g_lines.push_back(s);
+    }
+    fclose(f);
+    DeleteFileW(p.c_str());
+}
+
+// the next lines, until one takes frames (keys, wait)
+void run_lines() {
+    while (!g_lines.empty() && g_hold <= 0 && g_wait <= 0) {
+        std::string line = g_lines.front();
+        g_lines.pop_front();
+        std::string cmd = line.substr(0, line.find(' ')), arg = line.find(' ') == std::string::npos ? "" : line.substr(line.find(' ') + 1);
+        if (cmd == "keys") {
+            g_keys = static_cast<u32>(strtoul(arg.c_str(), nullptr, 16));
+            size_t sp = arg.find(' ');
+            g_hold = sp == std::string::npos ? 1 : atol(arg.c_str() + sp + 1);
+        } else if (cmd == "wait") {
+            g_wait = atol(arg.c_str());
+        } else if (cmd == "shot") {
+            pcvideo::shot_window(path((std::wstring(arg.begin(), arg.end()) + L".bmp").c_str()));
+        } else if (cmd == "screen") {
+            pcscreens::debug_open(arg);
+        } else if (cmd == "nav") {
+            pcscreens::debug_nav(arg);
+        } else if (cmd == "panel") {
+            pcpanel::toggle();
+        } else if (cmd == "light") {
+            gx3d::hd_lighting = atoi(arg.c_str()) != 0;
+        } else if (cmd == "travel") {
+            town::travel(atoi(arg.c_str()));
+        } else if (cmd == "field") {  // out of this town to the world map (the Thor's files/field.txt)
+            wide::force_field = atoi(arg.c_str());
+        } else if (cmd == "battle") {  // an encounter table row, fought next frame in the field
+            wide::force_battle = atoi(arg.c_str());
+        } else if (cmd == "mgcmd") {  // mgcmd P0 [P1]
+            int a = 0, b = 0;
+            sscanf(arg.c_str(), "%d %d", &a, &b);
+            town::minigame_cmd(a, b);
+        } else if (cmd == "part") {  // part ADDRESS (hex): a DqvGlobal part-start function
+            town::start_part(static_cast<u32>(strtoul(arg.c_str(), nullptr, 16)));
+        } else if (cmd == "warp") {  // warp MAP [EXIT]
+            int m = 0, e = 0;
+            sscanf(arg.c_str(), "%d %d", &m, &e);
+            town::warp(m, e);
+        } else if (cmd == "action") {
+            play::action(atoi(arg.c_str()));
+        } else if (cmd == "quit") {
+            log_done(line);
+            pc_quit(0);
+        }
+        log_done(line);
+    }
+}
+}  // namespace
+
+void init() {
+    g_on = test_env("DQV_CONTROL") != nullptr;
+    if (g_on) DeleteFileW(path(L"control.txt").c_str());
+}
+
+u32 frame(u64 frame) {
+    if (!g_on) return 0;
+    g_frame = frame;
+    if (++g_poll % 10 == 0) read_file();
+    if (g_hold > 0 && --g_hold == 0) g_keys = 0;
+    if (g_wait > 0) g_wait--;
+    run_lines();
+    return g_hold > 0 ? g_keys : 0;
+}
+
+void idle() {  // (a tick: 1/60 s, as a frame)
+    if (!g_on) return;
+    if (++g_poll % 10 == 0) read_file();
+    if (g_hold > 0 && --g_hold == 0) g_keys = 0;
+    if (g_wait > 0) g_wait--;
+    run_lines();
+}
+
+}  // namespace pccontrol

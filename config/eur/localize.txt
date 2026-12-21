@@ -1,0 +1,7 @@
+# Objects whose copies of a header's inline functions the link must keep where DQV
+# has them (one copy per overlay in DQV's link; tools/cc_localize.py appends $SUFFIX
+# to the names in the object). Format: SOURCE SUFFIX SYMBOL...
+src/ov005/fld/FieldParty.cpp ov005 _ZN3cmn18DqvPartyActionBase17getMemberPositionEi _ZN3cmn18DqvPartyActionBase15getMemberDirIdxEi _ZTVN3cmn18DqvPartyActionBaseE
+src/ov001/town/DqvSugorokuParts.cpp ov001 _ZN16DSSAScreenObjectC1Ev
+src/ov018/btl/BattleMenu.cpp ov018 _ZTV14CursorMoveBase
+

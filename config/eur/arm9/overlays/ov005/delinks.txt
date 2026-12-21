@@ -1,0 +1,303 @@
+    .text       start:0x02128060 end:0x021352a4 kind:code align:32
+    .rodata     start:0x021352a4 end:0x021358bc kind:rodata align:4
+    .init       start:0x021358bc end:0x02135cd4 kind:code align:4
+    .ctor       start:0x02135cd4 end:0x02135d08 kind:rodata align:4
+    .data       start:0x02135d20 end:0x02136ba0 kind:data align:32
+    .bss        start:0x02136ba0 end:0x0216f200 kind:bss align:32
+
+src/ov005/window/FieldImageMap.cpp:
+    complete
+    .text start:0x021339d4 end:0x02133ce0
+    .data start:0x02136878 end:0x021368a0
+
+src/ov005/fld/FieldActionCalculate.cpp:
+    complete
+    .text start:0x0212d174 end:0x0212e104
+    .data start:0x02136434 end:0x021364a4
+    .bss start:0x02136e4c end:0x02136e58
+
+src/ov005/fld/FieldPlayerDoku.cpp:
+    complete
+    .text start:0x0212d070 end:0x0212d174
+    .data start:0x02136414 end:0x02136434
+    .bss start:0x02136e2c end:0x02136e4c
+
+src/ov005/fld/WorldMap.cpp:
+    complete
+    .text start:0x0212fc10 end:0x0212fe40
+
+src/ov005/fld/FieldData.cpp:
+    complete
+    .text start:0x0212e104 end:0x0212fc10
+    .rodata start:0x021352f4 end:0x02135324
+    .data start:0x021364a4 end:0x021367b0
+    .bss start:0x02136e58 end:0x02169240
+
+src/ov005/fld/FieldStage.cpp:
+    complete
+    .text start:0x02132f68 end:0x0213382c
+    .data start:0x02136870 end:0x02136878
+    .bss start:0x0216ae30 end:0x0216d6bc
+
+src/ov005/window/FieldWindowSystem.cpp:
+    complete
+    .text start:0x021343bc end:0x02134434
+    .bss start:0x0216d8f0 end:0x0216d8f8
+
+src/ov005/window/FieldGlobalMap.cpp:
+    complete
+    .text start:0x0213424c end:0x021343bc
+    .data start:0x02136a0c end:0x02136a4c
+
+src/ov005/window/FieldSubWorldMap.cpp:
+    complete
+    .text start:0x02134108 end:0x0213424c
+    .data start:0x021369e8 end:0x02136a0c
+
+src/ov005/window/FieldSubWorldMap_GW.cpp:
+    complete
+    .text start:0x02128060 end:0x02128174
+    .data start:0x02135d20 end:0x02135d7c
+
+src/ov005/window/FieldSubWorldMap_YW.cpp:
+    complete
+    .text start:0x02134434 end:0x02134548
+    .init start:0x02135b50 end:0x02135b7c
+    .ctor start:0x02135ce8 end:0x02135cec
+    .data start:0x02136a4c end:0x02136aa8
+    .bss start:0x0216d8f8 end:0x0216d914
+
+src/ov005/fld/FieldSymbolManager.cpp:
+    complete
+    .text start:0x0213382c end:0x02133978
+    .bss start:0x0216d6bc end:0x0216d85c
+
+src/ov005/fld/FieldRectCollManager.cpp:
+    complete
+    .text start:0x02133978 end:0x021339d0
+    .bss start:0x0216d85c end:0x0216d8f0
+
+src/ov005/ov005_entry.cpp:
+    complete
+    .text start:0x021339d0 end:0x021339d4
+
+src/ov005/fld/FieldPartyDraw.cpp:
+    complete
+    .text start:0x021321fc end:0x02132f68
+    .data start:0x0213685c end:0x02136870
+
+src/ov005/fld/FieldSystem.cpp:
+    complete
+    .text start:0x0213080c end:0x02130d9c
+    .bss start:0x02169244 end:0x02169dfc
+
+src/ov005/fld/DqvFieldCarrier02128174.cpp:
+    complete
+    .text start:0x02128174 end:0x02128330
+    .data start:0x02135d7c end:0x02135df0
+
+src/ov005/fld/FieldCarrierDraw.cpp:
+    complete
+    .text start:0x02128a48 end:0x02128a84
+    .data start:0x02135f44 end:0x02135f90
+
+src/ov005/fld/SpriteShipCharacter.cpp:
+    complete
+    .text start:0x02128a84 end:0x02128bb0
+    .data start:0x02135f90 end:0x02135fb4
+
+src/ov005/fld/FieldShipDraw.cpp:
+    complete
+    .text start:0x02128bb0 end:0x02128d9c
+    .init start:0x0213599c end:0x021359bc
+    .ctor start:0x02135cd8 end:0x02135cdc
+    .data start:0x02135fb4 end:0x02136044
+    .bss start:0x02136cb8 end:0x02136da0
+
+src/ov005/fld/DqvFieldCarrier02128d9c.cpp:
+    complete
+    .text start:0x02128d9c end:0x021290a4
+    .data start:0x02136044 end:0x021360dc
+
+src/ov005/fld/DqvFieldCarrier021290a4.cpp:
+    complete
+    .text start:0x021290a4 end:0x021292f0
+    .data start:0x021360dc end:0x02136150
+
+src/ov005/fld/DqvFieldTriggers1.cpp:
+    complete
+    .text start:0x0212a63c end:0x0212a9c0
+    .data start:0x021361cc end:0x0213621c
+
+src/ov005/fld/DqvFieldPart0212a9c0.cpp:
+    complete
+    .text start:0x0212a9c0 end:0x0212aa58
+    .data start:0x0213621c end:0x02136234
+
+src/ov005/fld/DqvFieldTrigger0212aa58.cpp:
+    complete
+    .text start:0x0212aa58 end:0x0212ab30
+    .data start:0x02136234 end:0x02136248
+
+src/ov005/fld/DqvFieldParts.cpp:
+    complete
+    .text start:0x0212ab30 end:0x0212accc
+    .data start:0x02136248 end:0x021362c0
+
+src/ov005/fld/DqvFieldTriggers2.cpp:
+    complete
+    .text start:0x0212accc end:0x0212ae84
+    .data start:0x021362c0 end:0x02136360
+
+src/ov005/fld/DqvFieldPart021289b0.cpp:
+    complete
+    .text start:0x02128974 end:0x02128a48
+    .data start:0x02135f18 end:0x02135f44
+
+src/ov005/fld/DqvFieldPart02134548.cpp:
+    complete
+    .text start:0x02134548 end:0x021346fc
+    .init start:0x02135b7c end:0x02135ba8
+    .ctor start:0x02135cec end:0x02135cf0
+    .data start:0x02136aa8 end:0x02136ac0
+    .bss start:0x0216d914 end:0x0216d930
+
+src/ov005/fld/DqvFieldPart021346fc.cpp:
+    complete
+    .text start:0x021346fc end:0x021347e4
+    .init start:0x02135ba8 end:0x02135bd4
+    .ctor start:0x02135cf0 end:0x02135cf4
+    .data start:0x02136ac0 end:0x02136afc
+    .bss start:0x0216d930 end:0x0216d94c
+
+src/ov005/fld/DqvFieldPart021347e4.cpp:
+    complete
+    .text start:0x021347e4 end:0x02134ba8
+    .init start:0x02135bd4 end:0x02135c00
+    .ctor start:0x02135cf4 end:0x02135cf8
+    .data start:0x02136afc end:0x02136b14
+    .bss start:0x0216d94c end:0x0216d968
+
+src/ov005/fld/DqvFieldTrigger02134ba8.cpp:
+    complete
+    .text start:0x02134ba8 end:0x02134c34
+    .init start:0x02135c00 end:0x02135c2c
+    .ctor start:0x02135cf8 end:0x02135cfc
+    .data start:0x02136b14 end:0x02136b28
+    .bss start:0x0216d968 end:0x0216d984
+
+src/ov005/fld/DqvFieldAction02128370.cpp:
+    complete
+    .text start:0x02128330 end:0x02128440
+    .data start:0x02135df0 end:0x02135e24
+
+src/ov005/fld/DqvFieldAction02128440.cpp:
+    complete
+    .text start:0x02128440 end:0x02128548
+    .data start:0x02135e24 end:0x02135e44
+
+src/ov005/Commands/FieldCommand.cpp:
+    complete
+    .text start:0x02128548 end:0x02128974
+    .init start:0x021358bc end:0x0213599c
+    .ctor start:0x02135cd4 end:0x02135cd8
+    .data start:0x02135e44 end:0x02135f18
+    .bss start:0x02136ba0 end:0x02136cb8
+
+src/ov005/fld/DqvFieldTexAnim.cpp:
+    complete
+    .text start:0x02134c34 end:0x02134cd8
+    .init start:0x02135c2c end:0x02135c58
+    .ctor start:0x02135cfc end:0x02135d00
+    .bss start:0x0216d984 end:0x0216d9a0
+
+src/ov005/fld/DqvFieldEffect.cpp:
+    complete
+    .text start:0x02134d18 end:0x02134d6c
+    .init start:0x02135c58 end:0x02135c84
+    .ctor start:0x02135d00 end:0x02135d04
+    .data start:0x02136b28 end:0x02136b50
+    .bss start:0x0216d9a0 end:0x0216d9bc
+
+src/ov005/fld/DqvFieldUnk02134da0.cpp:
+    complete
+    .text start:0x02134d6c end:0x02135080
+    .data start:0x02136b50 end:0x02136b78
+    .bss start:0x0216d9bc end:0x0216f0c4
+
+src/ov005/fld/DqvFieldEffectPool.cpp:
+    complete
+    .text start:0x02135080 end:0x02135114
+
+src/ov005/fld/DqvFieldUnk02135124.cpp:
+    complete
+    .text start:0x02135114 end:0x021352a4
+    .rodata start:0x021358b8 end:0x021358bc
+    .init start:0x02135c84 end:0x02135cd4
+    .ctor start:0x02135d04 end:0x02135d08
+    .data start:0x02136b78 end:0x02136ba0
+    .bss start:0x0216f0c4 end:0x0216f200
+
+src/ov005/fld/FieldLargeMap.cpp:
+    complete
+    .text start:0x02133ce0 end:0x02134108
+    .init start:0x02135aac end:0x02135b50
+    .ctor start:0x02135ce4 end:0x02135ce8
+    .data start:0x021368a0 end:0x021369e8
+
+src/ov005/fld/DqvFieldAction.cpp:
+    complete
+    .text start:0x0212ae84 end:0x0212be64
+    .init start:0x021359d0 end:0x02135aac
+    .ctor start:0x02135ce0 end:0x02135ce4
+    .rodata start:0x021352a4 end:0x021352c4
+    .data start:0x02136360 end:0x021363b0
+    .bss start:0x02136da4 end:0x02136e28
+
+src/ov005/fld/DqvFieldAction0212be64.cpp:
+    complete
+    .text start:0x0212be64 end:0x0212d070
+    .rodata start:0x021352c4 end:0x021352cc
+    .data start:0x021363b0 end:0x02136414
+    .bss start:0x02136e28 end:0x02136e2c
+
+src/ov005/fld/DqvFieldAction02129324.cpp:
+    complete
+    .text start:0x021292f0 end:0x0212999c
+    .data start:0x02136150 end:0x02136184
+    .bss start:0x02136da0 end:0x02136da4
+
+src/ov005/fld/DqvFieldAction0212999c.cpp:
+    complete
+    .text start:0x0212999c end:0x02129e60
+    .data start:0x02136184 end:0x021361a4
+
+src/ov005/fld/DqvFieldAction02129e60.cpp:
+    complete
+    .text start:0x02129e60 end:0x0212a63c
+    .init start:0x021359bc end:0x021359d0
+    .ctor start:0x02135cdc end:0x02135ce0
+    .data start:0x021361a4 end:0x021361cc
+
+src/ov005/fld/FieldPlayer.cpp:
+    complete
+    .text start:0x0212fe40 end:0x0212ffc0
+    .data start:0x021367b0 end:0x021367c8
+
+src/ov005/fld/FieldParty.cpp:
+    complete
+    .text start:0x0212ffc0 end:0x0213080c
+    .data start:0x021367c8 end:0x02136810
+    .bss start:0x02169240 end:0x02169244
+
+src/ov005/fld/FieldPlayerManager.cpp:
+    complete
+    .text start:0x02130d9c end:0x021321fc
+    .rodata start:0x02135324 end:0x02135328
+    .data start:0x02136810 end:0x0213685c
+    .bss start:0x02169dfc end:0x0216ae30
+
+src/ov005/fld/DqvFieldBattleTables.cpp:
+    complete
+    .text start:0x02134cd8 end:0x02134d18
+    .rodata start:0x02135328 end:0x021358b8

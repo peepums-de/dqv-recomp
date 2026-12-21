@@ -1,0 +1,13 @@
+{
+ "0x02186980": "Sets the inn menu up when it opens: counts the party members who can stay, works out the total bill (a per head price times that count, with a different price for one special kind of inn), and remembers which kind of inn stay this is.",
+ "0x021869f4": "Draws the inn screen's extras: once the price has been shown, the money window and the party's status windows.",
+ "0x02186a14": "The inn menu's main update. Handles the yes/no answer to the price offer (yes goes on to pay, no shows a goodbye message and ends), runs the night's fade when a stay is under way, closes the menu when finished, and otherwise opens the innkeeper's message with the price and a yes/no choice (or the follow up message after waking).",
+ "0x02186b0c": "Handles a yes answer to the innkeeper: in the offer state it goes on to check the money, and in the other states it starts the night's fade or closes the inn menu.",
+ "0x02186b60": "Checks whether the party can pay the bill. If so, it takes the money, notes how many members are staying and starts the stay; if not, it shows the innkeeper's message saying there is not enough gold and ends the menu.",
+ "0x02186be4": "Plays the night's stay as a series of steps. Depending on the kind of inn, it either skips straight to the next day, or fades the screen to black, plays a short scene, restores the party's health, fades back in and shows the morning message, or fades out, heals and sends the player to the inn's town.",
+ "0x02186d28": "Opens the innkeeper's message window and queues one or two lines of text chosen by message number, picking the version that matches the current language or speaker variant.",
+ "0x02186db8": "Fully restores every party member who stayed at the inn.",
+ "0x02186de8": "An empty step that the inn menu does nothing in.",
+ "0x02186dec": "Loads the inn's message table: picks one of two versions depending on a game flag, reads the table's header from its file and points it at its storage buffer.",
+ "0x02186e38": "Does nothing; the inn's message table needs no clean up."
+}
