@@ -42,7 +42,7 @@ It is built first for the **AYN Thor** (two screens, like the DS) and runs on Wi
 
 ## Install
 
-Releases are not published yet. When they are:
+Download the latest version from [Releases](https://github.com/peepums-de/dqv-recomp/releases):
 
 - **Windows**: download the zip, unpack it anywhere and run `dqv.exe`. The program is not signed,
   so Windows SmartScreen warns the first time: choose **More info**, then **Run anyway**.
