@@ -138,7 +138,7 @@ public class SettingsActivity extends Activity {
     static final Row FF_MODE = new Row("ffMode", "Fast-forward button works", 0, new int[] { 0, 1 },
             "Press to switch", "While held");
 
-    // the bottom display: the panel, or nothing (black, no drawing, no touch)
+    // the bottom display: the panel, or left to the system (whatever else is on it)
     static final Row SCREENS = new Row("screens", "Screens", 0, new int[] { 0, 1 }, "Both", "Top only");
     // the game's state as its debug page shows it (map, exit, walk counter, times), over the game
     static final Row GAME_INFO = new Row("gameInfo", "Game info (debug)", 0, new int[] { 0, 1 }, "Off", "On");
@@ -247,9 +247,10 @@ public class SettingsActivity extends Activity {
             new Action("EXP to the next level", 2, "Done: the party levels up after the next battle"),
             new Link("Battle cheats", BATTLE_CHEATS), new Link("Time of day", TIME_OF_DAY) };
     // Settings > General (docs/RELEASE.md 3.3, 3.4, 5.2), as the PC's (pc/host/general.cpp)
-    private static final int T_EXPORT = 0, T_IMPORT = 1, T_REPORT = 2, T_SETUP = 3;
+    private static final int T_EXPORT = 0, T_IMPORT = 1, T_REPORT = 2, T_SETUP = 3, T_UPDATE = 4;
     static final Object[] GENERAL = { new Task("Export your save", T_EXPORT), new Task("Import a save", T_IMPORT),
-            new Task("Copy a bug report", T_REPORT), new Task("Run the setup again", T_SETUP) };
+            new Task("Copy a bug report", T_REPORT), new Task("Run the setup again", T_SETUP),
+            new Task("Check for updates", T_UPDATE) };
     static final Object[] MAIN = { new Link("Gameplay", GAMEPLAY), new Link("Controls", CONTROLS),
             new Link("Sound and vibration", SOUND), new Link("Camera", CAMERA), new Link("Cheats", CHEATS),
             new Link("RetroAchievements", RetroAchievementsActivity.class), new Link("General", GENERAL), SCREENS };
@@ -302,6 +303,7 @@ public class SettingsActivity extends Activity {
     protected void onResume() {
         super.onResume();
         MainActivity.hideSystemBars(getWindow());
+        Updater.resumed(this);
         if (view != null) view.invalidate();  // (back from another screen: values may have changed)
     }
 
@@ -333,6 +335,7 @@ public class SettingsActivity extends Activity {
             while (r.values[k] != v) k++;
             k = (k + step + r.values.length) % r.values.length;
             prefs.edit().putInt(r.key, r.values[k]).apply();
+            if (r == SCREENS) MainActivity.screensChanged();
         }
         view.invalidate();
     }
@@ -443,6 +446,9 @@ public class SettingsActivity extends Activity {
                 RestartActivity.restart(this, what == T_IMPORT ? SetupActivity.PAGE_SAVE : SetupActivity.PAGE_WELCOME);
                 return;
             }
+            case T_UPDATE:
+                Updater.checkNow(this);
+                return;
             case T_REPORT: {
                 ClipboardManager cb = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
                 cb.setPrimaryClip(ClipData.newPlainText("Dragon Quest V Recompiled bug report", bugReport()));

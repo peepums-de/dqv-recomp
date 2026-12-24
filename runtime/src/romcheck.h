@@ -30,6 +30,10 @@ bool is_zip(const uint8_t* data, size_t n);
 // The first .nds file in a zip, into nds; false with why (plain words; empty
 // when cancelled). Progress: 0-1000 as it is unpacked.
 bool unzip_nds(const uint8_t* zip, size_t n, std::vector<uint8_t>& nds, std::string& why, Progress* p = nullptr);
+// The same for the first file whose name ends in `end` (letter case ignored), of at
+// most `limit` bytes (the Windows updater's; why is worded for the setup's ROM)
+bool unzip_file(const uint8_t* zip, size_t n, const char* end, uint64_t limit, std::vector<uint8_t>& out, std::string& why,
+                Progress* p = nullptr);
 
 // rom: the file's bytes (a .zip already taken out). On READY it is the
 // cartridge's exact image (a trimmed dump padded back: note says so);

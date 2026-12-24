@@ -182,6 +182,7 @@ change, Enter or A opens, Escape or B goes back; the mouse clicks rows.
 | fast-forward | Tab | RT |
 | run (towns) | Shift | LT |
 | camera zoom | Page Up / Page Down | right stick up/down |
+| camera turn | L and R's keys | right stick left/right, L and R |
 | Settings | Escape | (none) |
 | panel | P | (none) |
 
@@ -225,6 +226,8 @@ one in every test build's folder, so `out\pc\data` stays as it was). An
 older version's `data\` next to the exe is moved over on the first start.
 The log is `dqv_log.txt` there, the run before's `dqv_log_previous.txt`.
 
+Settings > General > Check for updates (and each launch, at most every 6 hours)
+installs a newer release from GitHub (`pc/host/update.cpp`; test builds do not).
 Settings > General: export the save (a dated copy, a file dialog), open
 the data folder, copy a bug report (version, Windows, settings.ini without
 the RetroAchievements sign-in, both logs) to the clipboard, run the setup
@@ -254,7 +257,7 @@ Debug switches (environment), each read once at start:
 
 | switch | what it does |
 |---|---|
-| `DQV_CONTROL=1` | the test channel: the running game reads `data\control.txt`, lines `keys HEX FRAMES`, `wait FRAMES`, `shot NAME` (the window to `NAME.bmp`), `screen NAME` (settings, book, give, travel, rename, ra, keys, pad), `nav UDLRAB`, `panel`, `quit`, and logs each done in `data\control_log.txt` (`pc/host/control.cpp`); a fatal error then shows no message box |
+| `DQV_CONTROL=1` | the test channel: the running game reads `data\control.txt`, lines `keys HEX FRAMES`, `stick X Y FRAMES` (the right stick), `wait FRAMES`, `shot NAME` (the window to `NAME.bmp`), `screen NAME` (settings, book, give, travel, rename, ra, keys, pad, update), `nav UDLRAB`, `panel`, `quit`, and logs each done in `data\control_log.txt` (`pc/host/control.cpp`); a fatal error then shows no message box |
 | `DQV_NOHUD=1` | the DS's own windows over the view instead of the HD layer |
 | `DQV_BATTLE=frame:row` | a battle with that encounter table row's monsters at that frame (the Thor's `files/battle.txt`) |
 | `DQV_GXLOG=1` | gx3d's per-frame log, and the window list when it changes |

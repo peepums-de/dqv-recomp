@@ -74,8 +74,11 @@ $readme = @(
     '',
     'If Windows says "Windows protected your PC", choose "More info", then "Run anyway".',
     '',
-    'Your saves and settings stay in the "data" folder next to dqv.exe. To move or',
-    'update the game, keep that folder with it. To remove the game, delete this folder.'
+    'Your saves and settings stay in the "data" folder next to dqv.exe. To move the game,',
+    'keep that folder with it. To remove the game, delete this folder.',
+    '',
+    'The game offers new versions when it starts and installs them itself (also:',
+    'Settings > General > Check for updates).'
 ) -join $crlf
 [IO.File]::WriteAllText((Join-Path $stage 'README.txt'), $readme + $crlf)
 

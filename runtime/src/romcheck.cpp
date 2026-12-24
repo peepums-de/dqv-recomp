@@ -282,14 +282,13 @@ struct Inflater {
     }
 };
 
-bool ends_with_nds(const uint8_t* name, size_t len) {
-    if (len < 4) return false;
-    const char* e = ".nds";
-    for (int i = 0; i < 4; i++) {
-        char c = static_cast<char>(name[len - 4 + i]);
-        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
-        if (c != e[i]) return false;
-    }
+char lower(char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c; }
+
+bool ends_with(const uint8_t* name, size_t len, const char* end) {
+    const size_t n = strlen(end);
+    if (len < n) return false;
+    for (size_t i = 0; i < n; i++)
+        if (lower(static_cast<char>(name[len - n + i])) != lower(end[i])) return false;
     return true;
 }
 
@@ -338,6 +337,11 @@ std::string sha1_hex(const uint8_t* data, size_t n, Progress* p, int from, int t
 bool is_zip(const uint8_t* data, size_t n) { return n >= 4 && rd32(data) == 0x04034b50; }
 
 bool unzip_nds(const uint8_t* zip, size_t n, std::vector<uint8_t>& nds, std::string& why, Progress* p) {
+    return unzip_file(zip, n, ".nds", ROM_SIZE + (1u << 20), nds, why, p);
+}
+
+bool unzip_file(const uint8_t* zip, size_t n, const char* end, uint64_t limit, std::vector<uint8_t>& nds, std::string& why,
+                Progress* p) {
     // the end of the central directory: its signature within the last 64 KB + 22 bytes
     size_t eocd = SIZE_MAX;
     for (size_t i = n >= 22 ? n - 22 : 0, stop = n > 65557 ? n - 65557 : 0; n >= 22; i--) {
@@ -364,7 +368,7 @@ bool unzip_nds(const uint8_t* zip, size_t n, std::vector<uint8_t>& nds, std::str
         const uint32_t nlen = rd16(zip + at + 28), xlen = rd16(zip + at + 30), clen = rd16(zip + at + 32);
         const uint32_t local = rd32(zip + at + 42);
         if (at + 46 + nlen > n) break;
-        if (ends_with_nds(zip + at + 46, nlen)) {
+        if (ends_with(zip + at + 46, nlen, end)) {
             if (flags & 1) {
                 why = "The .nds file in this .zip is protected by a password. Please unzip it and choose the .nds file.";
                 return false;
@@ -373,7 +377,7 @@ bool unzip_nds(const uint8_t* zip, size_t n, std::vector<uint8_t>& nds, std::str
                 why = "This .zip file uses a format this cannot read (ZIP64). Please unzip it and choose the .nds file.";
                 return false;
             }
-            if (usize > ROM_SIZE + (1u << 20)) {
+            if (usize > limit) {
                 why = "The .nds file in this .zip is " + size_text(usize) + ", larger than any DS cartridge.";
                 return false;
             }

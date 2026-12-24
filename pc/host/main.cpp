@@ -12,6 +12,7 @@
 #include "pc_apply.h"
 #include "pc_ra.h"
 #include "pc_control.h"
+#include "pc_update.h"
 #include "pc_text.h"
 #include "version.h"
 
@@ -269,6 +270,7 @@ int wmain(int argc, wchar_t** argv) {
             if (a == L"--rom" && i + 1 < argc) rom_given = true, i++;
             else if (a == L"--data" && i + 1 < argc) data = argv[++i], data_given = true;
         }
+        pcupdate::clean_up();
         if (!data_given) move_old_data(data);
         if (!rom_given && !launcher_run(data, (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0)) return 0;
         for (;;) {
@@ -276,6 +278,15 @@ int wmain(int argc, wchar_t** argv) {
             if (r == PC_EXIT_RESTART) continue;  // the game asked to be switched off and on (the Thor app's restart)
             if (r == PC_EXIT_SETUP) {             // Settings > General > Run the setup again
                 if (!launcher_run(data, true)) return 0;
+                continue;
+            }
+            if (r == PC_EXIT_UPDATE) {            // a downloaded update, ready (update.cpp)
+                std::string why;
+                if (pcupdate::apply(data, why)) return 0;  // the new version is running
+                const std::wstring m = L"The update could not be installed. " + pctext::W(why) +
+                                       L"\n\nNothing was changed: the game starts again as it was. You can also download the new "
+                                       L"version from github.com/peepums-de/dqv-recomp/releases.";
+                MessageBoxW(nullptr, m.c_str(), L"Dragon Quest V Recompiled", MB_OK | MB_ICONWARNING);
                 continue;
             }
             if (r == PC_EXIT_CRASH) {
@@ -330,6 +341,7 @@ int wmain(int argc, wchar_t** argv) {
     pcarm7::init();
     pcaudio::init();
     pcra::start();
+    pcupdate::start();
     pccontrol::init();
     if (!pcmod::boot(err)) pc_fatal("%s", err.c_str());
     pc_log("booted; the game's main");

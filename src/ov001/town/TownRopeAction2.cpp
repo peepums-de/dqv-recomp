@@ -35,7 +35,14 @@ THUMB int TownRopeAction2::setup()
         surfacePos = TownStageManager::getSingleton()->getHitSurfacePosByType(6);
         surfaceDir_ = TownStageManager::getSingleton()->getHitSurfaceDirByType(6);
         getRopeSide(surfaceId);
+#ifdef DQ5_PC
+        // Unset above the middle in DQV's code: its compiler keeps the comparison
+        // below, clang took the variable as always 1, so a hero who came down a
+        // well from its top was put above the rope and out of the map.
+        int ropeUp = 0;
+#else
         int ropeUp;
+#endif
         if (position_.vy < (maxY_ + minY_) / 2) {
             ropeUp = 1;
         }

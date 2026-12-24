@@ -144,6 +144,14 @@ void debug_files() {
         unlink((g_dir + "/field.txt").c_str());
         wide::force_field = type;
     }
+    // Debug: files/warp.txt (MAP EXIT, decimal: data/MAP's number) takes the hero into that map
+    if (FILE* f = fopen((g_dir + "/warp.txt").c_str(), "r")) {
+        int map = -1, exit = 0;
+        int n = fscanf(f, "%d %d", &map, &exit);
+        fclose(f);
+        unlink((g_dir + "/warp.txt").c_str());
+        if (n >= 1 && map >= 0) town::warp(map, exit);
+    }
     // Debug: files/shop.txt (a menu type, hex: 0 inn, 1 church, 2-5 shops, f bank) opens that
     // screen as the shopkeeper's script would (dqv::ShopMenuControl), in a town or the world map
     if (FILE* f = fopen((g_dir + "/shop.txt").c_str(), "r")) {

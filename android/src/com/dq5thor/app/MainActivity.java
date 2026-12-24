@@ -179,8 +179,11 @@ public class MainActivity extends Activity {
         started = nativeStart(dir.getAbsolutePath());
         if (started) Achievements.start(this);
         topOnly = SettingsActivity.value(this, SettingsActivity.SCREENS) == 1;
-        showBottomScreen();
+        current = new java.lang.ref.WeakReference<>(this);
+        nativeSetTopMap(getPreferences(MODE_PRIVATE).getBoolean("topMap", true));  // (the panel's switch, also with no panel)
+        if (!topOnly) showBottomScreen();
         Log.i(TAG, "started: " + started);
+        Updater.checkAtLaunch(this);
     }
 
     /** The top view fills the display: the renderer keeps each picture's
@@ -230,6 +233,7 @@ public class MainActivity extends Activity {
             startAudio();
             haptics.start();
         }
+        Updater.resumed(this);
     }
 
     @Override
@@ -350,9 +354,9 @@ public class MainActivity extends Activity {
     private boolean runToggle, runDown, running, runTriggerHeld;
 
     /**
-     * Single screen mode: the bottom display shows nothing (its views gone,
-     * so the minimap's surface is released and nothing is drawn there). Held
-     * panel buttons are let go; the monster book closes.
+     * Single screen mode: the panel's window is closed, so the bottom display
+     * is the system's again (the launcher, or another app). Held panel buttons
+     * are let go; the monster book closes. Back to both: a new window.
      */
     private void setTopOnly(boolean on) {
         if (on == topOnly) return;
@@ -363,10 +367,22 @@ public class MainActivity extends Activity {
         }
         if (bottom != null) {
             bottom.closeBook();
-            bottom.showLayout();
+            // Superseded 2026-12-24 (GitHub issue 2): the window stayed, black, over the display.
+            // bottom.showLayout();
+            bottom.dismiss();
+            bottom = null;
         }
+        if (!on) showBottomScreen();
     }
     private boolean topOnly;
+    private static java.lang.ref.WeakReference<MainActivity> current;
+
+    /** Settings > Screens: at once, while Settings is still open (the other settings: onResume) */
+    static void screensChanged() {
+        MainActivity a = current != null ? current.get() : null;
+        if (a != null && a.started && !a.isDestroyed())
+            a.setTopOnly(SettingsActivity.value(a, SettingsActivity.SCREENS) == 1);
+    }
 
     /** A cheat's outcome (items given) as a toast, asked every half second. */
     private final Runnable cheatResults = new Runnable() {
@@ -543,7 +559,7 @@ public class MainActivity extends Activity {
             root.addView(panel, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT));
             setContentView(root);
-            showLayout();
+            // showLayout();  // superseded 2026-12-24: no window at all in single screen mode (setTopOnly)
             // the gamepad stays with the activity
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
         }
@@ -563,10 +579,11 @@ public class MainActivity extends Activity {
             book = null;
         }
 
-        void showLayout() {
-            if (panel == null) return;
-            panel.setVisibility(!topOnly ? View.VISIBLE : View.GONE);
-        }
+        // Superseded 2026-12-24 (GitHub issue 2): setTopOnly closes the window instead.
+        // void showLayout() {
+        //     if (panel == null) return;
+        //     panel.setVisibility(!topOnly ? View.VISIBLE : View.GONE);
+        // }
 
         private View buildPanel() {
             Context c = getContext();

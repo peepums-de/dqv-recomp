@@ -83,5 +83,7 @@ void pc_frame_done();         // the watchdog's sign of life (main.cpp), once a 
 constexpr int PC_EXIT_RESTART = 0x5253;
 // ... that has it show the setup first (Settings > General > Run the setup again)
 constexpr int PC_EXIT_SETUP = 0x5354;
+// ... that has it put a downloaded update in place and start it (update.cpp)
+constexpr int PC_EXIT_UPDATE = 0x5550;
 // ... after a crash (main.cpp on_crash; pc_fatal's is 2, with its own message)
 constexpr int PC_EXIT_CRASH = 3;

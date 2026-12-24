@@ -4,6 +4,7 @@
 // "done <line> @<frame>" for each to data\control_log.txt. Lines:
 //   keys HEX FRAMES    hold the DS's buttons (A 1 B 2 Sel 4 Start 8 R 10 L 20
 //                      U 40 D 80 R 100 L 200 X 400 Y 800) for FRAMES frames
+//   stick X Y FRAMES   the controller's right stick (-1 .. 1, right and up) for FRAMES frames
 //   wait FRAMES        nothing for FRAMES frames (the next lines wait too)
 //   shot NAME          the window's picture to data\NAME.bmp (next frame shown)
 //   screen NAME        open an app screen (settings, book, give, travel, ...)
@@ -35,6 +36,8 @@ bool g_on;
 std::deque<std::string> g_lines;
 u32 g_keys;
 long g_hold, g_wait;
+float g_stick_x, g_stick_y;
+long g_stick;  // frames left of them
 u64 g_frame;
 int g_poll;
 
@@ -72,6 +75,10 @@ void run_lines() {
             g_keys = static_cast<u32>(strtoul(arg.c_str(), nullptr, 16));
             size_t sp = arg.find(' ');
             g_hold = sp == std::string::npos ? 1 : atol(arg.c_str() + sp + 1);
+        } else if (cmd == "stick") {
+            g_stick = 0;
+            sscanf(arg.c_str(), "%f %f %ld", &g_stick_x, &g_stick_y, &g_stick);
+            g_wait = g_stick;
         } else if (cmd == "wait") {
             g_wait = atol(arg.c_str());
         } else if (cmd == "shot") {
@@ -124,6 +131,12 @@ u32 frame(u64 frame) {
     if (g_wait > 0) g_wait--;
     run_lines();
     return g_hold > 0 ? g_keys : 0;
+}
+
+void stick(float* x, float* y) {
+    if (!g_on || g_stick <= 0) return;
+    g_stick--;
+    *x = g_stick_x, *y = g_stick_y;
 }
 
 void idle() {  // (a tick: 1/60 s, as a frame)

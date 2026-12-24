@@ -5,6 +5,7 @@
 // controller. Every binding can be changed in data\settings.ini
 // ("[keys]" and "[pad]" sections: action = key or button name).
 #include "pc_input.h"
+#include "pc_control.h"
 #include "pc_settings.h"
 #include "pc_sony.h"
 
@@ -124,7 +125,7 @@ State poll() {
     State s = {};
     // the controller: the first slot that answers (looked for again every 2 s while none)
     u32 pad = 0;
-    float rsy = 0, lsx = 0, lsy = 0;
+    float rsx = 0, rsy = 0, lsx = 0, lsy = 0;
     if (g_get) {
         if (g_pad < 0 && g_retry-- == 0) {
             g_retry = 120;
@@ -146,6 +147,7 @@ State poll() {
                 pad = gp.wButtons;
                 if (gp.bLeftTrigger > 100) pad |= PAD_LT;
                 if (gp.bRightTrigger > 100) pad |= PAD_RT;
+                rsx = gp.sThumbRX / 32767.0f;
                 rsy = gp.sThumbRY / 32767.0f;
                 lsx = gp.sThumbLX / 32767.0f;
                 lsy = gp.sThumbLY / 32767.0f;
@@ -160,13 +162,16 @@ State poll() {
         pad |= sg.wButtons;
         if (sg.bLeftTrigger > 100) pad |= PAD_LT;
         if (sg.bRightTrigger > 100) pad |= PAD_RT;
+        float srsx = sg.sThumbRX / 32767.0f;
         float srsy = sg.sThumbRY / 32767.0f, slsx = sg.sThumbLX / 32767.0f, slsy = sg.sThumbLY / 32767.0f;
+        if (std::fabs(srsx) > std::fabs(rsx)) rsx = srsx;
         if (std::fabs(srsy) > std::fabs(rsy)) rsy = srsy;
         if (std::fabs(slsx) > std::fabs(lsx)) lsx = slsx;
         if (std::fabs(slsy) > std::fabs(lsy)) lsy = slsy;
         if (rsy > 0.5f) pad |= PAD_RS_UP;
         if (rsy < -0.5f) pad |= PAD_RS_DOWN;
     }
+    pccontrol::stick(&rsx, &rsy);  // (the test channel's)
     bool kb = g_focus;
     bool held[A_COUNT] = {};
     for (int a = 0; a < A_COUNT; a++) {
@@ -180,6 +185,9 @@ State poll() {
     if (lsy < -0.5f) held[A_DOWN] = true;
     for (int a = 0; a <= A_Y; a++)
         if (held[a]) s.keys |= 1u << a;
+    // the right stick left and right turns the camera like L and R (as the Thor's; not the battle speed's s.l, s.r)
+    if (rsx < -0.5f) s.keys |= 1u << A_L;
+    if (rsx > 0.5f) s.keys |= 1u << A_R;
     // fast-forward and run: held, or pressed to switch (Settings)
     bool ff_switch = pcsettings::value("ffMode") == 0;  // the Thor's: 0 "Press to switch", 1 "While held"
     if (ff_switch) {

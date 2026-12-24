@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- RetroAchievements: its web API and badge pictures -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- updates: a downloaded release goes to the system installer (Updater.java) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.hardware.gamepad" android:required="false" />
     <application
@@ -74,5 +76,11 @@
             android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen"
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|smallestScreenSize" />
+        <!-- hands a downloaded update to the installer (ApkProvider.java) -->
+        <provider
+            android:name=".ApkProvider"
+            android:authorities="com.dq5thor.app.updates"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

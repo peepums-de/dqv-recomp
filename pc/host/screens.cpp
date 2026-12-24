@@ -17,6 +17,7 @@
 #include "pc_screens.h"
 #include "pc_apply.h"
 #include "pc_control.h"
+#include "pc_update.h"
 #include "pc_general.h"
 #include "pc_input.h"
 #include "pc_ra.h"
@@ -249,7 +250,7 @@ bool hit(const RectF& r, float x, float y) { return x >= r.left && x < r.right &
 
 // ------------------------------------------------------------------ Settings
 enum ItemKind { I_ROW, I_GAME, I_PAGE, I_SCREEN, I_ACTION, I_GENERAL };
-enum ScreenId { S_GIVE, S_TRAVEL, S_RENAME, S_RA, S_KEYS, S_PAD, S_BOOK };
+enum ScreenId { S_GIVE, S_TRAVEL, S_RENAME, S_RA, S_KEYS, S_PAD, S_BOOK, S_UPDATE };
 struct Item {
     ItemKind kind;
     const char* key;    // I_ROW: the setting
@@ -324,7 +325,8 @@ const std::vector<Page>& pages() {
          {{I_GENERAL, nullptr, "Export your save", G_EXPORT, nullptr},
           {I_GENERAL, nullptr, "Open the data folder (save, log)", G_FOLDER, nullptr},
           {I_GENERAL, nullptr, "Copy a bug report", G_REPORT, nullptr},
-          {I_GENERAL, nullptr, "Run the setup again (ROM, save import)", G_SETUP, nullptr}}},
+          {I_GENERAL, nullptr, "Run the setup again (ROM, save import)", G_SETUP, nullptr},
+          {I_SCREEN, nullptr, "Check for updates", S_UPDATE, nullptr}}},
     };
     return p;
 }
@@ -517,6 +519,109 @@ struct Settings : Screen {
         change(selected, 1);
     }
     void wheel(int d) override { nav(d > 0 ? UP : DOWN); }
+};
+
+// ----------------------------------------------------------------- updates
+// A newer release offered, downloaded and installed (update.cpp)
+struct Update : Screen {
+    int selected = 0;
+    pcupdate::State last = pcupdate::IDLE;
+    RowList list;
+
+    explicit Update(bool ask) {
+        if (ask && pcupdate::enabled()) pcupdate::check();
+    }
+
+    static const wchar_t* yes(pcupdate::State s) {
+        switch (s) {
+        case pcupdate::AVAILABLE: return L"Download it";
+        case pcupdate::DOWNLOAD_FAILED: return L"Try again";
+        case pcupdate::READY: return L"Install it now (the game starts again)";
+        default: return nullptr;
+        }
+    }
+    static const wchar_t* no(pcupdate::State s) {
+        return s == pcupdate::DOWNLOADING ? L"Cancel" : yes(s) ? L"Later" : L"Back";
+    }
+
+    void draw(Ui& ui) override {
+        const pcupdate::Info i = pcupdate::info();
+        if (i.state != last) selected = 0, last = i.state;
+        float x, y, rw, rh;
+        ui.page(L"Updates", L"Up/Down: choose   A: select   B: back", 15.0f * ui.lh, x, y, rw, rh);
+        const float tx = x + 14, tw = rw - 28;
+        float ty = y + 2;
+        auto say = [&](const std::string& s, uint32_t color) { ty += ui.wrap(W(s), tx, ty, tw, color) * ui.lh; };
+        const std::string have = "You have version " DQV_VERSION ".";
+        if (!pcupdate::enabled()) {
+            say("This is a test build: it does not update itself.", DqStyle::TEXT);
+        } else {
+            switch (i.state) {
+            case pcupdate::IDLE:
+            case pcupdate::CHECKING:
+                say("Looking for a newer version...", DqStyle::TEXT);
+                break;
+            case pcupdate::UP_TO_DATE:
+                say("You have the latest version (" DQV_VERSION ").", DqStyle::TEXT);
+                break;
+            case pcupdate::CHECK_FAILED:
+                say("Could not look for updates. Is this PC online?", DqStyle::TEXT);
+                break;
+            case pcupdate::AVAILABLE:
+                say("Version " + i.version + " is out. " + have, DqStyle::GOLD);
+                for (const std::string& l : split(i.notes, '\n'))
+                    if (ty < y + rh - 4 * ui.lh) say(l, DqStyle::TEXT);
+                break;
+            case pcupdate::DOWNLOADING: {
+                const int pc = i.total ? static_cast<int>(i.got * 100 / i.total) : 0;
+                say("Downloading version " + i.version + ": " + std::to_string(pc) + "%", DqStyle::TEXT);
+                break;
+            }
+            case pcupdate::DOWNLOAD_FAILED:
+                say(i.error, DqStyle::TEXT);
+                say("Nothing was changed.", DqStyle::TEXT);
+                break;
+            case pcupdate::READY:
+                say("Version " + i.version + " is ready to install.", DqStyle::GOLD);
+                say("Your saves and settings are kept. Anything since your last save in the game is lost, so save first.",
+                    DqStyle::TEXT);
+                break;
+            }
+        }
+        const float rowH = ui.lh + 2.0f;
+        const int n = yes(i.state) ? 2 : 1;
+        list.draw(ui, x, y + rh - n * rowH, rw, n * rowH, n, selected, rowH, [&](int r, float top) {
+            const bool on = r == selected;
+            if (on) ui.pointer(tx - 3, top + 2 + ui.font.cellH / 2.0f);
+            ui.say(r < n - 1 ? yes(i.state) : no(i.state), tx, top + 2, on ? DqStyle::GOLD : DqStyle::TEXT);
+        });
+    }
+
+    void nav(Nav n) override {
+        const pcupdate::State s = pcupdate::info().state;
+        const bool two = yes(s) != nullptr;
+        if (n == UP || n == DOWN) {
+            if (two) selected = 1 - selected;
+        } else if (n == ACCEPT && two && selected == 0) {
+            if (s != last) return;  // (the words changed since they were drawn)
+            if (s == pcupdate::READY) pcupdate::install();
+            pcupdate::download();
+        } else if (n == ACCEPT || n == BACK) {
+            if (s == pcupdate::DOWNLOADING) {
+                pcupdate::cancel();
+                return;
+            }
+            if (n == ACCEPT && s == pcupdate::AVAILABLE) pcupdate::skip();
+            closed = true;
+        }
+    }
+
+    void click(float x, float y) override {
+        int i = list.at(x, y);
+        if (i < 0) return;
+        selected = i;
+        nav(ACCEPT);
+    }
 };
 
 // ------------------------------------------------- keys and controller buttons
@@ -1230,6 +1335,8 @@ std::unique_ptr<Screen> make(ScreenId id) {
         return std::unique_ptr<Screen>(new Bindings(true));
     case S_BOOK:
         return std::unique_ptr<Screen>(new Book());
+    case S_UPDATE:
+        return std::unique_ptr<Screen>(new Update(true));
     }
     return nullptr;
 }
@@ -1340,6 +1447,8 @@ void debug_open(const std::string& n) {
         push(make(S_KEYS));
     else if (n == "pad")
         push(make(S_PAD));
+    else if (n == "update")
+        push(make(S_UPDATE));
 }
 
 void debug_nav(const std::string& letters) { g_nav += letters; }
@@ -1348,6 +1457,13 @@ void frame(bool settings_held) {
     static bool was;
     if (settings_held && !was) open_settings();
     was = settings_held;
+    static const u64 launched = now_ms();
+    if (pcupdate::take_offer()) {  // the launch's check found a newer version
+        if (g_stack.empty() && now_ms() - launched < 60000)
+            push(std::unique_ptr<Screen>(new Update(false)));
+        else  // (a slow connection: not over a game already going)
+            toast("Version " + pcupdate::info().version + " is out: Settings > General > Check for updates");
+    }
     static int n;
     if (++n % 30 == 0) toast(party::take_result());  // the cheats' outcomes (MainActivity's cheatResults)
 }

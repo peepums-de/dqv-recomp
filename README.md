@@ -53,6 +53,10 @@ Download the latest version from [Releases](https://github.com/peepums-de/dqv-re
 On first start the setup asks for your ROM: **Dragon Quest V: Hand of the Heavenly Bride (Europe)**,
 game code `YV5P`, a `.nds` file with SHA-1 `2b9c82283776026d931075de8b87994cd0ee948e`.
 
+From version 0.1.1 the game offers new versions when it starts and installs them itself (also under
+Settings > General > Check for updates). Saves and settings are kept. On Android, allow it to install
+apps when asked, once.
+
 ## Building
 
 One repository holds the decompilation and both ports. Every build needs your own ROM and, for the
