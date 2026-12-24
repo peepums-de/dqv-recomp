@@ -13,6 +13,9 @@
 //   light 0|1          the lighting (gx3d::hd_lighting) off or on, until a setting changes
 //   travel N           Zoom destination N (the Travel cheat)
 //   action N           a cheat action (play::CHEAT_*: 4 day, 6 night; shown from the next map)
+//   warp MAP EXIT      the hero into that map (the Thor's files/warp.txt)
+//   script CMD P0 ...  a game script command (number in hex, then its parameters; the Thor's
+//                      files/script.txt); lines in a row run in one frame
 //   quit               end the game
 #include "pc_control.h"
 #include "pc_screens.h"
@@ -107,6 +110,15 @@ void run_lines() {
             int m = 0, e = 0;
             sscanf(arg.c_str(), "%d %d", &m, &e);
             town::warp(m, e);
+        } else if (cmd == "script") {  // script CMD [P0 P1 ...]: a script command (hex number, C numbers)
+            std::vector<s32> w;
+            const char* s = arg.c_str();
+            for (char* e = nullptr;; s = e) {
+                long v = strtol(s, &e, w.empty() ? 16 : 0);
+                if (e == s) break;
+                w.push_back(static_cast<s32>(v));
+            }
+            if (!w.empty()) town::script_cmds({w});
         } else if (cmd == "action") {
             play::action(atoi(arg.c_str()));
         } else if (cmd == "quit") {

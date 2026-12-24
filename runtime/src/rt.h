@@ -301,6 +301,7 @@ struct WorldPlace {
 std::vector<WorldPlace> world_places();
 void travel(int dest);
 void warp(int map, int exit);
+void script_cmds(const std::vector<std::vector<s32>>& cmds);  // testing: script commands, each its number then its parameters (CommandFunction)
 void minigame_cmd(int p0, int p1);  // testing: the script command that starts the casino's games (0, 1) and the board game (5)
 void start_part(u32 fn);      // testing: calls a DqvGlobal part-start function  // testing: into a map by its number
 // The party talk mark: its 32x32 RGBA picture and its place in the wide view

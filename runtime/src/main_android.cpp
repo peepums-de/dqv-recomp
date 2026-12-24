@@ -152,6 +152,25 @@ void debug_files() {
         unlink((g_dir + "/warp.txt").c_str());
         if (n >= 1 && map >= 0) town::warp(map, exit);
     }
+    // Debug: files/script.txt (a script command a line: its number in hex, its parameters as C
+    // numbers), all run in one frame: story flags, the part of the story, the party, a map change
+    if (FILE* f = fopen((g_dir + "/script.txt").c_str(), "r")) {
+        char line[256];
+        std::vector<std::vector<s32>> cmds;
+        while (fgets(line, sizeof(line), f)) {
+            std::vector<s32> w;
+            const char* s = line;
+            for (char* e = nullptr;; s = e) {
+                long v = strtol(s, &e, w.empty() ? 16 : 0);
+                if (e == s) break;
+                w.push_back(static_cast<s32>(v));
+            }
+            if (!w.empty()) cmds.push_back(w);
+        }
+        fclose(f);
+        unlink((g_dir + "/script.txt").c_str());
+        town::script_cmds(cmds);
+    }
     // Debug: files/shop.txt (a menu type, hex: 0 inn, 1 church, 2-5 shops, f bank) opens that
     // screen as the shopkeeper's script would (dqv::ShopMenuControl), in a town or the world map
     if (FILE* f = fopen((g_dir + "/shop.txt").c_str(), "r")) {

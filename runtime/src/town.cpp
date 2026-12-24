@@ -19,6 +19,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <deque>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -371,6 +372,15 @@ void start_part(u32 fn) { g_start_part = fn; }
 // cmd_dqv_0202ed28, its first two parameters)
 void minigame_cmd(int p0, int p1) { g_minigame_cmd = (p0 & 0xff) | (p1 & 0xff) << 8; }
 void warp(int map, int exit) { g_warp = map | exit << 16; }
+// (any script commands, those waiting all in one frame: CommandFunction with a CommandParameter:
+// the number, the flags, the parameters. Sets story flags, the part of the
+// story and the party, so an event can be reached from any save)
+std::mutex g_script_lock;
+std::deque<std::vector<s32>> g_script;
+void script_cmds(const std::vector<std::vector<s32>>& cmds) {
+    std::lock_guard<std::mutex> l(g_script_lock);
+    g_script.insert(g_script.end(), cmds.begin(), cmds.end());
+}
 
 // --------------------------------------------------------- party talk mark
 namespace {
@@ -540,6 +550,18 @@ void update() {
         rt_log("town: part start %08x", fn);
         return;
     }
+    std::deque<std::vector<s32>> scripts;
+    {
+        std::lock_guard<std::mutex> l(g_script_lock);
+        scripts.swap(g_script);
+    }
+    for (const std::vector<s32>& script : scripts) {
+        u32 sp = (os::game_sp() - 0x200) & ~7u;
+        for (u32 k = 0; k < 16; k++) mem::at<s32>(sp + 4 * k) = k < script.size() ? script[k] : 0;
+        u32 r = game_call(thumb(0x02024120), sp);
+        rt_log("town: script command %x %d %d %d: %u", script[0], mem::at<s32>(sp + 4), mem::at<s32>(sp + 8), mem::at<s32>(sp + 12), r);
+    }
+    if (!scripts.empty()) return;
     int warp_to = g_warp.exchange(-1);
     if (warp_to >= 0) {
         game_call(thumb(0x0201379c), 0x020a10f8, static_cast<u32>(warp_to & 0xffff), static_cast<u32>(warp_to >> 16));

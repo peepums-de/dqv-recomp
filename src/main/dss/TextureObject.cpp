@@ -30,6 +30,15 @@ ARM void TextureObject::setupVram(int flag)
 
 ARM void TextureObject::relocate()
 {
+#ifdef DQ5_PC
+    // A texture freed from VRAM and set up again (a town character's own sprite after a
+    // pose, TownCharacterDraw::restorePose) comes here a second time: the game then adds
+    // the base to addresses, and copies from about 0x045xxxxx. The DS reads nothing there;
+    // here that memory does not exist (issue 4). Addresses already: leave them.
+    if ((unsigned int)texData_ >= 0x02000000) {
+        return;
+    }
+#endif
     texData_ = (int)((unsigned char*)this + texData_);
     plttData_ = (int)((unsigned char*)this + plttData_);
     texSize_ = alignSize(texSize_, 0x400);

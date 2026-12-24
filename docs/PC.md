@@ -289,7 +289,8 @@ changes (drawing it costs 3-6 ms). The game runs at above-normal priority.
 All under `#ifdef DQ5_PC`, so the DS build stays byte-identical:
 `drawMenuText` treats the PC's own strings as text (`PC_IsHostAddress`),
 the battle cheats the Thor makes by patching ARM code are tests in the
-code (`PC_CheatOn`), a fade's division by zero is guarded, and the Settings
+code (`PC_CheatOn`), a fade's division by zero is guarded, a texture set up a second time keeps
+its addresses (`TextureObject::relocate`), and the Settings
 entries above (title menu row, Misc > Settings, `PC_GameOption`,
 `PC_GameText`). The UTF-16 menu strings got their two-byte terminator in
 the source itself (the DS's string padding supplied it; the ROM is

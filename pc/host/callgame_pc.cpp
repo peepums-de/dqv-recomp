@@ -35,6 +35,7 @@ u32 g_townPlayerManager_getSingleton() GAME("_ZN17TownPlayerManager12getSingleto
 void THISCALL g_townPlayerManager_setRemote(u32 self, u32 flag) GAME("_ZN17TownPlayerManager9setRemoteEi");
 void THISCALL g_global_startPart10(u32 self) GAME("_ZN9DqvGlobal20unkfunc_dqv_02009cacEv");
 int g_cmd_minigame(u32 param) GAME("_Z16cmd_dqv_0202ed28Pi");
+int g_script_command(u32 param) GAME("_Z15CommandFunctionP16CommandParameter");
 void THISCALL g_global_startPart7(u32 self) GAME("_ZN9DqvGlobal20unkfunc_dqv_02009c3cEv");
 void THISCALL g_global_startPart9(u32 self) GAME("_ZN9DqvGlobal20unkfunc_dqv_02009c70Ev");
 void THISCALL g_global_startPart8(u32 self) GAME("_ZN9DqvGlobal20unkfunc_dqv_02009ce8Ev");
@@ -161,6 +162,7 @@ const Entry kGame[] = {
     {0x02009e18, R(g_global_getFieldType(a[0])), "DqvGlobal::getFieldType"},
     {0x02009cac, V(g_global_startPart10(a[0])), "DqvGlobal::unkfunc_dqv_02009cac"},
     {0x0202ed28, R(g_cmd_minigame(a[0])), "cmd_dqv_0202ed28"},
+    {0x02024120, R(g_script_command(a[0])), "CommandFunction"},
     {0x02009c3c, V(g_global_startPart7(a[0])), "DqvGlobal::unkfunc_dqv_02009c3c"},
     {0x02009c70, V(g_global_startPart9(a[0])), "DqvGlobal::unkfunc_dqv_02009c70"},
     {0x02009ce8, V(g_global_startPart8(a[0])), "DqvGlobal::unkfunc_dqv_02009ce8"},
