@@ -410,6 +410,7 @@ private:
     RectF dsMenuRect(Panel* p);
     float iconOverhang(const Panel* p);
     float iconRoom(Panel* p);
+    static bool isFigureRow(const Panel* p);
     bool isCursor(Panel* p, const Spr* sp);
     float textRight(const Panel* p);
     bool pictureColumn(const Panel* p, int x);
@@ -1542,7 +1543,7 @@ void HudView::groupTouching(std::vector<Panel*>& ps, std::vector<RectF>& rs) {
         // stay a column; then each window wide enough for them
         for (Panel* a : m)
             for (Panel* b : m)
-                if (std::fabs(a->x - b->x) < 1) a->iconDx = std::max(a->iconDx, b->iconDx);
+                if (std::fabs(a->x - b->x) < 1 && !isFigureRow(a)) a->iconDx = std::max(a->iconDx, b->iconDx);
         for (Panel* a : m) a->grow = iconOverhang(a);
         // the cursor's room on the left, the same in every window of the group
         // (it moves between them): as far as the DS draws it past a window's
@@ -2110,6 +2111,7 @@ float HudView::textRight(const Panel* p) {
  * text ("Attributes" runs into its heart on the DS), with a gap of 3.
  */
 float HudView::iconRoom(Panel* p) {
+    if (isFigureRow(p)) return 0;
     // the icons: in the right half, pictures (BG3) or sprites other than the cursor
     float left = 1e9f;
     for (int x = static_cast<int>(p->x + p->w / 2); x < static_cast<int>(p->x + p->w); x++)
@@ -2121,6 +2123,17 @@ float HudView::iconRoom(Panel* p) {
         if ((*sp)[0] + (*sp)[2] / 2 > p->x + p->w / 2 && !isCursor(p, sp)) left = std::min(left, (*sp)[0]);
     if (left > 1e8f) return 0;
     return std::max(0.0f, textRight(p) + 3 - left);
+}
+
+/**
+ * A window that is a row of figures (the party and the bag, to pick one: its only
+ * texts are their numbers): one picture across it, never moved nor cut (issue 6: the
+ * bag, third in the row, lies over the window's middle and came apart).
+ */
+bool HudView::isFigureRow(const Panel* p) {
+    for (RowP f : p->texts)
+        if ((*f)[4].size() != 1 || (*f)[4][0] < 0xFF10 || (*f)[4][0] > 0xFF19) return false;
+    return !p->texts.empty();
 }
 
 /** Whether a sprite in a window is its cursor (the arrow the game points with), not an icon. */
@@ -2169,7 +2182,8 @@ std::wstring HudView::plain(const std::wstring& t) {
         else if (ch == 0x24AC) b += L"▲";     // up arrow (sort/switch)
         else if (ch == 0x24BE) b += L"▼";     // down arrow (battle: action -> target)
         else if (ch == 0x24A9) b += L"×";     // group count (Burr baby x2)
-        else if (ch == L';') b += L' ';            // the game's line break
+        else if (ch == L';') b += b.empty() || b.back() == L' ' ? L"" : L" ";  // the game's optional line break
+        else if (ch == L'$') continue;            // (the same with a hyphen)
         else if (ch == 0xFEFF || ch == 0x200B) continue;
         else if (ch == 0x3000) b += L' ';
         else b += ch;
@@ -2439,6 +2453,7 @@ void HudView::drawMessage(Canvas& c, RowP fp) {
     const Row& f = *fp;
     float w = static_cast<float>(getWidth()), h = static_cast<float>(getHeight());
     std::wstring all = f.size() > 3 ? f[3] : L"";
+    bool centred = f.size() > 4 && f[4] == L"1";  // ("Then morning came...")
     // battles keep the game's lines (one per event, the level up's attributes
     // on two, as on the DS); dialogue reflows to the wide box
     if (!battle) std::replace(all.begin(), all.end(), LINE_BREAK, L' ');
@@ -2486,10 +2501,14 @@ void HudView::drawMessage(Canvas& c, RowP fp) {
         if (start < len && all[start] == LINE_BREAK) start++;
         while (start < len && all[start] == L' ') start++;
     }
-    // larger text: the box grows upwards to hold the page (at least the normal box)
+    // larger text: the box grows to hold the page (at least the normal box), upwards, in a
+    // battle (where it is at the top) downwards
     int n = std::max(static_cast<int>(lineEnds.size()), 1);
     float need = h * 0.045f + (n - 1) * line + gameFont.cellH * k + h * 0.02f;
-    if (need > box.height()) box.top = std::max(h * 0.30f, box.bottom - need);
+    if (need > box.height()) {
+        if (battle) box.bottom = std::min(h * 0.75f, box.top + need);
+        else box.top = std::max(h * 0.30f, box.bottom - need);
+    }
     drawPanel(c, box);
     messageTop = box.top;
     gameFont.setColor(Color::WHITE);
@@ -2508,7 +2527,8 @@ void HudView::drawMessage(Canvas& c, RowP fp) {
     for (size_t i = 0; i < lineEnds.size() && y + gameFont.cellH * k < box.bottom - h * 0.01f; i++) {
         int start = lineStarts[i], end = std::min(lineEnds[i], target);
         if (start >= target) break;
-        gameFont.draw(c, all, start, end, left, y, k);
+        float x = centred ? box.centerX() - gameFont.width(all, start, lineEnds[i], k) / 2 : left;
+        gameFont.draw(c, all, start, end, x, y, k);
         y += line;
     }
     bool arrowOn = f.size() > 1 && f[1] == L"1" && target >= len;

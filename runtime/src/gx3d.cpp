@@ -3885,15 +3885,19 @@ void icons(std::vector<Icon>& out, const std::vector<std::array<int, 4>>* near) 
     for (const Frame* fp : frames) {
     if (!fp) continue;
     const Frame& f = *fp;
+    // the world map with its places and the party on it (all flat quads as well, on both
+    // screens' frames under an open menu): the map's 256x512 tile sheets tell it. The menus'
+    // own icons there are sprites (issue 6: the town and the party stood over the menus)
+    if (world_map && std::any_of(f.b.begin(), f.b.end(), [](const Batch& b) {
+            return ((b.texparam >> 26) & 7) && (64 << ((b.texparam >> 20) & 7) << ((b.texparam >> 23) & 7)) >= 256 * 256;
+        }))
+        continue;
     bool loaded = false;
     u32 decoded_tp = 0, decoded_pltt = 0;
     for (const Batch& b : f.b) {
         u32 fmt = (b.texparam >> 26) & 7;
         if (b.world || !fmt) continue;
         int tw = 8 << ((b.texparam >> 20) & 7), th = 8 << ((b.texparam >> 23) & 7);
-        // the world map's tiles: flat quads too, from its 256x512 tile sheets (icons
-        // and figures come from small textures)
-        if (world_map && tw * th >= 256 * 256) continue;
         // the title's rings: pieces of its 512x256 sheet that pass behind the save
         // list's window. No icon comes from a sheet that large.
         if (tw * th > 256 * 256) continue;

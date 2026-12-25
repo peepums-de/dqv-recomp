@@ -1103,7 +1103,7 @@ public class HudView extends View {
             // stay a column; then each window wide enough for them
             for (Panel a : m)
                 for (Panel b : m)
-                    if (Math.abs(a.x - b.x) < 1) a.iconDx = Math.max(a.iconDx, b.iconDx);
+                    if (Math.abs(a.x - b.x) < 1 && !isFigureRow(a)) a.iconDx = Math.max(a.iconDx, b.iconDx);
             for (Panel a : m) a.grow = iconOverhang(a);
             // the cursor's room on the left, the same in every window of the group
             // (it moves between them): as far as the DS draws it past a window's
@@ -1701,6 +1701,7 @@ public class HudView extends View {
      * text ("Attributes" runs into its heart on the DS), with a gap of 3.
      */
     private float iconRoom(Panel p) {
+        if (isFigureRow(p)) return 0;
         // the icons: in the right half, pictures (BG3) or sprites other than the cursor
         float left = 1e9f;
         for (int x = (int) (p.x + p.w / 2); x < (int) (p.x + p.w); x++)
@@ -1712,6 +1713,17 @@ public class HudView extends View {
             if (sp[0] + sp[2] / 2 > p.x + p.w / 2 && !isCursor(p, sp)) left = Math.min(left, sp[0]);
         if (left > 1e8f) return 0;
         return Math.max(0, textRight(p) + 3 - left);
+    }
+
+    /**
+     * A window that is a row of figures (the party and the bag, to pick one: its only
+     * texts are their numbers): one picture across it, never moved nor cut (issue 6: the
+     * bag, third in the row, lies over the window's middle and came apart).
+     */
+    private static boolean isFigureRow(Panel p) {
+        for (String[] f : p.texts)
+            if (f[4].length() != 1 || f[4].charAt(0) < 0xFF10 || f[4].charAt(0) > 0xFF19) return false;
+        return !p.texts.isEmpty();
     }
 
     /** Whether a sprite in a window is its cursor (the arrow the game points with), not an icon. */
@@ -1755,7 +1767,9 @@ public class HudView extends View {
             else if (ch == 0x24AC) b.append("▲");   // up arrow (sort/switch)
             else if (ch == 0x24BE) b.append("▼");   // down arrow (battle: action -> target)
             else if (ch == 0x24A9) b.append("×");   // group count (Burr baby ×2)
-            else if (ch == ';') b.append(' ');            // the game's line break
+            else if (ch == ';') {                         // the game's optional line break
+                if (b.length() > 0 && b.charAt(b.length() - 1) != ' ') b.append(' ');
+            } else if (ch == '$') continue;               // (the same with a hyphen)
             else if (ch == 0xFEFF || ch == 0x200B) continue;
             else if (ch == 0x3000) b.append(' ');
             else b.append(ch);
@@ -2021,6 +2035,7 @@ public class HudView extends View {
     private void drawMessage(Canvas c, String[] f) {
         float w = getWidth(), h = getHeight();
         String all = f.length > 3 ? f[3] : "";
+        boolean centred = f.length > 4 && f[4].equals("1");  // ("Then morning came...")
         // battles keep the game's lines (one per event, the level up's attributes
         // on two, as on the DS); dialogue reflows to the wide box
         if (!battle) all = all.replace(LINE_BREAK, ' ');
@@ -2063,10 +2078,14 @@ public class HudView extends View {
             if (start < all.length() && all.charAt(start) == LINE_BREAK) start++;
             while (start < all.length() && all.charAt(start) == ' ') start++;
         }
-        // larger text: the box grows upwards to hold the page (at least the normal box)
+        // larger text: the box grows to hold the page (at least the normal box), upwards, in a
+        // battle (where it is at the top) downwards
         int n = Math.max(lineEnds.size(), 1);
         float need = h * 0.045f + (n - 1) * line + gameFont.cellH * k + h * 0.02f;
-        if (need > box.height()) box.top = Math.max(h * 0.30f, box.bottom - need);
+        if (need > box.height()) {
+            if (battle) box.bottom = Math.min(h * 0.75f, box.top + need);
+            else box.top = Math.max(h * 0.30f, box.bottom - need);
+        }
         drawPanel(c, box);
         messageTop = box.top;
         gameFont.setColor(Color.WHITE);
@@ -2084,7 +2103,8 @@ public class HudView extends View {
         for (int i = 0; i < lineEnds.size() && y + gameFont.cellH * k < box.bottom - h * 0.01f; i++) {
             int start = lineStarts.get(i), end = Math.min(lineEnds.get(i), target);
             if (start >= target) break;
-            gameFont.draw(c, all, start, end, left, y, k);
+            float x = centred ? box.centerX() - gameFont.width(all, start, lineEnds.get(i), k) / 2 : left;
+            gameFont.draw(c, all, start, end, x, y, k);
             y += line;
         }
         boolean arrowOn = f.length > 1 && f[1].equals("1") && target >= all.length();

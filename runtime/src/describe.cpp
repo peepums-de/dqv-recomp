@@ -91,7 +91,7 @@ std::string hud(const windows::List& list, wide::View view, bool start, bool hud
     *atlas = s_atlas;
     // The HD layer's description, a line per element, fields split by tabs:
     //   mode <tab> field | battle | start
-    //   message <tab> waiting for a key (0/1) <tab> characters printed <tab> page
+    //   message <tab> waiting for a key (0/1) <tab> characters printed <tab> page <tab> centred (0/1)
     // The page: the part of the message window's text being printed
     // (pages end at key waits), its line breaks as LINE_BREAK.
     std::string d = view == wide::VIEW_BATTLE ? "mode\tbattle\n" : start ? "mode\tstart\n" : "mode\tfield\n";
@@ -118,10 +118,11 @@ std::string hud(const windows::List& list, wide::View view, bool start, bool hud
         if (w.kind != windows::MESSAGE) continue;
         std::string page;
         int printed;
-        windows::message_page(page, printed);
+        bool centred;
+        windows::message_page(page, printed, centred);
         d += "message\t";
         d += w.key_wait ? "1" : "0";
-        d += "\t" + std::to_string(printed) + "\t" + page + "\n";
+        d += "\t" + std::to_string(printed) + "\t" + page + "\t" + (centred ? "1" : "0") + "\n";
         // the town character being talked to: its sprite (the HD layer names
         // the unnamed "*" speakers by it)
         if (mem::at<u32>(dqv::TownCharMgr_guard) & 1) {

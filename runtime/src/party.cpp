@@ -86,6 +86,7 @@ std::string text(u32 type, int no) {
     for (u32 k = 0; k < 0x80; k++) {
         u8 c = mem::at<u8>(dst + k);
         if (!c) break;
+        if (c == ';' || c == '$') continue;  // where a narrow menu may break the name (not shown)
         if (c >= 0x20 && c != 0x7f) r += static_cast<char>(c);
     }
     return r;

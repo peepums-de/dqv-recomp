@@ -181,7 +181,7 @@ constexpr int CANVAS_W = 256, CANVAS_H = 384;
 void render(const List& list, u32* canvas);
 // The page of the message window's text being printed, its line breaks as LINE_BREAK
 constexpr char LINE_BREAK = 1;
-void message_page(std::string& out, int& printed);  // the page printing, characters printed
+void message_page(std::string& out, int& printed, bool& centred);  // the page printing, characters printed
 // Texts drawn into the BG menus (hook on drawBgTextWrapped), kept while
 // their cells in the window map are filled
 struct Text {

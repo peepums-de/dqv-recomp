@@ -26,6 +26,18 @@ bool readable(u32 a, u32 size) { return mem::in_main(a, size) || (a >= mem::DTCM
 
 std::string g_last;  // the list last logged
 
+// Where a name may break onto a second line in a narrow menu ("handwoven ;cape"; '$' also
+// adds a hyphen): BgText.cpp draws nothing for them in a text that does not wrap
+bool is_break_mark(unsigned char c) { return c == ';' || c == '$'; }
+
+// `s` into `out` (of `size` bytes) without them
+void copy_unmarked(char* out, const char* s, size_t size) {
+    size_t n = 0;
+    for (; *s && n + 1 < size; s++)
+        if (!is_break_mark(static_cast<unsigned char>(*s))) out[n++] = *s;
+    out[n] = 0;
+}
+
 void add_message(List& out) {
     using namespace dqv;
     const u32 mw = MenuDisplays_message;
@@ -200,28 +212,40 @@ void render(const List& list, u32* canvas) {
 // The page of the message window's text the game is printing: pages end at
 // key waits (U+32AA, e3 8a 8a); escape codes (ESC and a character) left
 // out, line breaks become spaces. printed: its characters printed so far
-// (the game's text position, MessageWindow +0x98c).
-void message_page(std::string& out, int& printed) {
+// (the game's text position, MessageWindow +0x98c). centred: the game
+// centres its lines (between %3 and %4, MessageWindow::stateNextLine).
+void message_page(std::string& out, int& printed, bool& centred) {
     out.clear();
     printed = 0;
+    centred = false;
     const u32 mw = dqv::MenuDisplays_message;
     const char* t = reinterpret_cast<const char*>(&mem::at<u8>(mw + dqv::MSG_TEXT));
     int pos = mem::at<s32>(mw + dqv::MSG_POS);
     std::string page, prev;  // prev: the page before (shown while the next has nothing printed)
     int chars = 0, upto = 0, prev_chars = 0;  // characters in the page, those before pos
+    bool centre = false, page_centred = false, prev_centred = false;  // after a %3; the page has such text
     for (int i = 0; i < 0x800; i++) {
         unsigned char c = static_cast<unsigned char>(t[i]);
         bool wait = c == 0xe3 && static_cast<unsigned char>(t[i + 1]) == 0x8a &&
                     static_cast<unsigned char>(t[i + 2]) == 0x8a;
         if (!c || wait) {
             if (pos <= i || !c) break;  // the page being printed (or waiting for its key)
-            prev = page, prev_chars = chars;
+            prev = page, prev_chars = chars, prev_centred = page_centred;
             page.clear();
+            page_centred = false;
             chars = upto = 0;
             i += 2;
             continue;
         }
         if (c == 0x1b) { i++; continue; }
+        // the marks the game never shows here (issue 5): %3 and %4 (centred from, up to), and
+        // where a name may break in a narrow menu, ';' and '$' (BgText.cpp: no width without wrap)
+        if (c == '%' && (t[i + 1] == '3' || t[i + 1] == '4')) {
+            centre = t[i + 1] == '3';
+            i++;
+            continue;
+        }
+        if (is_break_mark(c)) continue;
         // the game's other control characters (MessageWindow::isControlCode, DQV's
         // 0x3221/0x3222 marks): not shown
         if (c == 0xe3) {
@@ -241,13 +265,14 @@ void message_page(std::string& out, int& printed) {
             continue;
         }
         page += static_cast<char>(c);
+        page_centred |= centre;
         if ((c & 0xC0) != 0x80) {
             chars++;
             if (i < pos) upto = chars;
         }
     }
     if (upto == 0 && !prev.empty()) {
-        page = prev, upto = chars = prev_chars;
+        page = prev, upto = chars = prev_chars, page_centred = prev_centred;
     } else {
         // the game copies a line whole (the text position jumps to its end) and
         // reveals it step by step: leave out what its lines still hide (the
@@ -264,6 +289,7 @@ void message_page(std::string& out, int& printed) {
     while (!page.empty() && (page.back() == ' ' || page.back() == LINE_BREAK)) page.pop_back();
     out = page;
     printed = std::min(upto, chars);
+    centred = page_centred;
 }
 
 // ---- texts of the BG menus
@@ -369,8 +395,7 @@ int labels(Label* out, int max) {
         if (in_message || !s[0]) continue;
         Label& l = out[n++];
         l.x = mem::at<s32>(t + 0x10), l.y = mem::at<s32>(t + 0x14);
-        strncpy(l.text, s, sizeof(l.text) - 1);
-        l.text[sizeof(l.text) - 1] = 0;
+        copy_unmarked(l.text, s, sizeof(l.text));
     }
     return n;
 }
