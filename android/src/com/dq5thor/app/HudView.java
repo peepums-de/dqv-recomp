@@ -1103,7 +1103,7 @@ public class HudView extends View {
             // stay a column; then each window wide enough for them
             for (Panel a : m)
                 for (Panel b : m)
-                    if (Math.abs(a.x - b.x) < 1 && !isFigureRow(a)) a.iconDx = Math.max(a.iconDx, b.iconDx);
+                    if (Math.abs(a.x - b.x) < 1 && isButton(a)) a.iconDx = Math.max(a.iconDx, b.iconDx);
             for (Panel a : m) a.grow = iconOverhang(a);
             // the cursor's room on the left, the same in every window of the group
             // (it moves between them): as far as the DS draws it past a window's
@@ -1701,7 +1701,7 @@ public class HudView extends View {
      * text ("Attributes" runs into its heart on the DS), with a gap of 3.
      */
     private float iconRoom(Panel p) {
-        if (isFigureRow(p)) return 0;
+        if (!isButton(p)) return 0;
         // the icons: in the right half, pictures (BG3) or sprites other than the cursor
         float left = 1e9f;
         for (int x = (int) (p.x + p.w / 2); x < (int) (p.x + p.w); x++)
@@ -1716,15 +1716,19 @@ public class HudView extends View {
     }
 
     /**
-     * A window that is a row of figures (the party and the bag, to pick one: its only
-     * texts are their numbers): one picture across it, never moved nor cut (issue 6: the
-     * bag, third in the row, lies over the window's middle and came apart).
+     * A command button: one line, a label and its icon ("Attributes" and the heart). Only
+     * there may the icon move off the label. A taller window's pictures (the party's figures,
+     * a portrait, the items' icons) stay where the game puts them, in one piece (issues 6, 9).
      */
-    private static boolean isFigureRow(Panel p) {
-        for (String[] f : p.texts)
-            if (f[4].length() != 1 || f[4].charAt(0) < 0xFF10 || f[4].charAt(0) > 0xFF19) return false;
-        return !p.texts.isEmpty();
-    }
+    private static boolean isButton(Panel p) { return p.h <= 32; }
+
+    // Parked 2026-12-26: isButton does it. This knew a row of figures by its texts being
+    // numbers alone; a dead, poisoned or cursed member's mark is a text too (issue 9).
+    // private static boolean isFigureRow(Panel p) {
+    //     for (String[] f : p.texts)
+    //         if (f[4].length() != 1 || f[4].charAt(0) < 0xFF10 || f[4].charAt(0) > 0xFF19) return false;
+    //     return !p.texts.isEmpty();
+    // }
 
     /** Whether a sprite in a window is its cursor (the arrow the game points with), not an icon. */
     private static boolean isCursor(Panel p, float[] sp) {

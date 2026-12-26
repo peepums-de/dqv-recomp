@@ -682,6 +682,34 @@ bool window_picture(u32* out, u32* pictures) {
                     out[(cy * 8 + py) * 256 + cx * 8 + px] = argb555(col);
                 }
         }
+    // A character's name tab with its gauge, the MP by it: tiles that hold a piece of the DS's
+    // own frame with the content (issue 7: white lines inside the HD frame). Left out where a
+    // window's edge has exactly the frame's four pixels, from the outside in: none, light
+    // grey, white, dark grey at the left and top; black, dark grey, white, light grey at the
+    // right and bottom.
+    static List menus;
+    menus.count = 0;
+    add_menus(menus);
+    auto index_at = [&](int x, int y) {
+        if (x < 0 || x >= 256 || y < 0 || y >= 384) return 0;
+        u16 v = mem::at<u16>(cells + ((y >> 3) * 32 + (x >> 3)) * 2);
+        int idx = (v & 0x3ff) - 0x80 + (y >= 192 ? 0x300 : 0);
+        if ((v & 0x3ff) < 0x80 || idx >= 0x600) return 0;
+        int sx = v & 0x400 ? 7 - (x & 7) : x & 7, sy = v & 0x800 ? 7 - (y & 7) : y & 7;
+        u8 b = mem::at<u8>(data + idx * 32 + sy * 4 + sx / 2);
+        return sx & 1 ? b >> 4 : b & 15;
+    };
+    auto edge = [&](int x, int y, int dx, int dy, const int (&frame)[4]) {
+        for (int d = 0; d < 4; d++)
+            if (index_at(x + d * dx, y + d * dy) != frame[d]) return;
+        for (int d = 0; d < 4; d++) out[(y + d * dy) * 256 + x + d * dx] = 0;
+    };
+    static const int kLit[4] = {0, 2, 1, 3}, kShaded[4] = {4, 3, 1, 2};
+    for (int k = 0; k < menus.count; k++) {
+        const Window& w = menus.items[k];
+        for (int y = w.y; y < w.y + w.h; y++) edge(w.x, y, 1, 0, kLit), edge(w.x + w.w - 1, y, -1, 0, kShaded);
+        for (int x = w.x; x < w.x + w.w; x++) edge(x, w.y, 0, 1, kLit), edge(x, w.y + w.h - 1, 0, -1, kShaded);
+    }
     return true;
 }
 // gBattleMenu_MAGIC and gBattleMenu_ITEM (ov018, src/ov018/btl/BattleMenu_MAGIC.cpp,

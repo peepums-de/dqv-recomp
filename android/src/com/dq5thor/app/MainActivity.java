@@ -734,6 +734,34 @@ public class MainActivity extends Activity {
         return true;
     }
 
+    private int stickDevice = -1;  // the controller rightStickRxRy() looked at last
+    private boolean stickRxRy;
+
+    /**
+     * Where this controller has its right stick. Android puts it on Z and RZ when it knows the
+     * controller. One it does not know keeps its own axes: an Xbox controller's right stick is
+     * then RX and RY (Z and RZ are its triggers), a PlayStation one's still Z and RZ.
+     */
+    private boolean rightStickRxRy(InputDevice d) {
+        if (d == null) return false;
+        if (d.getId() == stickDevice) return stickRxRy;
+        int src = InputDevice.SOURCE_JOYSTICK;
+        boolean r = d.getMotionRange(MotionEvent.AXIS_RX, src) != null && d.getMotionRange(MotionEvent.AXIS_RY, src) != null;
+        boolean z = d.getMotionRange(MotionEvent.AXIS_Z, src) != null && d.getMotionRange(MotionEvent.AXIS_RZ, src) != null;
+        stickDevice = d.getId();
+        stickRxRy = r && (!z || d.getVendorId() == 0x045e);  // (0x045e: Microsoft)
+        return stickRxRy;
+    }
+
+    /** How far a trigger is pressed (0 to 1), wherever this controller has it. */
+    private float trigger(MotionEvent e, boolean right) {
+        float t = Math.max(e.getAxisValue(right ? MotionEvent.AXIS_RTRIGGER : MotionEvent.AXIS_LTRIGGER),
+                e.getAxisValue(right ? MotionEvent.AXIS_GAS : MotionEvent.AXIS_BRAKE));
+        if (!rightStickRxRy(e.getDevice())) return t;
+        // (Z and RZ go from -1 to 1; 0 is also what they read before their first move)
+        return Math.max(t, (e.getAxisValue(right ? MotionEvent.AXIS_RZ : MotionEvent.AXIS_Z) + 1) / 2);
+    }
+
     /**
      * The D-pad (as a hat) and the left stick move; the right stick, pushed
      * left or right, turns the camera like L and R; up and down zoom in and out.
@@ -743,11 +771,12 @@ public class MainActivity extends Activity {
         if (!started || (e.getSource() & InputDevice.SOURCE_JOYSTICK) == 0) return super.onGenericMotionEvent(e);
         float hx = e.getAxisValue(MotionEvent.AXIS_HAT_X), hy = e.getAxisValue(MotionEvent.AXIS_HAT_Y);
         float sx = e.getAxisValue(MotionEvent.AXIS_X), sy = e.getAxisValue(MotionEvent.AXIS_Y);
-        float rx = e.getAxisValue(MotionEvent.AXIS_Z), ry = e.getAxisValue(MotionEvent.AXIS_RZ);
+        boolean rxry = rightStickRxRy(e.getDevice());
+        float rx = e.getAxisValue(rxry ? MotionEvent.AXIS_RX : MotionEvent.AXIS_Z);
+        float ry = e.getAxisValue(rxry ? MotionEvent.AXIS_RY : MotionEvent.AXIS_RZ);
         if (ffButton == KeyEvent.KEYCODE_BUTTON_R2 || ffButton == KeyEvent.KEYCODE_BUTTON_L2) {
             boolean right = ffButton == KeyEvent.KEYCODE_BUTTON_R2;
-            float t = Math.max(e.getAxisValue(right ? MotionEvent.AXIS_RTRIGGER : MotionEvent.AXIS_LTRIGGER),
-                    e.getAxisValue(right ? MotionEvent.AXIS_GAS : MotionEvent.AXIS_BRAKE));
+            float t = trigger(e, right);
             boolean held = triggerHeld ? t >= 0.3f : t > 0.6f;  // pressed past 60%, let go under 30%
             if (held != triggerHeld) {
                 triggerHeld = held;
@@ -756,8 +785,7 @@ public class MainActivity extends Activity {
         }
         if (runButton == KeyEvent.KEYCODE_BUTTON_R2 || runButton == KeyEvent.KEYCODE_BUTTON_L2) {
             boolean right = runButton == KeyEvent.KEYCODE_BUTTON_R2;
-            float t = Math.max(e.getAxisValue(right ? MotionEvent.AXIS_RTRIGGER : MotionEvent.AXIS_LTRIGGER),
-                    e.getAxisValue(right ? MotionEvent.AXIS_GAS : MotionEvent.AXIS_BRAKE));
+            float t = trigger(e, right);
             boolean held = runTriggerHeld ? t >= 0.3f : t > 0.6f;
             if (held != runTriggerHeld) {
                 runTriggerHeld = held;
@@ -765,8 +793,8 @@ public class MainActivity extends Activity {
             }
         }
         {  // the triggers as buttons (Settings > Controls > Buttons)
-            float lt = Math.max(e.getAxisValue(MotionEvent.AXIS_LTRIGGER), e.getAxisValue(MotionEvent.AXIS_BRAKE));
-            float rt = Math.max(e.getAxisValue(MotionEvent.AXIS_RTRIGGER), e.getAxisValue(MotionEvent.AXIS_GAS));
+            float lt = trigger(e, false);
+            float rt = trigger(e, true);
             boolean l = l2Held ? lt >= 0.3f : lt > 0.6f, r = r2Held ? rt >= 0.3f : rt > 0.6f;
             if (l != l2Held) {
                 l2Held = l;

@@ -23,7 +23,8 @@ typedef DWORD(WINAPI* GetStateFn)(DWORD, XINPUT_STATE*);
 typedef DWORD(WINAPI* SetStateFn)(DWORD, XINPUT_VIBRATION*);
 GetStateFn g_get;
 SetStateFn g_set;
-int g_pad = -1;   // the slot in use
+int g_pad = -1;   // the slot in use: the one played on last
+bool g_slot[4];   // the slots with a controller, as last looked at
 u32 g_retry;      // frames until slots are looked at again
 u32 g_rumble_frames;
 
@@ -90,6 +91,13 @@ u32 g_raw;
 const char* kActionLabels[A_COUNT] = {"A", "B", "Select", "Start", "Right", "Left", "Up", "Down", "R", "L", "X", "Y",
                                       "Fast-forward", "Run", "Zoom in", "Zoom out", "Settings", "Panel"};
 
+// A button, a trigger or a stick well off its middle: someone plays on it
+bool in_use(const XINPUT_GAMEPAD& g) {
+    auto off = [](SHORT v) { return v > 16384 || v < -16384; };
+    return g.wButtons || g.bLeftTrigger > 100 || g.bRightTrigger > 100 || off(g.sThumbLX) || off(g.sThumbLY) ||
+           off(g.sThumbRX) || off(g.sThumbRY);
+}
+
 std::string name_of_key(int vk) {
     if ((vk >= 'A' && vk <= 'Z') || (vk >= '0' && vk <= '9')) return std::string(1, static_cast<char>(vk));
     for (const Name& k : kKeys)
@@ -123,24 +131,36 @@ void set_focus(bool focused) { g_focus = focused; }
 
 State poll() {
     State s = {};
-    // the controller: the first slot that answers (looked for again every 2 s while none)
+    // the controller: of the slots that answer, the one played on (Windows may list another
+    // or a virtual one first; the slots are looked at again every 2 s, an empty one is slow to ask)
     u32 pad = 0;
     float rsx = 0, rsy = 0, lsx = 0, lsy = 0;
     if (g_get) {
-        if (g_pad < 0 && g_retry-- == 0) {
-            g_retry = 120;
+        bool look = g_retry-- == 0;
+        if (look) g_retry = 120;
+        for (DWORD i = 0; i < 4; i++) {
+            if (!g_slot[i] && !look) continue;
             XINPUT_STATE st;
-            for (DWORD i = 0; i < 4; i++)
-                if (g_get(i, &st) == ERROR_SUCCESS) {
-                    g_pad = static_cast<int>(i);
-                    pc_log("input: controller %lu connected", i);
-                    break;
-                }
+            bool there = g_get(i, &st) == ERROR_SUCCESS;
+            if (there != g_slot[i]) pc_log("input: controller %lu %s", i, there ? "connected" : "gone");
+            g_slot[i] = there;
+            if (!there) {
+                if (g_pad == static_cast<int>(i)) g_pad = -1;
+            } else if (g_pad < 0) {
+                g_pad = static_cast<int>(i);
+            } else if (g_pad != static_cast<int>(i) && in_use(st.Gamepad)) {
+                XINPUT_STATE now;
+                if (g_get(static_cast<DWORD>(g_pad), &now) == ERROR_SUCCESS && in_use(now.Gamepad)) continue;
+                rumble(0, 0);
+                g_pad = static_cast<int>(i);
+                pc_log("input: controller %lu is played on now", i);
+            }
         }
         if (g_pad >= 0) {
             XINPUT_STATE st;
             if (g_get(static_cast<DWORD>(g_pad), &st) != ERROR_SUCCESS) {
                 pc_log("input: controller %d gone", g_pad);
+                g_slot[g_pad] = false;
                 g_pad = -1;
             } else {
                 const XINPUT_GAMEPAD& gp = st.Gamepad;

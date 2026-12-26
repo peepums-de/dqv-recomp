@@ -4463,7 +4463,10 @@ unsigned render_upper(int w, int h, float* rect) {
             if (area > 3.2f) continue;  // the screen's background
             x0 = std::min(x0, bx0), x1 = std::max(x1, bx1), y0 = std::min(y0, by0), y1 = std::max(y1, by1);
         }
-        if (x1 > x0 && y1 > y0) {
+        // the other worlds' maps (field types 1 to 3) fill the upper screen themselves: all of
+        // it (what is left there is the hero's quill alone: the map was cut down to it)
+        bool whole = mem::at<s32>(dqv::g_Global + dqv::GLOBAL_FIELD_TYPE) != 0;
+        if (!whole && x1 > x0 && y1 > y0) {
             rect[0] = std::max(0.0f, (x0 + 1) / 2), rect[2] = std::min(1.0f, (x1 + 1) / 2);
             rect[1] = std::min(1.0f, (y1 + 1) / 2), rect[3] = std::max(0.0f, (y0 + 1) / 2);
         } else {

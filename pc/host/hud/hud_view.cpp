@@ -410,7 +410,7 @@ private:
     RectF dsMenuRect(Panel* p);
     float iconOverhang(const Panel* p);
     float iconRoom(Panel* p);
-    static bool isFigureRow(const Panel* p);
+    static bool isButton(const Panel* p);
     bool isCursor(Panel* p, const Spr* sp);
     float textRight(const Panel* p);
     bool pictureColumn(const Panel* p, int x);
@@ -1543,7 +1543,7 @@ void HudView::groupTouching(std::vector<Panel*>& ps, std::vector<RectF>& rs) {
         // stay a column; then each window wide enough for them
         for (Panel* a : m)
             for (Panel* b : m)
-                if (std::fabs(a->x - b->x) < 1 && !isFigureRow(a)) a->iconDx = std::max(a->iconDx, b->iconDx);
+                if (std::fabs(a->x - b->x) < 1 && isButton(a)) a->iconDx = std::max(a->iconDx, b->iconDx);
         for (Panel* a : m) a->grow = iconOverhang(a);
         // the cursor's room on the left, the same in every window of the group
         // (it moves between them): as far as the DS draws it past a window's
@@ -2111,7 +2111,7 @@ float HudView::textRight(const Panel* p) {
  * text ("Attributes" runs into its heart on the DS), with a gap of 3.
  */
 float HudView::iconRoom(Panel* p) {
-    if (isFigureRow(p)) return 0;
+    if (!isButton(p)) return 0;
     // the icons: in the right half, pictures (BG3) or sprites other than the cursor
     float left = 1e9f;
     for (int x = static_cast<int>(p->x + p->w / 2); x < static_cast<int>(p->x + p->w); x++)
@@ -2126,6 +2126,16 @@ float HudView::iconRoom(Panel* p) {
 }
 
 /**
+ * A command button: one line, a label and its icon ("Attributes" and the heart). Only
+ * there may the icon move off the label. A taller window's pictures (the party's figures,
+ * a portrait, the items' icons) stay where the game puts them, in one piece (issues 6, 9).
+ */
+bool HudView::isButton(const Panel* p) { return p->h <= 32; }
+
+#if 0
+// Parked 2026-12-26: isButton does it. This knew a row of figures by its texts being
+// numbers alone; a dead, poisoned or cursed member's mark is a text too (issue 9).
+/**
  * A window that is a row of figures (the party and the bag, to pick one: its only
  * texts are their numbers): one picture across it, never moved nor cut (issue 6: the
  * bag, third in the row, lies over the window's middle and came apart).
@@ -2135,6 +2145,7 @@ bool HudView::isFigureRow(const Panel* p) {
         if ((*f)[4].size() != 1 || (*f)[4][0] < 0xFF10 || (*f)[4][0] > 0xFF19) return false;
     return !p->texts.empty();
 }
+#endif
 
 /** Whether a sprite in a window is its cursor (the arrow the game points with), not an icon. */
 bool HudView::isCursor(Panel* p, const Spr* sp) {
