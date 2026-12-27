@@ -34,6 +34,8 @@ __ZN3dss6Camera11applyCameraEv  # dss::Camera::applyCamera (MTX_PerspectiveW fro
 __ZN3dss14DualCameraBase12calcPositionEv  # (getDisplayFrame from updateCameraNo, inlined here)
 __ZN3dss10DualCamera12calcPositionEv  # (the same)
 __ZN13TownPartyDraw7executeEv  # TownPartyDraw::execute, ov001 (getDisplayFrame from the party)
+__ZN18DqvTownUnk0214baa84drawEv  # the T'n'T board's draw, ov001 (getDisplayFrame from its die, its pictures)
+__ZN18DqvTownUnk0214e56c7executeEv  # the tombola's execute, ov001, which draws it (the same from its ball and prize)
 __ZN14TownActionWalk7executeEv  # TownActionWalk::execute, ov001 (normalMove from the walk)
 __ZN3fldL14isMapObjInViewEPNS_10FLD_RENDEREi  # fld::isMapObjInView (static; wide::map_view)
 __ZN3fldL13boxTestMapObjEP7VecFx32S1_S1_S1_i  # fld::boxTestMapObj (static; wide::box_view)

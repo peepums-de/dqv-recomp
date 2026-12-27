@@ -42,42 +42,28 @@ int g_every = 1;  // every n-th frame is shown (fast-forward, battle speed)
 pcinput::State g_input;  // this frame's (the presenter and the HUD read it)
 }  // namespace
 
-// Parked 2026-11-05 (docs/REVIEW.md DUP-5): DQV_SHOT's raw DS screens; the test channel's
-// `shot NAME` takes the window's picture. Out of the build, kept for reference.
-#if 0
-// debug: DQV_SHOT=N1,N2,... writes both screens at those frames to the data
-// folder (shot_N.bmp); DQV_EXIT=N ends the game after frame N
-void shot(const u32* top, const u32* bottom, u64 n) {
-    char name[64];
-    snprintf(name, sizeof(name), "/shot_%05llu.bmp", static_cast<unsigned long long>(n));
-    std::wstring path = pc_data_dir();
-    for (const char* c = name; *c; c++) path += static_cast<wchar_t>(*c);
+// debug: both DS screens as the game draws them, to `path` (a .bmp, 256x384): the test
+// channel's `dsshot NAME`, what a picture of ours is compared with
+std::wstring g_shot_ds;
+void write_ds(const std::wstring& path, const u32* top, const u32* bottom) {
     FILE* f = _wfopen(path.c_str(), L"wb");
     if (!f) return;
-    const int w = 256, h = 384;
+    const s32 w = 256, h = -384;  // (rows top down)
+    const u32 size = 54 + 256 * 384 * 4, start = 54, info = 40;
+    const u16 planes = 1, bpp = 32;
     u8 hdr[54] = {'B', 'M'};
-    u32 size = 54 + w * h * 4;
-    memcpy(hdr + 2, &size, 4);
-    u32 v = 54;
-    memcpy(hdr + 10, &v, 4);
-    v = 40;
-    memcpy(hdr + 14, &v, 4);
-    memcpy(hdr + 18, &w, 4);
-    s32 nh = -h;
-    memcpy(hdr + 22, &nh, 4);
-    u16 planes = 1, bpp = 32;
-    memcpy(hdr + 26, &planes, 2);
-    memcpy(hdr + 28, &bpp, 2);
+    memcpy(hdr + 2, &size, 4), memcpy(hdr + 10, &start, 4), memcpy(hdr + 14, &info, 4);
+    memcpy(hdr + 18, &w, 4), memcpy(hdr + 22, &h, 4), memcpy(hdr + 26, &planes, 2), memcpy(hdr + 28, &bpp, 2);
     fwrite(hdr, 1, 54, f);
     for (const u32* s : {top, bottom})  // (a .bmp's pixels are B G R A)
         for (int i = 0; i < 256 * 192; i++) {
-            u32 c = s[i];
-            u8 px[4] = {static_cast<u8>(c >> 16), static_cast<u8>(c >> 8), static_cast<u8>(c), 255};
+            const u8 px[4] = {static_cast<u8>(s[i] >> 16), static_cast<u8>(s[i] >> 8), static_cast<u8>(s[i]), 255};
             fwrite(px, 1, 4, f);
         }
     fclose(f);
 }
-#endif
+
+void shot_ds(const std::wstring& path) { g_shot_ds = path; }
 
 u64 count() { return g_count; }
 
@@ -221,6 +207,7 @@ void end() {
         QueryPerformanceCounter(&t0);
         pc3d::frame();
         pc2d::render(g_top, g_bottom);
+        if (!g_shot_ds.empty()) write_ds(g_shot_ds, g_top, g_bottom), g_shot_ds.clear();
         if (!pcvideo::present(g_top, g_bottom)) pc_quit(0);
         QueryPerformanceCounter(&t1);
         if (g_logic_polled.QuadPart) {

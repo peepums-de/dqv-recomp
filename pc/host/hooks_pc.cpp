@@ -161,6 +161,8 @@ void THISCALL real_apply_camera(u32 self) REAL("_ZN3dss6Camera11applyCameraEv");
 void THISCALL real_base_calc_position(u32 self) REAL("_ZN3dss14DualCameraBase12calcPositionEv");
 void THISCALL real_dual_calc_position(u32 self) REAL("_ZN3dss10DualCamera12calcPositionEv");
 void THISCALL real_party_draw(u32 self) REAL("_ZN13TownPartyDraw7executeEv");
+void THISCALL real_board_draw(u32 self) REAL("_ZN18DqvTownUnk0214baa84drawEv");
+void THISCALL real_tombola_execute(u32 self) REAL("_ZN18DqvTownUnk0214e56c7executeEv");
 void THISCALL real_walk_execute(u32 self) REAL("_ZN14TownActionWalk7executeEv");
 }
 
@@ -502,6 +504,19 @@ void THISCALL hook_party_draw(u32 self) {
     g_mark_party_draw = __builtin_frame_address(0);
     real_party_draw(self);
     g_mark_party_draw = prev;
+}
+// (their 2D pictures are the lower screen's: wide::lower_draw)
+void THISCALL hook_board_draw(u32 self) HOOK("_ZN18DqvTownUnk0214baa84drawEv");
+void THISCALL hook_board_draw(u32 self) {
+    wide::lower_draw = wide::LOWER_BOARD;
+    real_board_draw(self);
+    wide::lower_draw = wide::LOWER_NONE;
+}
+void THISCALL hook_tombola_execute(u32 self) HOOK("_ZN18DqvTownUnk0214e56c7executeEv");
+void THISCALL hook_tombola_execute(u32 self) {
+    wide::lower_draw = wide::LOWER_OTHER;
+    real_tombola_execute(self);
+    wide::lower_draw = wide::LOWER_NONE;
 }
 void THISCALL hook_walk_execute(u32 self) HOOK("_ZN14TownActionWalk7executeEv");
 void THISCALL hook_walk_execute(u32 self) {

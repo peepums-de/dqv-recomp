@@ -214,6 +214,15 @@ void render(const List& list, u32* canvas) {
 // out, line breaks become spaces. printed: its characters printed so far
 // (the game's text position, MessageWindow +0x98c). centred: the game
 // centres its lines (between %3 and %4, MessageWindow::stateNextLine).
+// The speaker's name on the message box's own tab (a few windows only: Exotic Annette's;
+// the others write "Name: " in the text), or null
+const char* message_name() {
+    const u32 mw = dqv::MenuDisplays_message;
+    if (mem::at<u32>(mw + 4) != 1 || !mem::at<u32>(mw + dqv::MSG_NAME_PLATE)) return nullptr;
+    const char* s = reinterpret_cast<const char*>(&mem::at<u8>(mw + dqv::MSG_NAME));
+    return s[0] ? s : nullptr;
+}
+
 void message_page(std::string& out, int& printed, bool& centred) {
     out.clear();
     printed = 0;
@@ -412,6 +421,11 @@ int sprites(Sprite* out, int max, u32* atlas, const List* near) {
     };
     memset(atlas, 0, ATLAS * ATLAS * 4);
     int n = 0, shelf_x = 0, shelf_y = 0, shelf_h = 0;
+    // the message box's name tab (16 high, on the box): a menu open behind it reaches under
+    // it on the DS, and its frame and letters were taken for the menu's
+    const bool tab = message_name() != nullptr;
+    const s32 tab_x = mem::at<s32>(dqv::MenuDisplays_frame1 + 0x10), tab_y = mem::at<s32>(dqv::MenuDisplays_frame1 + 0x14) - 16,
+              tab_w = mem::at<s32>(dqv::MenuDisplays_frame1 + 0x44);
     for (int e = 0; e < 2; e++) {
         hw::ObjState s;
         hw::obj_state(e, s);
@@ -436,6 +450,7 @@ int sprites(Sprite* out, int max, u32* atlas, const List* near) {
             if (y + bh > 256) y -= 256;
             if (x >= 256) x -= 512;
             if (x >= 256 || x + bw <= 0 || y >= 192 || y + bh <= 0 || bw > 64 || bh > 64) continue;
+            if (tab && y + dy >= tab_y && x >= tab_x && x < tab_x + tab_w) continue;
             if (near) {  // only those by a window (its cursor, icons, shadow)
                 bool by = false;
                 for (int k = 0; k < near->count && !by; k++) {
@@ -489,7 +504,9 @@ int sprites(Sprite* out, int max, u32* atlas, const List* near) {
     }
     // the menus' icons: drawn with the 3D engine, on the bottom screen while a
     // menu is open (the field on top is then a captured picture)
-    if (!hw::engine_a_top()) {
+    // (the casino's games and the slime races: that screen's 3D is the scene itself, whose
+    // slimes, flat quads too, were drawn small over the betting list)
+    if (!hw::engine_a_top() && !wide::two_screens()) {
         static std::vector<gx3d::Icon> icons;
         static std::vector<std::array<int, 4>> rects;  // the windows on the 3D's (lower) screen, widened
         rects.clear();
@@ -640,6 +657,16 @@ u32 bg3_pixel(const hw::BgState& b, int x, int y) {
 // each screen's 24 rows from its own 0x300 tiles: a tile a cell), 4 bpp in
 // the cell's BG palette
 bool window_picture(u32* out, u32* pictures) {
+    // The casino draws its windows over again without clearing them ("Won" on "Bet") and
+    // sends them to the screen only later, drawn clean: there, as the DS, keep what was sent last
+    {
+        static s32 s_count;
+        static bool s_two;
+        s32 count = mem::at<s32>(dqv::g_MenuBg_transferCount);
+        bool two = wide::two_screens(), keep = two && s_two && count == 0 && s_count == 0;
+        s_count = count, s_two = two;
+        if (keep) return true;
+    }
     const u32 g = dqv::g_MenuBgDraw;
     u32 win = mem::at<u32>(g + 0x10), chr = mem::at<u32>(g + 0x14);
     if (!mem::in_main(win, 20) || !mem::in_main(chr, 20)) return false;

@@ -35,7 +35,7 @@
 #include "ov028/DqvSugorokuMenu.hpp"
 #include "ov016/casino/MaterielMenuPoker/MaterielMenuPokerBetcoin.hpp"
 #include "ov016/casino/MaterielMenuPoker/MaterielMenuPokerHiandlow.hpp"
-#include "ov016/casino/MaterielMenuPoker/MaterielMenuPokerSelectcard.hpp"
+#include "ov016/casino/MaterielMenu_SLOT/MaterielMenu_SLOT.hpp"
 #include "ov016/casino/MaterielMenuPoker/MaterielMenuPokerChangecard.hpp"
 
 // DQV: menus of the other overlays not decompiled yet (by their vtables)
@@ -148,7 +148,7 @@ THUMB void MaterielMenu_WINDOW_MANAGER::openMaterielWindow(int menuType)
         gMaterielMenu_SlotEnter.open();
         break;
     case 0x2c:
-        data_ov019_02185d44.open();
+        gMaterielMenu_SLOT.open();
         break;
     case 0x1c:
         data_ov019_02184de0.open();
@@ -354,8 +354,8 @@ THUMB void MaterielMenu_WINDOW_MANAGER::closeMaterielWindow()
         data_020d4678.returnBookFlag_ = 1;
         break;
     case 0x2c:
-        data_ov019_02185d44.close();
-        data_ov019_02185d44.stat_ = menu::MenuBase::MENUBASE_STAT_OK;
+        gMaterielMenu_SLOT.close();
+        gMaterielMenu_SLOT.stat_ = menu::MenuBase::MENUBASE_STAT_OK;
         data_0209d6cc.startTown(data_0209d6cc.prevMapNo_);
         data_020d4678.returnBookFlag_ = 1;
         break;

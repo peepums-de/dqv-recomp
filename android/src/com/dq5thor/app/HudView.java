@@ -56,6 +56,9 @@ public class HudView extends View {
     private boolean battle;  // the description's mode
     static volatile boolean battleNow;  // (MainActivity: L/R change the battle speed meanwhile)
     private static final String[] BATTLE_SPEEDS = { "Normal", "Fast", "Very Fast", "Ultra-Fast" };
+    static volatile boolean twoScreens;  // ... as last drawn (MainActivity's touches)
+    private boolean screens;  // the casino's games, the slime races (layoutScreens)
+    private boolean book;    // ... the Big Book of Beasts (drawBook)
     private boolean start;   // ... the start menus (adventure logs): windows keep their DS shape
 
     public HudView(Context c) {
@@ -107,6 +110,8 @@ public class HudView extends View {
             picBmp.setPixels(picPx, 0, 256, 0, 0, 256, 384);
         }
         battle = false;
+        book = false;
+        screens = false;
         start = false;
         message = false;
         talkChara = -1;
@@ -154,6 +159,7 @@ public class HudView extends View {
                 return;
             }
         debugLines.clear();
+        twoScreens = desc.startsWith("mode\tscreens\n");
         for (String[] f : rows)
             if (f[0].equals("debug") && f.length >= 2) debugLines.add(f[1]);
         for (String[] f : rows)
@@ -167,6 +173,8 @@ public class HudView extends View {
             if (f[0].equals("mode")) {
                 battle = battleNow = f.length > 1 && f[1].equals("battle");
                 start = f.length > 1 && f[1].equals("start");
+                book = f.length > 1 && f[1].equals("book");
+                screens = f.length > 1 && f[1].equals("screens");
             } else if (f[0].equals("turn") && f.length >= 5) {
                 turnRows.add(f);
             } else if (f[0].equals("pm") && f.length >= 4) {
@@ -204,6 +212,13 @@ public class HudView extends View {
                 if (!placed && cy >= 192)
                     for (Panel p : panels) if (p.contains(cx + 6, cy - 192)) { p.cursors.add(new float[]{cx, cy - 192}); break; }
             }
+        }
+        if (book) {
+            if (!panels.isEmpty()) drawBook(c);  // (none: nothing written on the page, winBmp an older frame's)
+            drawDebug(c);
+            drawAchievements(c);
+            postInvalidateOnAnimation();
+            return;
         }
         boolean yesNo = false;
         int yesNoCursor = 0;
@@ -265,21 +280,22 @@ public class HudView extends View {
             // battle: the box above the battlefield (the command and its target): the
             // name plates and the target arrow over the enemies instead
             if (battle && p.y + p.h <= 96) continue;
-            if (isStatus(p)) { status = true; continue; }  // the party cards show it instead
+            if (!screens && isStatus(p)) { status = true; continue; }  // the party cards show it instead
             shown.add(p);
-            if (!start) {
+            if (!start && !screens) {
                 p.iconDx = iconRoom(p);
                 p.grow = iconOverhang(p);
             }
             rects.add(start && p.list != null ? nativeMenu(null, p, null) : dsMenuRect(p));
         }
         // touching windows (the field menu's buttons, the item menu's): laid out as one
-        if (!start) groupTouching(shown, rects);
-        if (!battle && !start) layoutDs(shown, rects);
+        if (!start && !screens) groupTouching(shown, rects);
+        if (screens) layoutScreens(shown, rects);
+        else if (!battle && !start) layoutDs(shown, rects);
         else separate(shown, rects);
         goldTop = getHeight() * 0.66f;
         for (int k = 0; k < shown.size(); k++) if (isGold(shown.get(k))) goldTop = rects.get(k).top;
-        if (message && !battle) keepAboveMessage(shown, rects);
+        if (message && !battle && !screens) keepAboveMessage(shown, rects);
         // the groups' windows, each where it is in its group
         for (int k = shown.size() - 1; k >= 0; k--) {
             Panel g = shown.get(k);
@@ -303,8 +319,8 @@ public class HudView extends View {
         if (yesNo && (!start || !shown.isEmpty())) drawYesNo(c, yesNoCursor == 1);
         if (battle && showBattleParty) drawBattleParty(c);
         if (battle) drawTurns(c);
-        if (battle) drawBattleSpeed(c);
-        if (status) drawPartyCards(c);
+        if (battle) drawBattleSpeed(c, rects);
+        if (status) drawPartyCards(c, rects);
         if (battle && !plateInfo.isEmpty()) drawPlateInfo(c);
         drawDebug(c);
         drawAchievements(c);
@@ -1176,6 +1192,64 @@ public class HudView extends View {
             }
     }
 
+    /**
+     * The casino's games and the slime races: the view shows both DS screens' pictures side by
+     * side, the upper at the left (gx3d::render_two: each half the view wide, from a twentieth
+     * of its height down). Each window over its own screen's picture, where the DS has it; the
+     * windows are a little smaller than the pictures (whole view pixels a DS pixel), so those
+     * touching stay together, and each such group is centred where it was.
+     */
+    private void layoutScreens(java.util.ArrayList<Panel> ps, java.util.ArrayList<RectF> rs) {
+        float w = getWidth(), h = getHeight(), k = dsPixel(), vw = w, vh = w * 9 / 16;
+        if (vh > h) { vh = h; vw = h * 16 / 9; }
+        float scale = vw / 512, ox = (w - vw) / 2, oy = (h - vh) / 2 + vh / 20;
+        int[] group = new int[ps.size()];
+        for (int i = 0; i < group.length; i++) group[i] = i;
+        for (int i = 0; i < group.length; i++)
+            for (int j = 0; j < i; j++) {
+                Panel a = ps.get(i), b = ps.get(j);
+                if ((a.y < 192) != (b.y < 192)) continue;
+                if (a.x > b.x + b.w + 1 || b.x > a.x + a.w + 1 || a.y > b.y + b.h + 1 || b.y > a.y + a.h + 1) continue;
+                int from = group[i], to = group[j];
+                for (int g = 0; g < group.length; g++) if (group[g] == from) group[g] = to;
+            }
+        for (int i = 0; i < group.length; i++) {
+            float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f;
+            for (int j = 0; j < group.length; j++) {
+                if (group[j] != group[i]) continue;
+                Panel p = ps.get(j);
+                x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y);
+                x1 = Math.max(x1, p.x + p.w); y1 = Math.max(y1, p.y + p.h);
+            }
+            Panel p = ps.get(i);
+            boolean lower = p.y >= 192;
+            float cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+            float l = (float) Math.floor(ox + (lower ? vw / 2 : 0) + cx * scale - (cx - x0) * k) + (p.x - x0) * k;
+            float t = (float) Math.floor(oy + (cy - (lower ? 192 : 0)) * scale - (cy - y0) * k) + (p.y - y0) * k;
+            rs.get(i).set(l, t, l + p.w * k, t + p.h * k);
+        }
+    }
+
+    /**
+     * The Big Book of Beasts: the game writes in black ink straight onto its page (the lower
+     * screen), with no windows, so none is drawn (issue 11). The whole screen's texts and the
+     * cursor at their places on the page, at a whole number of view pixels a DS pixel (the
+     * view is seldom a whole number of DS screens high: then a little smaller, about the middle).
+     */
+    private void drawBook(Canvas c) {
+        float w = getWidth(), h = getHeight(), k = Math.max(1, (float) Math.floor(h / 192f));
+        if (k * 192 < h * 0.7f) k = h / 192f;  // (a very small view: 1.9 would fall to 1)
+        float l = (float) Math.floor((w - 256 * k) / 2), t = (float) Math.floor((h - 192 * k) / 2);
+        src.set(0, 192, 256, 384);
+        box.set(l, t, l + 256 * k, t + 192 * k);
+        c.drawBitmap(winBmp, src, box, pixels);
+        for (int i = allSprites.size() - 1; i >= 0; i--) {
+            float[] sp = allSprites.get(i);
+            if (sp[6] != 0 || sp[1] < 192) continue;  // (not shades, nor what the 3D draws itself)
+            drawSprite(c, sp, l + (sp[0] + sp[2]) * k, t + (sp[1] - 192 + sp[3] / 2f) * k, k);
+        }
+    }
+
     /** A menu text in the message font's characters (plain()), a space after a label's colon ("1: AA"). */
     private static String menuText(String t) {
         // the game's icon characters (the gold coin, HP, MP, Lv., arrows) stay: its font has them
@@ -1358,8 +1432,11 @@ public class HudView extends View {
         }
     }
 
-    /** "Battle Speed [L] Fast [R]" at the bottom left of a battle (L and R change it). */
-    private void drawBattleSpeed(Canvas c) {
+    /**
+     * "Battle Speed [L] Fast [R]" at the bottom left of a battle (L and R change it);
+     * not while a menu's window reaches there (the items' and the spells').
+     */
+    private void drawBattleSpeed(Canvas c, java.util.ArrayList<RectF> menus) {
         float h = getHeight(), size = h * 0.03f;
         int s = Math.max(1, Math.min(4, MainActivity.battleSpeed));
         text.setTextSize(size);
@@ -1368,6 +1445,7 @@ public class HudView extends View {
         float keyW = size * 1.3f, keyH = size * 1.15f;
         float total = text.measureText(title) + gap + keyW + gap + text.measureText("Ultra-Fast") + gap + keyW;
         box.set(x - pad * 2, base - size - pad * 1.5f, x + total + pad * 2, base + pad * 1.5f);
+        for (RectF m : menus) if (RectF.intersects(m, box)) return;
         fill.setColor(0x99000000);
         c.drawRoundRect(box, size * 0.4f, size * 0.4f, fill);
         text.setColor(Color.rgb(242, 240, 236));
@@ -1520,7 +1598,7 @@ public class HudView extends View {
      * HP bar and a blue MP bar with their numbers. Field menu: bottom left;
      * battle: right.
      */
-    private void drawPartyCards(Canvas c) {
+    private void drawPartyCards(Canvas c, java.util.ArrayList<RectF> menus) {
         int[] d = MainActivity.nativeParty(partyNames);
         int n = d.length > 0 ? Math.min(d[0], 4) : 0;
         if (d.length < 1 + 6 * n) n = 0;
@@ -1541,6 +1619,14 @@ public class HudView extends View {
             ch = h * 0.105f;
             left = w * 0.96f - cw;
             bottom = Math.min(goldTop, messageTop) - gapY;
+            // a wide window (the item list) reaches in under them: the stack starts below it,
+            // if it fits there
+            float tall = n * (ch + gapY) - gapY, top = bottom - tall;
+            for (RectF m : menus)
+                if (m.right > left && m.top < top + tall && m.bottom > top) top = m.bottom + gapY;
+            boolean fits = top + tall <= Math.min(messageTop - gapY, h * 0.95f);
+            for (RectF m : menus) fits &= m.right <= left || m.top >= top + tall || m.bottom <= top;
+            if (fits) bottom = top + tall;
         }
         for (int i = 0; i < n; i++) {
             // (6 a member: level, HP, max HP, MP, max MP, EXP to the next level)

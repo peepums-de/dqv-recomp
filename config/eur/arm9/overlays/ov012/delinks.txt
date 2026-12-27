@@ -65,6 +65,7 @@ src/ov012/casino/CasinoCamera.cpp:
 src/ov012/casino/MaterielMenu_SLOT.cpp:
     complete
     .text start:0x0212c548 end:0x0212ca90
+    .data start:0x0212cffc end:0x0212d020
 
 src/ov012/casino/MaterielMenuPokerBetcoin.cpp:
     complete

@@ -90,11 +90,12 @@ std::string hud(const windows::List& list, wide::View view, bool start, bool hud
     static u32 s_atlas[windows::ATLAS * windows::ATLAS];
     *atlas = s_atlas;
     // The HD layer's description, a line per element, fields split by tabs:
-    //   mode <tab> field | battle | start
+    //   mode <tab> field | battle | start | book | screens
     //   message <tab> waiting for a key (0/1) <tab> characters printed <tab> page <tab> centred (0/1)
     // The page: the part of the message window's text being printed
     // (pages end at key waits), its line breaks as LINE_BREAK.
-    std::string d = view == wide::VIEW_BATTLE ? "mode\tbattle\n" : start ? "mode\tstart\n" : "mode\tfield\n";
+    std::string d = view == wide::VIEW_BATTLE ? "mode\tbattle\n" : start ? "mode\tstart\n"
+                    : wide::book() ? "mode\tbook\n" : wide::two_screens() ? "mode\tscreens\n" : "mode\tfield\n";
     // the game ended where a DS waits to be switched off: the priest's "Please turn
     // the power OFF." (after saving, "No" to going on; English) or GameEndPart with
     // no next part (save errors); after 2.5 s to read it, the app starts again (its
@@ -120,6 +121,12 @@ std::string hud(const windows::List& list, wide::View view, bool start, bool hud
         int printed;
         bool centred;
         windows::message_page(page, printed, centred);
+        // a speaker named on the box's own tab: written as the others are
+        if (const char* name = windows::message_name()) {
+            for (const char* c = name; *c; c++) printed += (*c & 0xc0) != 0x80;
+            printed += 2;
+            page = std::string(name) + ": " + page;
+        }
         d += "message\t";
         d += w.key_wait ? "1" : "0";
         d += "\t" + std::to_string(printed) + "\t" + page + "\t" + (centred ? "1" : "0") + "\n";
@@ -153,6 +160,14 @@ std::string hud(const windows::List& list, wide::View view, bool start, bool hud
     for (int k = 0; hud && !building && k < list.count; k++) {
         const windows::Window& w = list.items[k];
         if (w.kind != windows::MENU) continue;
+        // (the poker's Discard row is drawn already while the message over it is open: the DS's
+        // message covers it, the HD one is elsewhere and showed both printed together)
+        bool covered = false;
+        for (int m = 0; wide::two_screens() && m < list.count; m++) {
+            const windows::Window& o = list.items[m];
+            covered |= o.kind == windows::MESSAGE && w.x < o.x + o.w && o.x < w.x + w.w && w.y < o.y + o.h && o.y < w.y + w.h;
+        }
+        if (covered) continue;
         d += "panel\t" + std::to_string(w.x) + "\t" + std::to_string(w.y) + "\t" + std::to_string(w.w) + "\t" +
              std::to_string(w.h) + "\n";
     }
@@ -185,8 +200,9 @@ std::string hud(const windows::List& list, wide::View view, bool start, bool hud
         // sprites: x y w h (256x384) and their place in the sprite sheet
         // (the cursor arrow and menu icons, as the DS draws them)
         static windows::Sprite sp[64];
-        // the title (the engines take turns on the screens): the menus' sprites are
-        // there on the lower screen's frames only; the others keep them (and the sheet)
+        // the title and the Big Book of Beasts (the engines take turns on the screens): the
+        // menus' sprites are there on the lower screen's frames only; the others keep them
+        // (and the sheet), else the book's cursor shows on every other frame
         static std::string s_sprite_rows;
         // The field's yes/no: the engines also take turns on the screens there, and
         // the game's yes/no pictures (a 32x16 and an 8x16 sprite a word) are on one
@@ -199,7 +215,7 @@ std::string hud(const windows::List& list, wide::View view, bool start, bool hud
         // yes/no: walking, none is decoded; the world map's took 4-9 ms a frame)
         bool want_sprites = list.count > 0 || view == wide::VIEW_BATTLE || start || yes_no_open;
         int ns = !want_sprites                          ? 0
-                 : wide::intro() && hw::engine_a_top() ? -1
+                 : (wide::intro() || wide::book() || wide::two_screens()) && hw::engine_a_top() ? -1
                  // (the field's windows alone: only the sprites by them)
                  : windows::sprites(sp, 64, s_new_atlas,
                                     view == wide::VIEW_BATTLE || start || yes_no_open ? nullptr : &list);
@@ -262,7 +278,11 @@ void frame(glp::Frame& fr, const windows::List& list, wide::View view, const Hos
         }
     }
     float mapm[16];
-    bool have_map = (view == wide::VIEW_LIVE || view == wide::VIEW_STILL) && wide::map_matrix(mapm, 0.30f);
+    // (the town and the world map only: the casino's games and the slime races keep the town's
+    // code in memory too, and showed the map of the room they were entered from)
+    const s32 part = wide::part();
+    bool have_map = (part == dqv::PART_TOWN || part == dqv::PART_FIELD) &&
+                    (view == wide::VIEW_LIVE || view == wide::VIEW_STILL) && wide::map_matrix(mapm, 0.30f);
     // (not over a screen effect or a black screen: the frames between the field and a battle)
     bool black = hw::master_brightness() == 0x8010;
     // (nor over the large map's viewer: the panel keeps its last picture)
@@ -299,6 +319,12 @@ void frame(glp::Frame& fr, const windows::List& list, wide::View view, const Hos
     }
     // the intro (logo, credits) is flat 2D on the 3D: no depth of field or bloom
     if (wide::intro()) fr.hd2d = false;
+    // the Big Book of Beasts: a flat page
+    gx3d::book = wide::book();
+    if (gx3d::book) fr.hd2d = false;
+    // the casino's games and the slime races: both screens' pictures, as they are
+    fr.two_screens = view == wide::VIEW_LIVE && wide::two_screens();
+    if (fr.two_screens) fr.hd2d = false;
     // battles: no depth of field (the monsters and the party stand in the soft bands)
     fr.no_dof = view == wide::VIEW_BATTLE;
     gx3d::intro_scene = view == wide::VIEW_LIVE && wide::intro_single();

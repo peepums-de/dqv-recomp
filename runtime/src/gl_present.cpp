@@ -644,7 +644,7 @@ void present(const Frame& fr) {
             bool native = gx3d::ready() && !fr.no3d;
             if (native && (fr.view == 1 || fr.view == 3)) {
                 u64 t0 = clock_ns();
-                g_native = fr.split ? gx3d::render_split(vw, vh) : gx3d::render(vw, vh);
+                g_native = fr.two_screens ? gx3d::render_two(vw, vh) : fr.split ? gx3d::render_split(vw, vh) : gx3d::render(vw, vh);
                 u64 t1 = clock_ns();
                 if (fr.hd2d) g_native = hd2d(g_native, vw, vh, !fr.no_dof);
                 g_times.render += t1 - t0, g_times.hd2d += clock_ns() - t1;

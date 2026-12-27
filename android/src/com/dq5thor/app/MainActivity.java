@@ -203,6 +203,12 @@ public class MainActivity extends Activity {
         float pw = Math.min(v.getWidth(), v.getHeight() * 2f / 3f), ph = pw * 1.5f;
         float px = e.getX() - (v.getWidth() - pw) / 2, py = e.getY() - (v.getHeight() - ph) / 2;
         int x = (int) (px * 256 / pw), y = (int) (py * 384 / ph) - 192;
+        if (HudView.twoScreens) {  // side by side, the lower at the right (gx3d::render_two)
+            float vw = Math.min(v.getWidth(), v.getHeight() * 16f / 9f), vh = vw * 9 / 16, s = vw / 512;
+            x = (int) Math.floor((e.getX() - (v.getWidth() - vw) / 2 - vw / 2) / s);
+            y = (int) Math.floor((e.getY() - (v.getHeight() - vh) / 2 - vh / 20) / s);
+            if (x < 0 || x > 255 || y > 191) down = false;
+        }
         if (y < 0) down = false;
         nativeTouch(down, Math.max(0, Math.min(255, x)), Math.max(0, Math.min(191, y)));
         return true;

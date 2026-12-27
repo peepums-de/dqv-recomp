@@ -36,6 +36,7 @@ struct Frame {
     void (*bind_output)() = nullptr;
     void (*bind_3d)() = nullptr;
     void (*bind_2d)() = nullptr;
+    bool two_screens = false;  // the casino's games, the slime races: the two screens' 3D side by side (gx3d::render_two)
     bool split = false;  // the intro: the two screens' 3D stacked (gx3d::render_split)
     bool no_dof = false;  // HD-2D without its depth of field (battles: bloom and vignette only)
     bool blank = false;  // the start menus: black (the HD layer draws their menus)

@@ -7,21 +7,28 @@
 //   stick X Y FRAMES   the controller's right stick (-1 .. 1, right and up) for FRAMES frames
 //   wait FRAMES        nothing for FRAMES frames (the next lines wait too)
 //   shot NAME          the window's picture to data\NAME.bmp (next frame shown)
+//   dsshot NAME        both DS screens as the game draws them to data\NAME.bmp (256x384)
 //   screen NAME        open an app screen (settings, book, give, travel, ...)
 //   nav LETTERS        on the open screen: U D L R A B, one a tick
 //   panel              the Panel key (full, compact, off)
 //   light 0|1          the lighting (gx3d::hd_lighting) off or on, until a setting changes
 //   travel N           Zoom destination N (the Travel cheat)
 //   action N           a cheat action (play::CHEAT_*: 4 day, 6 night; shown from the next map)
+//   give ITEM          one of an item (its number) into the bag
+//   menu TYPE          a town menu by its number (hex), as a counter opens it
+//   slot TYPE          a slot machine (1-9)
+//   press X Y, release the mouse's button at a window pixel (the DS's stylus)
 //   warp MAP EXIT      the hero into that map (the Thor's files/warp.txt)
 //   script CMD P0 ...  a game script command (number in hex, then its parameters; the Thor's
 //                      files/script.txt); lines in a row run in one frame
+//   where              the hero's place (fx32 x y z) into the log
 //   quit               end the game
 #include "pc_control.h"
 #include "pc_screens.h"
 #include "pc_panel.h"
 #include "pc_video.h"
 
+#include "dqv_eur.h"
 #include "gx3d.h"
 #include "rt.h"
 #include "version.h"
@@ -86,6 +93,8 @@ void run_lines() {
             g_wait = atol(arg.c_str());
         } else if (cmd == "shot") {
             pcvideo::shot_window(path((std::wstring(arg.begin(), arg.end()) + L".bmp").c_str()));
+        } else if (cmd == "dsshot") {
+            pcframe::shot_ds(path((std::wstring(arg.begin(), arg.end()) + L".bmp").c_str()));
         } else if (cmd == "screen") {
             pcscreens::debug_open(arg);
         } else if (cmd == "nav") {
@@ -104,6 +113,19 @@ void run_lines() {
             int a = 0, b = 0;
             sscanf(arg.c_str(), "%d %d", &a, &b);
             town::minigame_cmd(a, b);
+        } else if (cmd == "press" || cmd == "release") {  // press X Y, release: the mouse's button at a window pixel
+            int x = 0, y = 0;
+            sscanf(arg.c_str(), "%d %d", &x, &y);
+            PostMessageW(static_cast<HWND>(pcvideo::window()), cmd == "press" ? WM_LBUTTONDOWN : WM_LBUTTONUP, MK_LBUTTON,
+                         MAKELPARAM(x, y));
+        } else if (cmd == "menu") {  // menu TYPE (hex): a town menu (MaterielMenu_WINDOW_MANAGER's types), as a counter opens it
+            mem::at<s32>(0x020d9af0 + 0x8) = static_cast<s32>(strtol(arg.c_str(), nullptr, 16));
+            mem::at<s32>(0x020d9af0 + dqv::SHOPCTRL_STATE) = 7;
+        } else if (cmd == "where") {
+            const u32 pos = dqv::g_cmnPartyInfo + 0x60;  // position_
+            rt_log("control: where %d %d %d", mem::at<s32>(pos), mem::at<s32>(pos + 4), mem::at<s32>(pos + 8));
+        } else if (cmd == "slot") {  // slot TYPE (1-4: 1 token, 5-8: 10, 9: 100)
+            town::slot_cmd(atoi(arg.c_str()));
         } else if (cmd == "part") {  // part ADDRESS (hex): a DqvGlobal part-start function
             town::start_part(static_cast<u32>(strtoul(arg.c_str(), nullptr, 16)));
         } else if (cmd == "warp") {  // warp MAP [EXIT]
@@ -119,6 +141,8 @@ void run_lines() {
                 w.push_back(static_cast<s32>(v));
             }
             if (!w.empty()) town::script_cmds({w});
+        } else if (cmd == "give") {  // give ITEM: one into the bag (the Give items cheat)
+            party::give(atoi(arg.c_str()), 1);
         } else if (cmd == "action") {
             play::action(atoi(arg.c_str()));
         } else if (cmd == "quit") {

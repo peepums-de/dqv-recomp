@@ -97,6 +97,8 @@ bool capture_mode();  // the display plugin is CAPTURE (menus, dialogues)
 extern std::atomic<int> force_battle;  // debug: an encounter table row to fight next frame in the field (files/battle.txt), -1: none
 extern std::atomic<int> force_field;   // debug: a field type to go to (files/field.txt, 0: the world map), -1: none
 bool intro();  // the intro's two-screen 3D (shown as two wide halves)
+bool two_screens();  // the casino's games, the slime races, Bruise the Ooze: both DS screens' 3D, side by side
+bool book();  // the Big Book of Beasts: its page is the lower screen's frames, shown at the DS's 4:3
 s32 part();  // the game's part number now (dqv::Part: town, battle, world map...)
 bool world();  // the field is the world map (ov005): its 3D field is the lower screen's
 bool large_map();  // ... and its large map (Y) is open or opening (FieldImageMap phases 5 to 8)
@@ -112,6 +114,11 @@ enum View { VIEW_DS, VIEW_LIVE, VIEW_STILL, VIEW_BATTLE };  // DS; wide; wide, s
 View update();  // once per frame (patches the game to match)
 u64 apply_g3d(HookFrame* f);
 u64 display_frame(HookFrame* f);  // getDisplayFrame
+// The town's 2D pictures of one DS screen (the T'n'T board's die and pictures, the
+// tombola): while they are drawn (hooks_pc.cpp) every frame is the lower screen's
+enum { LOWER_NONE, LOWER_BOARD, LOWER_OTHER };
+extern int lower_draw;
+bool board_picture();  // the board's die or a picture of it was drawn just now (at the DS picture's top left)
 extern u32 perspective_original;  // the SDK's perspective setup, as hooked
 u64 perspective(HookFrame* f);    // widens the battle cameras
 bool battle();                    // a battle is on (its overlay, one-camera display)
@@ -182,6 +189,7 @@ void render(const List& list, u32* canvas);
 // The page of the message window's text being printed, its line breaks as LINE_BREAK
 constexpr char LINE_BREAK = 1;
 void message_page(std::string& out, int& printed, bool& centred);  // the page printing, characters printed
+const char* message_name();  // the speaker on the box's own name tab, or null
 // Texts drawn into the BG menus (hook on drawBgTextWrapped), kept while
 // their cells in the window map are filled
 struct Text {
@@ -302,6 +310,7 @@ std::vector<WorldPlace> world_places();
 void travel(int dest);
 void warp(int map, int exit);
 void script_cmds(const std::vector<std::vector<s32>>& cmds);  // testing: script commands, each its number then its parameters (CommandFunction)
+void slot_cmd(int type);  // testing: a slot machine (1-4: 1 token, 5-8: 10, 9: 100)
 void minigame_cmd(int p0, int p1);  // testing: the script command that starts the casino's games (0, 1) and the board game (5)
 void start_part(u32 fn);      // testing: calls a DqvGlobal part-start function  // testing: into a map by its number
 // The party talk mark: its 32x32 RGBA picture and its place in the wide view

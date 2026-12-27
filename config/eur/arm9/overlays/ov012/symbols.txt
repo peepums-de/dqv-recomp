@@ -266,4 +266,4 @@ _ZTV10CasinoSlot kind:data(any) addr:0x0212cf8c
 _ZTV24MaterielMenuPokerBetcoin kind:data(any) addr:0x0212cfa8
 _ZTV27MaterielMenuPokerChangecard kind:data(any) addr:0x0212cfc4
 _ZTV25MaterielMenuPokerHiandlow kind:data(any) addr:0x0212cfe0
-_ZTV27MaterielMenuPokerSelectcard kind:data(any) addr:0x0212cffc
+_ZTV17MaterielMenu_SLOT kind:data(any) addr:0x0212cffc

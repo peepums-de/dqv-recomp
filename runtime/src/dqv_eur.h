@@ -132,6 +132,9 @@ enum Part : s32 {
     PART_TOWN = 4,
     PART_BATTLE = 5,
     PART_FIELD = 6,       // the world map
+    PART_CASINO = 7,      // the casino's slots and poker (CasinoPart)
+    PART_BOOK = 8,        // the Big Book of Beasts (BookPart)
+    PART_SLIME_RACE = 9,  // the slime races (DqvSlimeRacePart)
     PART_WIRELESS = 10,
     PART_OPENING = 11,    // intro, staff roll, title, ending
     PART_CARD_CHECK = 18,
@@ -190,6 +193,7 @@ constexpr u32 g_MenuDisplays = 0x02114dd4;
 constexpr u32 MenuDisplays_message = g_MenuDisplays + 0x1110;  // MessageWindow
 constexpr u32 MenuDisplays_texts = g_MenuDisplays + 0x2e74, TEXT_DISPLAY_SIZE = 0xbd8;
 constexpr u32 MenuDisplays_frame1 = g_MenuDisplays + 0x5dd4;  // the message box frame
+constexpr u32 MSG_NAME_PLATE = 0x54, MSG_NAME = 0x78;  // MessageWindow: namePlate_ (0: no name tab), name_
 constexpr u32 MSG_LINES = 0x58, MSG_TEXT = 0x17c, TEXT_STRING = 0x330;
 constexpr u32 MSG_POS = 0x98c;  // MessageWindow: position in MSG_TEXT printed up to
 // MenuTextDisplay (decompiled, include/main/menu/MenuTextDisplay.hpp): a line's
@@ -217,6 +221,7 @@ constexpr u32 g_BgText = 0x021011f0, BGTEXT_FONT = 0x350, BGTEXT_SUBFONT = 0x354
 // the 12 dots fonts themselves (DssFont, not pointers): the size the windows use
 constexpr u32 BGTEXT_FONT12 = 0x04, BGTEXT_SUBFONT12 = 0x24;
 constexpr u32 BgPalettes_main = 0x020fe6b0 + 0x14;  // PaletteBuffer: 256 colours (getBgPaletteBuffer)
+constexpr u32 g_MenuBg_transferCount = 0x02106178;  // the frames left to send the menus' BGs to VRAM (MenuBg.cpp)
 constexpr u32 g_MenuBgDraw = 0x02105f2c;  // origin x, y, enabled, back map, window map, chars
 // drawBgTextWrapped(chars, x, y, colour, text, wrap) (func_0204dfbc, Thumb):
 // every text drawn into the BG menus, resolved (UTF-8) and placed (pixels)

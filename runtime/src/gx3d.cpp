@@ -52,6 +52,7 @@ const u8 GEO_PARAMS[256] = {
 const int VEC_3X3[9] = {0, 1, 2, 4, 5, 6, 8, 9, 10};
 bool debug_log;  // debug: files/gxlog.txt logs each frame (main_android.cpp)
 bool intro_scene;
+bool book;
 bool world_map;
 bool world_large_map;
 bool ds_wanted = true;
@@ -3986,6 +3987,34 @@ const Frame& effect_extend(const Frame& f, int w, int h) {
     return g_effect_frame;
 }
 
+namespace {
+// forget textures not used for 10 s
+void forget_textures() {
+    if (g_frame % 600 == 0) {
+        for (auto it = g_cache.begin(); it != g_cache.end();) {
+            if (g_frame - it->second.seen > 600) {
+                glDeleteTextures(1, &it->second.id);
+                if (it->second.hd) glDeleteTextures(1, &it->second.hd);
+                it = g_cache.erase(it);
+            } else {
+                ++it;
+            }
+        }
+    }
+}
+
+// resolve the samples into the texture (render_two, render_split)
+void resolve(int w, int h) {
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, g_ms_fbo);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, g_fbo);
+    glBlitFramebuffer(0, 0, w, h, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    const GLenum discard[] = {GL_COLOR_ATTACHMENT0, GL_DEPTH_STENCIL_ATTACHMENT};
+    glBindFramebuffer(GL_FRAMEBUFFER, g_ms_fbo);
+    glInvalidateFramebuffer(GL_FRAMEBUFFER, 2, discard);  // tile memory: not written back
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+}
+}  // namespace
+
 unsigned render(int w, int h) {
     if (!g_prog) setup();
     // No new frame since the last picture (the game loading a battle or a map):
@@ -4023,14 +4052,14 @@ unsigned render(int w, int h) {
     bool cover = fresh(g_screen[0]) && g_screen[0].cover && !(fresh(g_screen[1]) && g_screen[1].cover) && !world_map;
     // the world map's large map (Y): the upper screen's frames while it is open
     bool large = world_map && world_large_map && fresh(g_screen[0]);
-    const Frame& last = large ? g_screen[0] : world_map ? (fresh(g_screen[1]) ? g_screen[1] : g_done) : cover ? g_screen[0] : g_done;
+    const Frame& last = book ? (fresh(g_screen[1]) ? g_screen[1] : g_done) : large ? g_screen[0] : world_map ? (fresh(g_screen[1]) ? g_screen[1] : g_done) : cover ? g_screen[0] : g_done;
     static bool s_stale;  // (logged when it changes)
     if (world_map && !fresh(g_screen[1]) != s_stale)
         s_stale = !s_stale, rt_log("gx3d: world map, lower screen frames %s", s_stale ? "stale: the last frame shown" : "fresh");
     const Frame& f = intro_scene ? intro_extend(g_done) : effect ? effect_extend(last, w, h) : last;
     // its flat pictures at the DS's 4:3, in the middle (the world around them)
     // (the world map: flat too, its ground drawn past the DS screen's sides)
-    g_flat = (cover || world_map) && !intro_scene ? (4.0f / 3.0f) / (static_cast<float>(w) / h) : 1.0f;
+    g_flat = (cover || world_map) && !intro_scene && !book ? (4.0f / 3.0f) / (static_cast<float>(w) / h) : 1.0f;
     g_dim = cover && g_flat < 1.0f ? 1.0f - 0.7f * std::min(std::max(f.cover_alpha, 0.0f), 1.0f) : 1.0f;
     // the world map zoomed out (the right stick): smaller about the middle,
     // the hero (wide.cpp draws its ground and symbols out to the edges)
@@ -4079,25 +4108,21 @@ unsigned render(int w, int h) {
         glBindFramebuffer(GL_FRAMEBUFFER, g_ms_fbo);
         glViewport(0, 0, w, h);
     }
+    if (book) {  // (its page, monsters and their effects: nothing past the DS screen's sides)
+        int bw = std::min(w, h * 4 / 3);
+        glViewport((w - bw) / 2, 0, bw, h);
+        glScissor((w - bw) / 2, 0, bw, h);
+        glEnable(GL_SCISSOR_TEST);
+    }
     g_lit_pass = true;
     draw(f, st, false);
     g_lit_pass = false;
+    if (book) glDisable(GL_SCISSOR_TEST), glViewport(0, 0, w, h);
     if (g_light.on) {
         blob_pass(f), shaft_pass(f), halo_pass(f, h);
         if (!g_light.night || g_light.interior) dust_pass(w, h);
     }
-    // forget textures not used for 10 s
-    if (g_frame % 600 == 0) {
-        for (auto it = g_cache.begin(); it != g_cache.end();) {
-            if (g_frame - it->second.seen > 600) {
-                glDeleteTextures(1, &it->second.id);
-                if (it->second.hd) glDeleteTextures(1, &it->second.hd);
-                it = g_cache.erase(it);
-            } else {
-                ++it;
-            }
-        }
-    }
+    forget_textures();
     // resolve the samples into the texture
     glBindFramebuffer(GL_READ_FRAMEBUFFER, g_ms_fbo);
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, g_fbo);
@@ -4156,6 +4181,51 @@ void render_ds(unsigned fbo, int w, int h) {
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
+unsigned render_two(int w, int h) {
+    // (no new frame since the last picture: keep it, as render())
+    static unsigned s_swaps = ~0u;
+    static int s_w, s_h;
+    if (g_swaps == s_swaps && w == s_w && h == s_h && g_color) return g_color;
+    s_swaps = g_swaps, s_w = w, s_h = h;
+    g_flat = 1.0f, g_flaty = 1.0f, g_dim = 1.0f;  // (each picture has the DS screen's shape)
+    if (!g_prog) setup();
+    g_frame++;
+    target(w, h);
+    hw::Gx3dState st = g_swap_st;
+    g_last_st = st;
+    g_snap.valid = false;
+
+    glBindFramebuffer(GL_FRAMEBUFFER, g_ms_fbo);
+    glViewport(0, 0, w, h);
+    glDisable(GL_SCISSOR_TEST);
+    glDisable(GL_STENCIL_TEST);
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    glDepthMask(GL_TRUE);
+    glClearColor(0, 0, 0, 1);
+    glClearDepthf(1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    int pw = w / 2, ph = pw * 3 / 4, y = h - h / 20 - ph;  // (GL's y goes up)
+    u32 cc = st.clear1;
+    glEnable(GL_SCISSOR_TEST);
+    for (int k = 0; k < 2; k++) {
+        const Frame& f = g_screen[k];
+        // (a screen not drawn lately: its frame may be another scene's, its textures gone)
+        if (g_done.seq - f.seq > 4) continue;
+        glViewport(k * pw, y, pw, ph);
+        glScissor(k * pw, y, pw, ph);
+        glClearColor((cc & 31) / 31.0f, ((cc >> 5) & 31) / 31.0f, ((cc >> 10) & 31) / 31.0f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+        draw(f, st, false);
+        glEnable(GL_SCISSOR_TEST);
+    }
+    glDisable(GL_SCISSOR_TEST);
+    glViewport(0, 0, w, h);
+    forget_textures();
+    resolve(w, h);
+    return g_color;
+}
+
 unsigned render_split(int w, int h) {
     // each half is a DS screen drawn 32:9 wide: its flat pictures (the logos, the
     // credits' texts) keep the DS's 4:3 in the middle, as render()'s do
@@ -4182,26 +4252,8 @@ unsigned render_split(int w, int h) {
     glViewport(0, 0, w, h / 2);
     draw(g_screen[1], st, false);
     glViewport(0, 0, w, h);
-    // forget textures not used for 10 s
-    if (g_frame % 600 == 0) {
-        for (auto it = g_cache.begin(); it != g_cache.end();) {
-            if (g_frame - it->second.seen > 600) {
-                glDeleteTextures(1, &it->second.id);
-                if (it->second.hd) glDeleteTextures(1, &it->second.hd);
-                it = g_cache.erase(it);
-            } else {
-                ++it;
-            }
-        }
-    }
-    // resolve the samples into the texture
-    glBindFramebuffer(GL_READ_FRAMEBUFFER, g_ms_fbo);
-    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, g_fbo);
-    glBlitFramebuffer(0, 0, w, h, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
-    const GLenum discard[] = {GL_COLOR_ATTACHMENT0, GL_DEPTH_STENCIL_ATTACHMENT};
-    glBindFramebuffer(GL_FRAMEBUFFER, g_ms_fbo);
-    glInvalidateFramebuffer(GL_FRAMEBUFFER, 2, discard);  // tile memory: not written back
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    forget_textures();
+    resolve(w, h);
     return g_color;
 }
 

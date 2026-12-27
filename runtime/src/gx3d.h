@@ -15,6 +15,8 @@ extern bool debug_log;
 // The castle scene of the intro as one 16:9 picture: its stars, clouds and
 // sky extended to the sides and the bottom (set before render)
 extern bool intro_scene;
+// The Big Book of Beasts: the lower screen's frames, at the DS's 4:3 in the middle
+extern bool book;
 extern bool world_map;  // the world map: the lower screen's frames are the field (the upper's a flat map)
 extern bool world_large_map;  // ... and its large map (Y) is open: the upper screen's frames are shown
 // A screen effect runs (the battle intro): it draws the game's 256x192 capture
@@ -58,6 +60,11 @@ unsigned render(int w, int h);
 // The intro: the last upper-screen frame in the top half, the last
 // lower-screen frame in the bottom half.
 unsigned render_split(int w, int h);
+// The casino's games and the slime races: the last upper-screen frame at the left, the last
+// lower-screen frame at the right, each at the DS's 4:3 and half the view wide, their top a
+// twentieth of the view down (a message box fits under them); the HD layer puts each screen's
+// windows over its picture (HudView: layoutScreens, the same places)
+unsigned render_two(int w, int h);
 // The world map's parchment map (the upper screen's last frame) into a w x h
 // picture, 0 if the upper screen draws nothing (see gx3d.cpp)
 // rect: the parchment's part of it {u0, v_top, u1, v_bottom}

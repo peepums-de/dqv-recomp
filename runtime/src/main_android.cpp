@@ -180,7 +180,7 @@ void debug_files() {
         unlink((g_dir + "/shop.txt").c_str());
         u32 c = dqv::ShopMenuControl;
         s32 state = mem::at<s32>(c + dqv::SHOPCTRL_STATE), part = wide::part();
-        if (mem::at<u32>(c) != game_vtable(dqv::SHOPCTRL_VTABLE) || (state != 0 && state != dqv::SHOPCTRL_DONE) ||
+        if (!mem::at<u32>(c) || (state != 0 && state != dqv::SHOPCTRL_DONE) ||
             (part != dqv::PART_TOWN && part != dqv::PART_FIELD)) {
             rt_log("shop: not now (vtable %08x, state %d, part %d)", mem::at<u32>(c), state, part);
         } else {

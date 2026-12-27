@@ -144,6 +144,7 @@ void init() {
 }
 
 bool ds_screens_shown() { return g_fr.view == 0 && !g_fr.blank; }
+bool two_screens_shown() { return g_fr.two_screens; }
 
 void View::fit(int w, int h) {
     // the 16:9 view, as large as the window allows (gl_present's rule)
@@ -173,8 +174,10 @@ void prepare() {
     const pchud::FrameInfo& info = pchud::frame_info();
     g_any_menu = info.any_menu;
     // the panel (the Thor's bottom screen) over a corner: not while the game's
-    // menus show the party, in battles or on the start menus
-    pcpanel::frame(g_any_menu, view == wide::VIEW_BATTLE, info.start);
+    // menus show the party, in battles, on the start menus, in the monster
+    // book, the casino's games or the slime races, nor over the T'n'T board's die
+    pcpanel::frame(g_any_menu, view == wide::VIEW_BATTLE || wide::book() || wide::two_screens() || wide::board_picture(),
+                   info.start);
     describe::Host host;
     host.hud = info.hud;
     host.top_map = true;

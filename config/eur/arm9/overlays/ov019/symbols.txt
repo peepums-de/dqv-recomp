@@ -904,7 +904,7 @@ data_ov019_02185a40 kind:bss addr:0x02185a40
 data_ov019_02185ae8 kind:bss addr:0x02185ae8
 data_ov019_02185b98 kind:bss addr:0x02185b98
 data_ov019_02185c48 kind:bss addr:0x02185c48
-data_ov019_02185d44 kind:bss addr:0x02185d44
+gMaterielMenu_SLOT kind:bss addr:0x02185d44
 data_ov019_02185e48 kind:bss addr:0x02185e48
 data_ov019_02185f50 kind:bss addr:0x02185f50
 data_ov019_0218605c kind:bss addr:0x0218605c

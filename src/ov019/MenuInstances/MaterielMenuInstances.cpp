@@ -10,7 +10,7 @@
 #include "ov016/casino/MaterielMenuPoker/MaterielMenuPokerChangecard.hpp"
 #include "ov016/casino/MaterielMenuPoker/MaterielMenuPokerBetcoin.hpp"
 #include "ov016/casino/MaterielMenuPoker/MaterielMenuPokerHiandlow.hpp"
-#include "ov016/casino/MaterielMenuPoker/MaterielMenuPokerSelectcard.hpp"
+#include "ov016/casino/MaterielMenu_SLOT/MaterielMenu_SLOT.hpp"
 #include "main/menu/MaterielMenu_SlotEnter.hpp"
 #include "main/menu/MaterielMenu_FIGHT_STADIUM.hpp"
 #include "ov034/DqvSlimeRaceMenu.hpp"
@@ -54,7 +54,7 @@ DqvMedalKingGiveMenu data_ov019_02183eb4;
 MaterielMenuPokerChangecard data_ov019_021863c0;
 MaterielMenuPokerBetcoin data_ov019_02184de0;
 MaterielMenuPokerHiandlow data_ov019_0218599c;
-MaterielMenuPokerSelectcard data_ov019_02185d44;
+MaterielMenu_SLOT gMaterielMenu_SLOT;
 MaterielMenu_SlotEnter gMaterielMenu_SlotEnter;
 MaterielMenu_FIGHT_STADIUM data_ov019_02185e48;
 DqvSlimeRaceCounterMenu data_ov019_02184088;

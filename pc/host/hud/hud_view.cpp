@@ -273,6 +273,8 @@ private:
     long long frame = 0;
     bool battle = false;  // the description's mode
     const wchar_t* const BATTLE_SPEEDS[4] = {L"Normal", L"Fast", L"Very Fast", L"Ultra-Fast"};
+    bool screens = false;  // ... the casino's games, the slime races (layoutScreens)
+    bool book = false;   // ... the Big Book of Beasts (drawBook)
     bool start = false;  // ... the start menus (adventure logs): windows keep their DS shape
 
     struct ItemList;
@@ -337,6 +339,8 @@ private:
     std::vector<std::wstring> debugLines;
     Paint debugText{Paint::ANTI_ALIAS_FLAG};
     void drawDebug(Canvas& c);
+    void drawBook(Canvas& c);
+    void layoutScreens(std::vector<Panel*>& ps, std::vector<RectF>& rs);
 
     bool restarting = false;
     std::vector<ItemList*> itemLists;          // the game's open item lists
@@ -382,14 +386,14 @@ private:
     std::map<std::wstring, long long> strikeStart, hitStart;
     static constexpr int STRIKE_FRAMES = 16;
     void drawBattleParty(Canvas& c);
-    void drawBattleSpeed(Canvas& c);
+    void drawBattleSpeed(Canvas& c, const std::vector<RectF>& menus);
     float drawKeyCap(Canvas& c, const std::wstring& key, float x, float base, float w, float h, float size, bool on);
     void drawTurns(Canvas& c);
     void drawTurnBox(Canvas& c, const RectF& r, Bitmap* face, bool monster, bool acting, const std::wstring& letter);
 
     std::string partyNames[4];
     bool message = false;  // a message box is shown this frame
-    void drawPartyCards(Canvas& c);
+    void drawPartyCards(Canvas& c, const std::vector<RectF>& menus);
 
     // battle: the member whose card gets the cursor (the one choosing a command, or the
     // ally the game's cursor is on), and the game's cursor sprite with its offset (DS px)
@@ -470,6 +474,8 @@ void HudView::onDraw(Canvas& c) {
         picBmp->setPixels(picPx.data(), 0, 256, 0, 0, 256, 384);
     }
     battle = false;
+    book = false;
+    screens = false;
     start = false;
     message = false;
     talkChara = -1;
@@ -531,6 +537,8 @@ void HudView::onDraw(Canvas& c) {
         if (f[0] == L"mode") {
             battle = battle_now = f.size() > 1 && f[1] == L"battle";
             start = f.size() > 1 && f[1] == L"start";
+            book = f.size() > 1 && f[1] == L"book";
+            screens = f.size() > 1 && f[1] == L"screens";
         } else if (f[0] == L"turn" && f.size() >= 5) {
             turnRows.push_back(fp);
         } else if (f[0] == L"pm" && f.size() >= 4) {
@@ -591,6 +599,12 @@ void HudView::onDraw(Canvas& c) {
                         break;
                     }
         }
+    }
+    if (book) {
+        if (!panels.empty()) drawBook(c);  // (none: nothing written on the page, winBmp an older frame's)
+        drawDebug(c);
+        drawAchievements(c);
+        return;
     }
     bool yesNo = false;
     int yesNoCursor = 0;
@@ -662,25 +676,26 @@ void HudView::onDraw(Canvas& c) {
         // battle: the box above the battlefield (the command and its target): the
         // name plates and the target arrow over the enemies instead
         if (battle && p->y + p->h <= 96) continue;
-        if (isStatus(p)) {  // the party cards show it instead
+        if (!screens && isStatus(p)) {  // the party cards show it instead
             status = true;
             continue;
         }
         shown.push_back(p);
-        if (!start) {
+        if (!start && !screens) {
             p->iconDx = iconRoom(p);
             p->grow = iconOverhang(p);
         }
         rects.push_back(start && p->list != nullptr ? nativeMenu(nullptr, p, nullptr) : dsMenuRect(p));
     }
     // touching windows (the field menu's buttons, the item menu's): laid out as one
-    if (!start) groupTouching(shown, rects);
-    if (!battle && !start) layoutDs(shown, rects);
+    if (!start && !screens) groupTouching(shown, rects);
+    if (screens) layoutScreens(shown, rects);
+    else if (!battle && !start) layoutDs(shown, rects);
     else separate(shown, rects);
     goldTop = getHeight() * 0.66f;
     for (size_t k = 0; k < shown.size(); k++)
         if (isGold(shown[k])) goldTop = rects[k].top;
-    if (message && !battle) keepAboveMessage(shown, rects);
+    if (message && !battle && !screens) keepAboveMessage(shown, rects);
     // the groups' windows, each where it is in its group
     for (int k = static_cast<int>(shown.size()) - 1; k >= 0; k--) {
         Panel* g = shown[k];
@@ -706,8 +721,8 @@ void HudView::onDraw(Canvas& c) {
     if (yesNo && (!start || !shown.empty())) drawYesNo(c, yesNoCursor == 1);
     if (battle && show_battle_party) drawBattleParty(c);
     if (battle) drawTurns(c);
-    if (battle) drawBattleSpeed(c);
-    if (status) drawPartyCards(c);
+    if (battle) drawBattleSpeed(c, rects);
+    if (status) drawPartyCards(c, rects);
     if (battle && !plateInfo.empty()) drawPlateInfo(c);
     drawDebug(c);
     drawAchievements(c);
@@ -1612,6 +1627,65 @@ void HudView::pictureMenu(Canvas& c, Panel* p, const RectF& r, const std::vector
         }
 }
 
+/**
+ * The casino's games and the slime races: the view shows both DS screens' pictures side by
+ * side, the upper at the left (gx3d::render_two: each half the view wide, from a twentieth
+ * of its height down). Each window over its own screen's picture, where the DS has it; the
+ * windows are a little smaller than the pictures (whole view pixels a DS pixel), so those
+ * touching stay together, and each such group is centred where it was.
+ */
+void HudView::layoutScreens(std::vector<Panel*>& ps, std::vector<RectF>& rs) {
+    float w = static_cast<float>(getWidth()), h = static_cast<float>(getHeight()), k = dsPixel();
+    float vw = w, vh = w * 9 / 16;
+    if (vh > h) vh = h, vw = h * 16 / 9;
+    float scale = vw / 512, ox = (w - vw) / 2, oy = (h - vh) / 2 + vh / 20;
+    std::vector<int> group(ps.size());
+    for (size_t i = 0; i < ps.size(); i++) group[i] = static_cast<int>(i);
+    for (size_t i = 0; i < ps.size(); i++)
+        for (size_t j = 0; j < i; j++) {
+            const Panel &a = *ps[i], &b = *ps[j];
+            if ((a.y < 192) != (b.y < 192)) continue;
+            if (a.x > b.x + b.w + 1 || b.x > a.x + a.w + 1 || a.y > b.y + b.h + 1 || b.y > a.y + a.h + 1) continue;
+            int from = group[i], to = group[j];
+            for (int& g : group) if (g == from) g = to;
+        }
+    for (size_t i = 0; i < ps.size(); i++) {
+        float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f;
+        for (size_t j = 0; j < ps.size(); j++) {
+            if (group[j] != group[i]) continue;
+            const Panel& p = *ps[j];
+            x0 = std::min(x0, p.x), y0 = std::min(y0, p.y), x1 = std::max(x1, p.x + p.w), y1 = std::max(y1, p.y + p.h);
+        }
+        const Panel& p = *ps[i];
+        bool lower = p.y >= 192;
+        float cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        float l = std::floor(ox + (lower ? vw / 2 : 0) + cx * scale - (cx - x0) * k) + (p.x - x0) * k;
+        float t = std::floor(oy + (cy - (lower ? 192 : 0)) * scale - (cy - y0) * k) + (p.y - y0) * k;
+        rs[i].set(l, t, l + p.w * k, t + p.h * k);
+    }
+}
+
+/**
+ * The Big Book of Beasts: the game writes in black ink straight onto its page (the lower
+ * screen), with no windows, so none is drawn (issue 11). The whole screen's texts and the
+ * cursor at their places on the page, at a whole number of view pixels a DS pixel (the
+ * view is seldom a whole number of DS screens high: then a little smaller, about the middle).
+ */
+void HudView::drawBook(Canvas& c) {
+    float w = static_cast<float>(getWidth()), h = static_cast<float>(getHeight());
+    float k = std::max(1.0f, std::floor(h / 192.0f));
+    if (k * 192 < h * 0.7f) k = h / 192.0f;  // (a very small view: 1.9 would fall to 1)
+    float l = std::floor((w - 256 * k) / 2), t = std::floor((h - 192 * k) / 2);
+    src.set(0, 192, 256, 384);
+    box.set(l, t, l + 256 * k, t + 192 * k);
+    c.drawBitmap(*winBmp, &src, box, &pixels);
+    for (int i = static_cast<int>(allSprites.size()) - 1; i >= 0; i--) {
+        const Spr& sp = *allSprites[i];
+        if (sp[6] != 0 || sp[1] < 192) continue;  // (not shades, nor what the 3D draws itself)
+        drawSprite(c, &sp, l + (sp[0] + sp[2]) * k, t + (sp[1] - 192 + sp[3] / 2.0f) * k, k);
+    }
+}
+
 /** A menu text in the message font's characters (plain()), a space after a label's colon ("1: AA"). */
 std::wstring HudView::menuText(const std::wstring& t) {
     // the game's icon characters (the gold coin, HP, MP, Lv., arrows) stay: its font has them
@@ -1784,8 +1858,11 @@ void HudView::drawBattleParty(Canvas& c) {
     }
 }
 
-/** "Battle Speed [L] Fast [R]" at the bottom left of a battle (L and R change it). */
-void HudView::drawBattleSpeed(Canvas& c) {
+/**
+ * "Battle Speed [L] Fast [R]" at the bottom left of a battle (L and R change it);
+ * not while a menu's window reaches there (the items' and the spells').
+ */
+void HudView::drawBattleSpeed(Canvas& c, const std::vector<RectF>& menus) {
     float h = static_cast<float>(getHeight()), size = h * 0.03f;
     int s = std::max(1, std::min(4, static_cast<int>(battle_speed)));
     text.setTextSize(size);
@@ -1794,6 +1871,8 @@ void HudView::drawBattleSpeed(Canvas& c) {
     float keyW = size * 1.3f, keyH = size * 1.15f;
     float total = text.measureText(title) + gap + keyW + gap + text.measureText(L"Ultra-Fast") + gap + keyW;
     box.set(x - pad * 2, base - size - pad * 1.5f, x + total + pad * 2, base + pad * 1.5f);
+    for (const RectF& m : menus)
+        if (RectF::intersects(m, box)) return;
     fill.setColor(0x99000000);
     c.drawRoundRect(box, size * 0.4f, size * 0.4f, fill);
     text.setColor(Color::rgb(242, 240, 236));
@@ -1946,7 +2025,7 @@ void HudView::drawTurnBox(Canvas& c, const RectF& r, Bitmap* face, bool monster,
  * HP bar and a blue MP bar with their numbers. Field menu: bottom left;
  * battle: right.
  */
-void HudView::drawPartyCards(Canvas& c) {
+void HudView::drawPartyCards(Canvas& c, const std::vector<RectF>& menus) {
     std::vector<int32_t> d = native_party(partyNames);
     int n = !d.empty() ? std::min(static_cast<int>(d[0]), 4) : 0;
     if (static_cast<int>(d.size()) < 1 + 6 * n) n = 0;
@@ -1967,6 +2046,14 @@ void HudView::drawPartyCards(Canvas& c) {
         ch = h * 0.105f;
         left = w * 0.96f - cw;
         bottom = std::min(goldTop, messageTop) - gapY;
+        // a wide window (the item list) reaches in under them: the stack starts below it,
+        // if it fits there
+        float tall = n * (ch + gapY) - gapY, top = bottom - tall;
+        for (const RectF& m : menus)
+            if (m.right > left && m.top < top + tall && m.bottom > top) top = m.bottom + gapY;
+        bool fits = top + tall <= std::min(messageTop - gapY, h * 0.95f);
+        for (const RectF& m : menus) fits = fits && (m.right <= left || m.top >= top + tall || m.bottom <= top);
+        if (fits) bottom = top + tall;
     }
     for (int i = 0; i < n; i++) {
         // (6 a member: level, HP, max HP, MP, max MP, EXP to the next level)

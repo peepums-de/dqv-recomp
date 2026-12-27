@@ -21,6 +21,7 @@ void draw(const u32* top, const u32* bottom, int w, int h);
 void redraw(int w, int h);
 // The window shows the DS's own two screens this frame (the DS view, not
 // the start menus' black): where a click is the DS's touch screen
+bool two_screens_shown();  // the casino's games, the slime races, Bruise the Ooze: side by side
 bool ds_screens_shown();
 
 // The HD window layer (the Thor's HudView, pc/host/hud: pc_hud.h) is run

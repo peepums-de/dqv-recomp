@@ -53,7 +53,7 @@
 #include "ov000/town/riseup/TownRiseup.hpp"
 #include "ov000/town/TownCharacter.hpp"
 #include "main/part/DqvEndingFinPart.hpp"
-#include "ov016/casino/MaterielMenuPoker/MaterielMenuPokerSelectcard.hpp"
+#include "ov016/casino/MaterielMenu_SLOT/MaterielMenu_SLOT.hpp"
 
 THUMB int cmd_get_flag(int* param)
 {
@@ -663,7 +663,7 @@ THUMB int cmd_dqv_0202ed28(int* param)
         TownPlayerManager::getSingleton()->setLock(1);
         g_cmnPartyInfo.unk_dqv_9c = 1;
         data_0209d6cc.setMinigame(param[0]);
-        data_ov019_02185d44.gameKind_ = param[1];
+        gMaterielMenu_SLOT.slotType_ = param[1];
         data_0209d6cc.unkfunc_dqv_02009c3c();
         break;
     case 3: {

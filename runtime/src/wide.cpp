@@ -151,6 +151,7 @@ bool g_was_live;  // the wide view was on before a menu or dialogue
 // characters included), so the wide view stays live under the windows.
 bool capture_mode() { return plugin_type() == dqv::DISPLAY_CAPTURE; }
 bool field() {
+    if (book() || two_screens()) return false;
     u32 type = plugin_type();
     return (type == dqv::DISPLAY_DOUBLE3D || type == dqv::DISPLAY_CAPTURE) && field_overlay();
 }
@@ -163,7 +164,25 @@ bool field() {
 // in yet (the frames of a part change) from the intro.
 bool intro() {
     s32 p = part();
-    return plugin_type() == dqv::DISPLAY_DOUBLE3D && !field_overlay() && p != dqv::PART_TOWN && p != dqv::PART_FIELD;
+    return plugin_type() == dqv::DISPLAY_DOUBLE3D && !field_overlay() && p != dqv::PART_TOWN && p != dqv::PART_FIELD &&
+           p != dqv::PART_BOOK && p != dqv::PART_CASINO && p != dqv::PART_SLIME_RACE && p != dqv::PART_WIRELESS;
+}
+
+// The Big Book of Beasts (src/main/part/BookPart.cpp), opened from the world map only. Its
+// overlay (ov009) is short: the world map's code stays in memory past its end, so
+// field_overlay() still finds it there (issue 11: the book shown as the world map, the
+// minimap over it).
+bool book() { return part() == dqv::PART_BOOK && plugin_type() == dqv::DISPLAY_DOUBLE3D; }
+
+// The casino's games (src/main/part/CasinoPart.cpp), the slime races
+// (DqvSlimeRacePart.cpp) and Bruise the Ooze (DqvWirelessPart.cpp: a stylus game, its
+// score on the upper screen): a different 3D picture on each DS screen, both needed to play
+// (the poker's cards are on the upper one, the slimes run from the lower into the upper).
+// The town's code stays in memory, so field_overlay() finds it: taken for the field, the
+// view showed the two pictures in turn, a flash on every frame.
+bool two_screens() {
+    s32 p = part();
+    return (p == dqv::PART_CASINO || p == dqv::PART_SLIME_RACE || p == dqv::PART_WIRELESS) && plugin_type() == dqv::DISPLAY_DOUBLE3D;
 }
 
 s32 part() { return mem::at<s32>(dqv::g_GlobalDQ4 + dqv::GLOBALDQ4_PART); }
@@ -204,7 +223,7 @@ View update() {
     // and the characters' (DisplayCharacter::draw's): chara_cone, chara_box
     // and the party shows every frame (display_frame)
     field_on = on;
-    View v = on || (intro()) ? VIEW_LIVE : battle() ? VIEW_BATTLE : VIEW_DS;
+    View v = on || intro() || book() || two_screens() ? VIEW_LIVE : battle() ? VIEW_BATTLE : VIEW_DS;
     // menus and dialogues (CAPTURE), and the frames between display modes
     // (closing one): the field stays, still, while its overlay is there
     if (!on && v == VIEW_DS && g_was_live && field_overlay() && plugin_type() != dqv::DISPLAY_SINGLE3D)
@@ -481,6 +500,12 @@ void force_odd(const u32* lrs, int n, bool all) {
 }
 #endif
 
+int lower_draw;
+namespace {
+u32 g_board_frame;  // the display frame that last drew the board's die or a picture
+}
+bool board_picture() { return field() && g_board_frame && mem::at<u32>(dqv::g_DisplayFrame) - g_board_frame < 4; }
+
 u64 display_frame(HookFrame* f) {
     u32 frame = mem::at<u32>(dqv::g_DisplayFrame), lr = f->lr;
     // the world map's hooks (world_block, world_symbols): the game calls this
@@ -491,6 +516,10 @@ u64 display_frame(HookFrame* f) {
         if (lr == dqv::UpdateCameraNo_FrameRead) frame &= ~1u;
         // the party: every frame is the lower screen's (shown, one animation step)
         if (lr == dqv::PartyDraw_FrameRead) frame |= 1;
+        // the die, the tombola's ball: the same (drawn on alternate frames they flickered;
+        // the board asks only when it has one to draw)
+        if (lower_draw == LOWER_BOARD) g_board_frame = frame;
+        if (lower_draw != LOWER_NONE) frame |= 1;
     }
     f->r[0] = frame;
     return os::resume(lr, false);

@@ -60,6 +60,7 @@ namespace pcframe {
 void begin();  // the frame boundary (PC_Halt): time to the VBlank, input, its interrupt requested
 void end();    // after the VBlank's handlers: the picture
 u64 count();    // frames since boot (the runtime's hw::frames)
+void shot_ds(const std::wstring& path);  // the next frame's two DS screens, to a .bmp
 }
 
 // ------------------------------------------------------------------- ARM7

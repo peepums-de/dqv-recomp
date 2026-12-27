@@ -351,6 +351,9 @@ constexpr u32 g_Tally = 0x020f2f24, TALLY_RETURN_MAP = 0x44;
 bool g_board_wait;
 std::atomic<int> g_minigame_cmd{-1};
 std::atomic<int> g_warp{-1};
+// (a slot machine of a type, 1-9, as its menu starts it: MaterielMenu_SlotEnter::enableUpdate)
+std::atomic<int> g_slot_type{0};
+void slot_cmd(int type) { g_slot_type = type, g_minigame_cmd = 1; }
 void start_test(int which, s32 map) {
     rt_log("town: test start %d from map %d", which, map);
     switch (which) {
@@ -360,7 +363,7 @@ void start_test(int which, s32 map) {
         game_call(thumb(DqvGlobal_startSlimeRace), g_DqvGlobal);
         break;
     case 1003: g_minigame_cmd = 0; break;
-    case 1004: g_minigame_cmd = 1; break;
+    case 1004: slot_cmd(1); break;
     case 1005: g_warp = TNT_BOARD_MAP, g_board_wait = true; break;
     }
 }
@@ -542,6 +545,10 @@ void update() {
         for (int k = 0; k < 8; k++) mem::at<s32>(sp + 4 * k) = 0;
         mem::at<s32>(sp) = mg & 0xff, mem::at<s32>(sp + 4) = mg >> 8;
         game_call(thumb(0x0202ed28), sp);
+        if (int type = g_slot_type.exchange(0)) {
+            mem::at<s32>(g_DqvGlobal + 0x14) = type < 5 ? 1 : type < 9 ? 10 : 100;  // minigame_: the coin
+            mem::at<s32>(g_DqvGlobal + 0x18) = type;                                // gameStatus_: the machine
+        }
         rt_log("town: minigame command %d %d", mg & 0xff, mg >> 8);
         return;
     }

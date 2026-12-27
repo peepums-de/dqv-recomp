@@ -25,6 +25,9 @@ const char* part_name(s32 p) {
         case dqv::PART_TOWN: return "town";
         case dqv::PART_BATTLE: return "battle";
         case dqv::PART_FIELD: return "world map";
+        case dqv::PART_CASINO: return "casino";
+        case dqv::PART_BOOK: return "monster book";
+        case dqv::PART_SLIME_RACE: return "slime race";
         case dqv::PART_WIRELESS: return "wireless";
         case dqv::PART_OPENING: return "opening";
         case dqv::PART_CARD_CHECK: return "card check";

@@ -15,6 +15,7 @@
 #include <windowsx.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -62,6 +63,19 @@ bool to_touch(HWND w, int mx, int my, int& x, int& y) {
     return x >= 0 && x < 256 && y >= 0 && y < 192;
 }
 
+// (the same with the screens side by side: the lower one at the right, gx3d::render_two)
+bool to_touch_two(HWND w, int mx, int my, int& x, int& y) {
+    RECT r;
+    GetClientRect(w, &r);
+    pcpresent::View v;
+    v.fit(r.right, r.bottom);
+    float s = v.vw / 512;
+    if (s <= 0) return false;
+    x = static_cast<int>(std::floor((mx - v.vx - v.vw / 2) / s));
+    y = static_cast<int>(std::floor((my - v.vy - v.vh / 20) / s));
+    return x >= 0 && x < 256 && y >= 0 && y < 192;
+}
+
 LRESULT CALLBACK proc(HWND w, UINT m, WPARAM wp, LPARAM lp) {
     switch (m) {
     case WM_ACTIVATEAPP:
@@ -94,7 +108,8 @@ LRESULT CALLBACK proc(HWND w, UINT m, WPARAM wp, LPARAM lp) {
         }
         int x, y;
         // (a click is the DS's touch only where its screens are what is shown)
-        if (pcpresent::ds_screens_shown() && to_touch(w, GET_X_LPARAM(lp), GET_Y_LPARAM(lp), x, y)) {
+        if (pcpresent::ds_screens_shown()     ? to_touch(w, GET_X_LPARAM(lp), GET_Y_LPARAM(lp), x, y)
+            : pcpresent::two_screens_shown() && to_touch_two(w, GET_X_LPARAM(lp), GET_Y_LPARAM(lp), x, y)) {
             g_pen = true;
             g_px = x;
             g_py = y;
