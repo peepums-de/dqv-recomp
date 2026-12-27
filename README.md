@@ -135,10 +135,10 @@ runtimes keep their own licences (`THIRD_PARTY_NOTICES.txt` in each release).
 
 ## AI disclosure
 
-This project was built with heavy use of AI. Most of its code, tools and documentation were written
-by Claude (Anthropic's AI model, through Claude Code), working under the maintainer's direction and
-review: the decompiled source, the hardware layer, the HD features and the apps.
+This project was made with the assistance of AI. Claude (Anthropic's AI model, through Claude Code)
+wrote most of the code, tools and documentation under the maintainer's direction and review, and
+also helped with error review and testing.
 
-AI-written code isn't trusted on its own word. The decompiled source only counts once the original
-compiler turns it back into the retail ROM byte for byte, and builds are tested on real hardware
-before release. Even so, expect mistakes, and please report them.
+The decompiled source is checked by rebuilding the retail ROM byte for byte with the original
+compiler, and builds are tested on real hardware before release. Some mistakes may remain, so
+please report any you find in [Issues](../../issues).
