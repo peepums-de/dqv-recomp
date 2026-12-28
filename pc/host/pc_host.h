@@ -65,7 +65,10 @@ void shot_ds(const std::wstring& path);  // the next frame's two DS screens, to 
 
 // ------------------------------------------------------------------- ARM7
 namespace pcarm7 {
+void load_save();  // dqv.sav, before anything is shown; stops (pc_stop) when it is there but cannot be read
 void init();
+bool save_pending();  // the game wrote to its save a moment ago: more may follow, the file is not written yet
+void save_retry();    // while no frames run (a screen open, the app away): a save that failed, tried again
 bool recv(u32& word);  // a word for the ARM9's receive FIFO
 void post(u32 tag, u32 data, bool err = false);  // queues a reply and requests the IPC interrupt
 void frame();  // once a frame (touch, sound)
@@ -77,6 +80,8 @@ void frame();  // once a frame (touch, sound)
 // -------------------------------------------------------------------- log
 void pc_log(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
 [[noreturn]] void pc_fatal(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
+// The game cannot start, for a reason the player can act on: told on the screen (both systems)
+[[noreturn]] void pc_stop(const char* why);
 std::wstring pc_data_dir();  // where the built files and the save live
 void pc_frame_done();         // the watchdog's sign of life (main.cpp), once a frame
 // The game process's exit code that has the outer process start it again

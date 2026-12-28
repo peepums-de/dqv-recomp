@@ -146,9 +146,14 @@ void fiber_delete(void* fiber) {
 }
 
 // ---- files
-bool read_file(const std::wstring& path, std::vector<uint8_t>& out) {
+Read read_file_or_why(const std::wstring& path, std::vector<uint8_t>& out) {
     FILE* f = fopen(utf8(path).c_str(), "rb");
-    if (!f) return false;
+    if (!f) {
+        const int e = errno;
+        if (e == ENOENT) return Read::MISSING;
+        pc_log("cannot open %s: %s", utf8(path).c_str(), strerror(e));
+        return Read::FAILED;
+    }
     fseek(f, 0, SEEK_END);
     long size = ftell(f);
     fseek(f, 0, SEEK_SET);
@@ -158,8 +163,12 @@ bool read_file(const std::wstring& path, std::vector<uint8_t>& out) {
         ok = out.empty() || fread(out.data(), 1, out.size(), f) == out.size();
     }
     fclose(f);
-    return ok;
+    return ok ? Read::OK : Read::FAILED;
 }
+
+bool read_file(const std::wstring& path, std::vector<uint8_t>& out) { return read_file_or_why(path, out) == Read::OK; }
+
+bool ask_save_again() { return false; }
 
 bool write_file(const std::wstring& path, const std::vector<uint8_t>& bytes) {
     std::string p = utf8(path), tmp = p + ".tmp";

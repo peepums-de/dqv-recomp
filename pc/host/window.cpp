@@ -5,6 +5,7 @@
 #include "pc_gl.h"
 #include "pc_present.h"
 #include "pc_3d.h"
+#include "pc_audio.h"
 #include "pc_input.h"
 #include "pc_screens.h"
 #include "pc_panel.h"
@@ -574,7 +575,26 @@ bool redraw_screen() {
     return pump();
 }
 
+int g_test_front = -1;
+void test_front(int f) { g_test_front = f; }
+bool in_front() {
+    if (g_test_front >= 0) return g_test_front != 0;
+    return off_screen() || GetForegroundWindow() == g_wnd;
+}
+
+// What follows from being in front: the screen kept on (Windows does not count a controller
+// as someone there), the sound off in the background when the player wants that
+static void attend() {
+    static int s_front = -1;
+    const bool front = in_front();
+    pcaudio::mute(!front && pcsettings::value("muteBackground") != 0);
+    if (front == (s_front == 1) && s_front >= 0) return;
+    s_front = front;
+    SetThreadExecutionState(front ? ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED : ES_CONTINUOUS);
+}
+
 bool pump() {
+    attend();
     MSG msg;
     while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
         TranslateMessage(&msg);

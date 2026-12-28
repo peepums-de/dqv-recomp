@@ -8,6 +8,7 @@
 #include "pc_control.h"
 #include "pc_settings.h"
 #include "pc_sony.h"
+#include "pc_video.h"
 
 #include <windows.h>
 #include <xinput.h>
@@ -214,6 +215,18 @@ State poll(bool screens) {
         if (rsy > 0.5f) pad |= PAD_RS_UP;
         if (rsy < -0.5f) pad |= PAD_RS_DOWN;
     }
+    pccontrol::pad(&pad);  // (the test channel's)
+    // another program in front: the controller is that one's. A button held on the way back
+    // counts once it was let go
+    static u32 s_away;
+    if (!pcvideo::in_front()) {
+        s_away = ~0u;
+        pad = 0;
+        rsx = rsy = lsx = lsy = 0;
+        if (g_rumble_frames > 0) rumble(0, 0);
+    }
+    s_away &= pad | (pcvideo::in_front() ? 0 : ~0u);
+    pad &= ~s_away;
     pccontrol::stick(&rsx, &rsy);  // (the test channel's)
     bool held[A_COUNT] = {};
     bool keyboard = false;
@@ -272,6 +285,7 @@ State poll(bool screens) {
 }
 
 void rumble(float strength, int frames) {
+    if (!pcvideo::in_front()) strength = 0;
     sonypad::rumble(strength);
     g_rumble_frames = frames > 0 ? static_cast<u32>(frames) : 0;
     if (!g_set || g_pad < 0) return;

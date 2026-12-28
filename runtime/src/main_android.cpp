@@ -11,6 +11,8 @@
 #include "version.h"
 #include "../pre/clear_of_messages.h"
 
+namespace pcarm7 { void save_retry(); }  // (pc/host/pc_host.h)
+
 #include <android/log.h>
 #include <android/native_window.h>
 #include <android/native_window_jni.h>
@@ -60,6 +62,8 @@ int speed_now() {
     int n = g_battle_speed;
     return n > 1 && (wide::part() == dqv::PART_BATTLE || wide::part() == dqv::PART_BATTLE_MENU) ? n : 1;
 }
+std::mutex g_stop_lock;
+std::string g_stop;  // why the game could not start (ahost::stop), "" while it runs
 std::atomic<bool> g_paused{false};  // the app is not in front: the game waits
 std::atomic<float> g_zoom_axis{0};  // right stick up/down
 // HD window layer (HudView.java): the description of what it draws, made
@@ -298,8 +302,19 @@ void pause_wait() {
         timespec ts{0, 50000000};
         nanosleep(&ts, nullptr);
         ra::idle();  // (its pings and retries)
+        pcarm7::save_retry();
     }
     rt_log("resumed");
+}
+void stop(const char* why) {
+    {
+        std::lock_guard<std::mutex> l(g_stop_lock);
+        g_stop = why;
+    }
+    for (;;) {  // (the app ends the process: MainActivity.stopMessage)
+        timespec ts{1, 0};
+        nanosleep(&ts, nullptr);
+    }
 }
 void pin_game_thread() { ::pin_game_thread(); }
 }  // namespace ahost
@@ -413,6 +428,11 @@ JNIEXPORT void JNICALL Java_com_dq5thor_app_MainActivity_nativeGiveItem(JNIEnv*,
 
 JNIEXPORT void JNICALL Java_com_dq5thor_app_MainActivity_nativeFightAgain(JNIEnv*, jclass, jint entry) {
     party::fight_again(entry);
+}
+
+JNIEXPORT jstring JNICALL Java_com_dq5thor_app_MainActivity_nativeStopMessage(JNIEnv* env, jclass) {
+    std::lock_guard<std::mutex> l(g_stop_lock);
+    return env->NewStringUTF(g_stop.c_str());
 }
 
 JNIEXPORT jstring JNICALL Java_com_dq5thor_app_MainActivity_nativeCheatResult(JNIEnv* env, jclass) {

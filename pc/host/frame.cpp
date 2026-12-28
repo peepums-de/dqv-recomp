@@ -78,7 +78,8 @@ u64 count() { return g_count; }
 static void read_input() {
     // the messages first: the keys as they are now, and none of theirs left
     // for a screen that they open
-    if (!pcvideo::pump()) pc_quit(0);
+    // (closed in the middle of a save: a few frames on, and it is whole in the file)
+    if (!pcvideo::pump() && !pcarm7::save_pending()) pc_quit(0);
     // input: KEYINPUT (active low) and the ARM7's X, Y, pen and hinge bits
     pcinput::State in = pcinput::poll();
     QueryPerformanceCounter(&g_polled);
@@ -89,7 +90,7 @@ static void read_input() {
     static bool s_panel_was;
     if (in.panel && !s_panel_was) pcpanel::toggle();
     s_panel_was = in.panel;
-    if (pcscreens::active()) {
+    if (pcscreens::active() && !pcarm7::save_pending()) {
         pcscreens::run();
         in = pcinput::poll(true);
         s_mask = in.keys;
@@ -243,7 +244,7 @@ void end() {
         g_n2d += draw2d;
         if (!g_shot_ds.empty() && --g_shot_wait <= 0) write_ds(g_shot_ds, g_top, g_bottom), g_shot_ds.clear();
         pcvideo::hurry(g_every != 1);
-        if (!pcvideo::present(draw2d ? g_top : nullptr, draw2d ? g_bottom : nullptr)) pc_quit(0);
+        if (!pcvideo::present(draw2d ? g_top : nullptr, draw2d ? g_bottom : nullptr) && !pcarm7::save_pending()) pc_quit(0);
         QueryPerformanceCounter(&t1);
         if (g_logic_polled.QuadPart) {
             g_lag_sum += static_cast<double>(t1.QuadPart - g_logic_polled.QuadPart) * 1000.0 / g_qpf.QuadPart;

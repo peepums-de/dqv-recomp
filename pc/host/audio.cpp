@@ -72,7 +72,11 @@ int queued_samples() {
 
 // on by default (the owner checked the output); DQV_SOUND=0 mutes, DQV_SOUND=N sets the volume (0-100)
 int volume = 100;
+bool g_mute;
 }  // namespace
+
+void mute(bool on) { g_mute = on; }
+bool muted() { return g_mute; }
 
 bool init() {
     snd::init(rt_dir());
@@ -115,8 +119,11 @@ static void make(int n) {
     }
     // as the Thor's (thor/host/frame_thor.cpp): the mix is in sample units;
     // the volume, then the shared soft knee
-    float gain = volume / 100.0f;
-    for (int i = 0; i < n * 2; i++) mix[i] = snd::soft_limit(mix[i] * gain);
+    // (to silence and back over a frame: no click)
+    static float s_gain = volume / 100.0f;
+    const float from = s_gain, to = g_mute ? 0.0f : volume / 100.0f;
+    s_gain = to;
+    for (int i = 0; i < n * 2; i++) mix[i] = snd::soft_limit(mix[i] * (from + (to - from) * static_cast<float>(i / 2) / n));
 #if 0  // Parked 2026-12-27 (issue 12): at a steady 45 frames a second this put 50 ms of
        // silence in several times a second; frame() makes the missing sound instead.
     if (q < FRAME) {

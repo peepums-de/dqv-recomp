@@ -26,6 +26,8 @@ struct RowDef {
 #define UNPAREN(...) __VA_ARGS__
 RowDef g_rows[] = {
 #include "settings_rows.inc"
+    // the PC's alone (the Android app waits while another one is in front)
+    {"muteBackground", "Mute in background", 0, 2, {0, 1}, 2, {"Off", "On"}},
 };
 #undef ROW
 

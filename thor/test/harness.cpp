@@ -112,6 +112,7 @@ bool fast() { return true; }  // (no pacing: as fast as the emulation goes)
 float zoom_axis() { return 0; }
 bool dof() { return true; }
 bool top_map() { return true; }
+void stop(const char*) { exit(2); }  // (pc_stop logged why)
 bool game_info() { return false; }
 
 // once a game frame: the script's next step

@@ -43,6 +43,8 @@ void close();  // as the window's close button: the game ends at the next look a
 bool pump();  // the window's messages (a frame not shown); false: closed
 // the touch screen: true while held, x 0-255, y 0-191
 bool touch(int& x, int& y);
+bool in_front();  // the player is in this window (else: no controller, the screen may sleep)
+void test_front(int f);  // the test channel: 1 or 0 as said, -1 as it is
 void* window();  // the game's window (an HWND: the owner of the file dialogs)
 }  // namespace pcvideo
 

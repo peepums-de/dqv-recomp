@@ -228,6 +228,8 @@ void pc_fatal(const char* fmt, ...) {
     ExitProcess(2);
 }
 
+void pc_stop(const char* why) { pc_fatal("%s", why); }
+
 std::wstring pc_data_dir() { return g_data; }
 
 void pc_frame_done() { InterlockedIncrement(&g_frames); }
@@ -335,6 +337,7 @@ int wmain(int argc, wchar_t** argv) {
 
     pccpu::init();
     pcsettings::load(g_data);
+    pcarm7::load_save();  // (before the window: a message is not under a full screen)
     if (!pcvideo::init()) pc_fatal("could not open the window");
     pcapply::settings();
     pcinput::init();

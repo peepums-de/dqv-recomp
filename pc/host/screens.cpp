@@ -316,7 +316,8 @@ const std::vector<Page>& pages() {
          {{I_ROW, "haptics"},
           {I_ROW, "music"},
           {I_ROW, "effects"},
-          {I_ROW, "fastMusic"}}},
+          {I_ROW, "fastMusic"},
+          {I_ROW, "muteBackground"}}},  // (settings.cpp: the PC's alone)
         {"Camera",
          {{I_ROW, "zoom"}, {I_ROW, "tilt"}, {I_ROW, "smoothTurn"}, {I_ROW, "freeTurn"}}},
         {"Picture",
@@ -1770,6 +1771,12 @@ void debug_nav(const std::string& letters) { g_nav += letters; }
 
 static bool g_settings_was;  // the Settings binding held at the last look
 
+// the cheats' outcomes and the save's troubles (MainActivity's cheatResults)
+static void results() {
+    static int n;
+    if (++n % 30 == 0) toast(party::take_result());
+}
+
 void frame(bool settings_held) {
     if (settings_held && !g_settings_was) open_settings();
     g_settings_was = settings_held;
@@ -1780,8 +1787,7 @@ void frame(bool settings_held) {
         else  // (a slow connection: not over a game already going)
             toast("Version " + pcupdate::info().version + " is out: Settings > General > Check for updates");
     }
-    static int n;
-    if (++n % 30 == 0) toast(party::take_result());  // the cheats' outcomes (MainActivity's cheatResults)
+    results();
 }
 
 void set_redraw(bool (*redraw)()) { g_redraw = redraw; }
@@ -1800,6 +1806,8 @@ void run() {
         settle();
         pccontrol::idle();
         nav_tick();
+        pcarm7::save_retry();
+        results();
         pcra::idle();
         next += 16;
         u64 t = now_ms();

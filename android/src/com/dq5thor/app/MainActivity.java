@@ -61,6 +61,7 @@ public class MainActivity extends Activity {
     static native String nativeItems();  // "number\tname" lines
     static native void nativeGiveItem(int item, int count);
     static native void nativeFightAgain(int entry);  // a monster book entry
+    static native String nativeStopMessage();  // why the game could not start, "" while it runs
     static native String nativeCheatResult();  // the last cheat's outcome, "" none
     static native void nativeSetCheats(int flags);  // SettingsActivity.CHEAT_ROWS' bits
     static native void nativeCheatAction(int what);  // 1 full heal, 2 EXP to the next level
@@ -397,6 +398,7 @@ public class MainActivity extends Activity {
     private final Runnable cheatResults = new Runnable() {
         @Override public void run() {
             if (started) {
+                if (stopMessage()) return;
                 String r = nativeCheatResult();
                 if (r != null && !r.isEmpty())
                     Note.show(MainActivity.this, r);
@@ -405,6 +407,21 @@ public class MainActivity extends Activity {
         }
     };
     private final android.os.Handler bottomHandler = new android.os.Handler();
+
+    /** The game could not start (native pc_stop: a save it cannot read, graphics too old): says why, then ends. */
+    private boolean stopMessage() {
+        String why = nativeStopMessage();
+        if (why == null || why.isEmpty()) return false;
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("The game could not start").setMessage(why).setCancelable(false)
+                .setPositiveButton("Close", new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                        finishAffinity();
+                        android.os.Process.killProcess(android.os.Process.myPid());
+                    }
+                }).show();
+        return true;
+    }
 
     private void openSettings() {
         hideHud();

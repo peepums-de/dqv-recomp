@@ -2,6 +2,8 @@
 #include "pc_plat.h"
 #include "pc_host.h"
 
+#include "version.h"
+
 #include <windows.h>
 
 namespace pcplat {
@@ -66,10 +68,15 @@ bool write_file(const std::wstring& path, const std::vector<uint8_t>& bytes) {
     return ok;
 }
 
-bool read_file(const std::wstring& path, std::vector<uint8_t>& out) {
+Read read_file_or_why(const std::wstring& path, std::vector<uint8_t>& out) {
     HANDLE h = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL,
                            nullptr);
-    if (h == INVALID_HANDLE_VALUE) return false;
+    if (h == INVALID_HANDLE_VALUE) {
+        const DWORD e = GetLastError();
+        if (e == ERROR_FILE_NOT_FOUND || e == ERROR_PATH_NOT_FOUND) return Read::MISSING;
+        pc_log("cannot open %ls: error %lu", path.c_str(), e);
+        return Read::FAILED;
+    }
     LARGE_INTEGER size;
     bool ok = GetFileSizeEx(h, &size) && size.QuadPart <= 64 * 1024 * 1024;
     if (ok) {
@@ -78,7 +85,18 @@ bool read_file(const std::wstring& path, std::vector<uint8_t>& out) {
         ok = out.empty() || (ReadFile(h, out.data(), static_cast<DWORD>(out.size()), &done, nullptr) && done == out.size());
     }
     CloseHandle(h);
-    return ok;
+    return ok ? Read::OK : Read::FAILED;
+}
+
+bool read_file(const std::wstring& path, std::vector<uint8_t>& out) { return read_file_or_why(path, out) == Read::OK; }
+
+bool ask_save_again() {
+    if (test_env("DQV_CONTROL")) return false;  // (test runs do not wait on a box)
+    const std::wstring m = L"Your save could not be written to this folder:\n\n" + pc_data_dir() +
+                           L"\n\nIf you close the game now, what you saved last is lost. Check that the disk is not full "
+                           L"and that no other program is using dqv.sav, then choose Retry.";
+    return MessageBoxW(nullptr, m.c_str(), L"Dragon Quest V Recompiled",
+                       MB_RETRYCANCEL | MB_ICONWARNING | MB_TOPMOST | MB_SETFOREGROUND) == IDRETRY;
 }
 
 FILE* open_file(const std::wstring& path, const char* mode) {

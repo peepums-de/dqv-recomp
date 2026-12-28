@@ -194,6 +194,18 @@ change, Enter or A opens, Escape or B goes back; the mouse clicks rows.
 L and R change the battle speed during a battle, as on the Thor. The
 controller rumbles where the Thor vibrates (Settings > Sound and rumble).
 
+With another program in front the controller is ignored and does not rumble,
+the screen may sleep (in front it is kept on: Windows does not count a
+controller as someone there), and Settings > Sound and vibration > Mute in
+background (the PC's alone, off by default) silences the game.
+
+The save (`pc/host/arm7.cpp`, both builds): a `dqv.sav` that is there but cannot
+be read stops the start with a message after 3 s of tries; it is never taken for
+"no save". One that cannot be written is tried again every second, with a note on
+the screen from the second failure on, and on Windows a Retry box at the end. The
+game writes a save over two frames: closing the window, opening Settings and
+(Android) leaving the app wait until it is whole in the file.
+
 ## RetroAchievements
 
 The Thor's client (`runtime/src/achievements.cpp`, rcheevos, casual mode)
@@ -262,7 +274,7 @@ Debug switches (environment), each read once at start:
 
 | switch | what it does |
 |---|---|
-| `DQV_CONTROL=1` | the test channel: the running game reads `data\control.txt`, lines `keys HEX FRAMES`, `stick X Y FRAMES` (the right stick), `wait FRAMES`, `shot NAME` (the window to `NAME.bmp`), `screen NAME` (settings, book, give, travel, rename, ra, keys, pad, update), `nav UDLRAB`, `panel`, `quit`, and logs each done in `data\control_log.txt` (`pc/host/control.cpp`); a fatal error then shows no message box |
+| `DQV_CONTROL=1` | the test channel: the running game reads `data\control.txt`, lines `keys HEX FRAMES`, `stick X Y FRAMES` (the right stick), `pad HEX FRAMES` (the controller's buttons), `front 1|0|-1` (this window in front, another one, as it is), `wait FRAMES`, `shot NAME` (the window to `NAME.bmp`), `screen NAME` (settings, book, give, travel, rename, ra, keys, pad, update), `nav UDLRAB`, `panel`, `quit`, and logs each done in `data\control_log.txt` (`pc/host/control.cpp`); a fatal error then shows no message box |
 | `DQV_NOHUD=1` | the DS's own windows over the view instead of the HD layer |
 | `DQV_BATTLE=frame:row` | a battle with that encounter table row's monsters at that frame (the Thor's `files/battle.txt`) |
 | `DQV_GXLOG=1` | gx3d's per-frame log, and the window list when it changes |

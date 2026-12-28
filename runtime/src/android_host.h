@@ -19,6 +19,7 @@ bool touch(int& x, int& y);  // the touch screen: held, x 0-255, y 0-191
 void publish_hud(std::string& desc, const u32* atlas, bool hud);
 void debug_files();        // the files folder's debug files (once a second)
 void pause_wait();         // while the app is not in front: waits (RetroAchievements kept alive)
+[[noreturn]] void stop(const char* why);  // the game cannot start: the app says why and ends
 void pin_game_thread();    // the calling thread on the big cores
 }  // namespace ahost
 

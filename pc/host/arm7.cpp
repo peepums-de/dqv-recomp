@@ -304,42 +304,68 @@ std::vector<u8> g_save;   // the backup memory
 u32 g_save_size = SAVE_SIZE;  // the device's size (the game's identify)
 bool g_save_dirty;
 u64 g_save_dirty_frame;
-bool g_save_failed;
+int g_save_failed;         // tries in a row that could not write it
+u64 g_save_retry_at;       // the next try while no frames run (pcplat::ticks)
+u64 g_save_first_frame;    // the first write not in the file yet
 std::wstring g_save_path;
 
-void save_flush();
+bool save_flush();  // false: it could not be written
 }  // namespace
 }  // namespace pcarm7
 
 void pc_quit(int code) {
-    pcarm7::save_flush();
+    // (a program that holds the file for a moment: a second's patience, then the player is asked)
+    for (int tries = 1; !pcarm7::save_flush(); tries++) {
+        if (tries % 5) pcplat::sleep_ms(200);
+        else if (!pcplat::ask_save_again()) break;
+    }
     pcplat::exit_process(code);
 }
 
 namespace pcarm7 {
 namespace {
-void save_flush() {
-    if (!g_save_dirty || g_save_path.empty()) return;
+// The player is told from the second failure on (a second later: a backup
+// program's short look at the file needs no words), again every ten seconds
+bool save_flush() {
+    if (!g_save_dirty || g_save_path.empty()) return true;
     if (pcplat::write_file(g_save_path, g_save)) {
         g_save_dirty = false;
-        g_save_failed = false;
-        pc_log("ARM7: save written (%u bytes)", static_cast<u32>(g_save.size()));
-    } else {
-        if (!g_save_failed) pc_log("ARM7: could not write the save, retrying");
-        g_save_failed = true;
-        g_save_dirty_frame = g_frame + 60;  // once a second
+        pc_log("ARM7: save written (%u bytes; the game wrote it in frames %llu to %llu)", static_cast<u32>(g_save.size()),
+               static_cast<unsigned long long>(g_save_first_frame), static_cast<unsigned long long>(g_save_dirty_frame));
+        if (g_save_failed > 1) party::post_result("Your save is written now");
+        g_save_failed = 0;
+        return true;
     }
+    if (!g_save_failed) pc_log("ARM7: could not write the save, retrying");
+    if (g_save_failed++ % 10 == 1) party::post_result("Your save could not be written! Do not close the game: it keeps trying");
+    g_save_retry_at = pcplat::ticks() + pcplat::ticks_per_second();
+    return false;
 }
+
+void backup_changed();
 
 void save_load() {
     g_save_path = pc_data_dir() + L"/dqv.sav";
-    if (pcplat::read_file(g_save_path, g_save)) {
+    pcplat::Read r = pcplat::read_file_or_why(g_save_path, g_save);
+    // there, but not readable: another program may hold it for a moment (3 s). Never taken
+    // for "no save": the blank one written then would replace the player's
+    for (int i = 0; r == pcplat::Read::FAILED && i < 15; i++) {
+        pcplat::sleep_ms(200);
+        r = pcplat::read_file_or_why(g_save_path, g_save);
+    }
+    if (r == pcplat::Read::FAILED) {
+        g_save_path.clear();  // (nothing is written from here on)
+        pc_stop("Your save is there, but it could not be read, so the game did not start. Your save was not changed.\n\n"
+                "Another program may be using dqv.sav, such as a backup program or a save editor. Close that program "
+                "or restart the device, then start the game again.");
+    }
+    if (r == pcplat::Read::OK) {
         pc_log("ARM7: save loaded (%u bytes)", static_cast<u32>(g_save.size()));
         if (g_save.size() != SAVE_SIZE) pc_log("ARM7: the save is not %u bytes; kept as it is", SAVE_SIZE);
         if (g_save.size() < SAVE_SIZE) g_save.resize(SAVE_SIZE, 0xFF);  // (written back only after a game write)
     } else {
         g_save.assign(SAVE_SIZE, 0xFF);  // an erased EEPROM
-        g_save_dirty = true;
+        backup_changed();
         save_flush();
     }
 }
@@ -353,6 +379,7 @@ u32 backup_size() {
 u8& backup_at(u32 offset) { return g_save[offset % backup_size()]; }
 
 void backup_changed() {
+    if (!g_save_dirty) g_save_first_frame = g_frame;
     g_save_dirty = true;
     g_save_dirty_frame = g_frame;
 }
@@ -450,8 +477,15 @@ void ctrdg(u32 data) {
 
 }  // namespace
 
+void load_save() { save_load(); }
+
+bool save_pending() { return g_save_dirty && !g_save_failed; }
+
+void save_retry() {
+    if (g_save_dirty && g_save_failed && pcplat::ticks() >= g_save_retry_at) save_flush();
+}
+
 void init() {
-    save_load();
     std::atexit([] { save_flush(); });  // (an exit through exit(); ExitProcess skips it)
 }
 
@@ -474,7 +508,10 @@ void frame() {
     // the VBlank counter the ARM7 keeps (OS_GetVBlankCount, PM's LCD wait)
     pcmem::at<u32>(0x027FFC3C) += 1;
     // the save, once the game's writes have settled
-    if (g_save_dirty && g_frame >= g_save_dirty_frame + 3) save_flush();
+    if (g_save_dirty && g_frame >= g_save_dirty_frame + 3) {
+        if (g_save_failed) save_retry();
+        else save_flush();
+    }
 }
 
 }  // namespace pcarm7

@@ -5,6 +5,8 @@
 //   keys HEX FRAMES    hold the DS's buttons (A 1 B 2 Sel 4 Start 8 R 10 L 20
 //                      U 40 D 80 R 100 L 200 X 400 Y 800) for FRAMES frames
 //   stick X Y FRAMES   the controller's right stick (-1 .. 1, right and up) for FRAMES frames
+//   pad HEX FRAMES     the controller's buttons (XInput's bits: A 1000, B 2000, D-pad 1 2 4 8) for FRAMES frames
+//   front 1|0|-1       the window in front, another program in front, or as it is
 //   wait FRAMES        nothing for FRAMES frames (the next lines wait too)
 //   shot NAME          the window's picture to data\NAME.bmp (next frame shown)
 //   dsshot NAME        both DS screens as the game draws them to data\NAME.bmp (256x384)
@@ -30,6 +32,7 @@
 //   state              what the single keys switch, into the log's "STATE"
 //   quit               end the game
 #include "pc_control.h"
+#include "pc_audio.h"
 #include "pc_screens.h"
 #include "pc_panel.h"
 #include "pc_video.h"
@@ -55,6 +58,8 @@ u32 g_keys;
 long g_hold, g_wait;
 float g_stick_x, g_stick_y;
 long g_stick;  // frames left of them
+u32 g_pad;
+long g_pad_left;
 u64 g_frame;
 int g_poll;
 
@@ -124,6 +129,12 @@ void run_lines() {
             g_stick = 0;
             sscanf(arg.c_str(), "%f %f %ld", &g_stick_x, &g_stick_y, &g_stick);
             g_wait = g_stick;
+        } else if (cmd == "pad") {
+            g_pad_left = 0;
+            sscanf(arg.c_str(), "%x %ld", &g_pad, &g_pad_left);
+            g_wait = g_pad_left;
+        } else if (cmd == "front") {
+            pcvideo::test_front(atoi(arg.c_str()));
         } else if (cmd == "wait") {
             g_wait = atol(arg.c_str());
         } else if (cmd == "shot") {
@@ -145,8 +156,8 @@ void run_lines() {
         } else if (cmd == "altf4") {
             PostMessageW(static_cast<HWND>(pcvideo::window()), WM_SYSKEYDOWN, VK_F4, 0x20000001);
         } else if (cmd == "state") {
-            pc_log("STATE screen %d, panel %d, fast %d, display mode %d", pcscreens::active(), pcpanel::visible(), sound::fast ? 1 : 0,
-                   pcvideo::display().mode);
+            pc_log("STATE screen %d, panel %d, fast %d, display mode %d, in front %d, muted %d", pcscreens::active(), pcpanel::visible(),
+                   sound::fast ? 1 : 0, pcvideo::display().mode, pcvideo::in_front(), pcaudio::muted());
         } else if (cmd == "taps") {
             static Taps t;
             t = {VK_ESCAPE, 1, 60, 200};
@@ -220,6 +231,12 @@ u32 frame(u64 frame) {
     if (g_wait > 0) g_wait--;
     run_lines();
     return g_hold > 0 ? g_keys : 0;
+}
+
+void pad(u32* buttons) {
+    if (!g_on || g_pad_left <= 0) return;
+    g_pad_left--;
+    *buttons |= g_pad;
 }
 
 void stick(float* x, float* y) {

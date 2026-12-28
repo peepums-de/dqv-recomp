@@ -61,6 +61,12 @@ void pc_fatal(const char* fmt, ...) {
     abort();
 }
 
+// (the app shows it and ends the game: MainActivity.stopMessage)
+void pc_stop(const char* why) {
+    pc_log("stopped: %s", why);
+    ahost::stop(why);
+}
+
 std::wstring pc_data_dir() { return g_data; }
 void pc_frame_done() {}
 
@@ -83,7 +89,10 @@ void run(const std::string& dir) {
     // the retail ROM: the game's files (the game's code is this library)
     if (!pcrom::open(g_data + L"/dqv.nds", err)) pc_fatal("%s", err.c_str());
     pccpu::init();
-    if (!glp::init()) pc_fatal("no OpenGL ES 3.2 context");
+    pcarm7::load_save();
+    if (!glp::init())
+        pc_stop("The game needs OpenGL ES 3.2, and this device's graphics do not offer it. A system update may help; "
+                "without one the game cannot run on this device.");
     frame_init();
     // the save as it was before this build first ran, kept once beside it
     {

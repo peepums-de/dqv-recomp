@@ -443,7 +443,9 @@ void end() {
     }
     if (g_count % 60 == 0) ahost::debug_files();
     pace();
-    ahost::pause_wait();
+    // (never in the middle of a save: a few frames on, and it is in the file. The app can be
+    // closed for good while it waits)
+    if (!pcarm7::save_pending()) ahost::pause_wait();
     read_input();
 }
 

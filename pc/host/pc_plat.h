@@ -43,6 +43,12 @@ void fiber_delete(void* fiber);  // not the running one
 
 // ---- files (whole, the write through a temporary file and a rename)
 bool read_file(const std::wstring& path, std::vector<uint8_t>& out);
+// ... telling a file that is not there from one that cannot be read now (locked, no rights)
+enum class Read { OK, MISSING, FAILED };
+Read read_file_or_why(const std::wstring& path, std::vector<uint8_t>& out);
+// the save cannot be written and the game is about to end: true to try again
+// (Windows asks the player; Android has nobody to ask by then)
+bool ask_save_again();
 bool write_file(const std::wstring& path, const std::vector<uint8_t>& bytes);
 FILE* open_file(const std::wstring& path, const char* mode);
 // a file mapped read-only; null: could not
