@@ -5,9 +5,12 @@
 // member's details (HP and MP out of their maximum, EXP to the next level
 // and what it brings, equipment, status) or, while a shop or the equipment
 // menu shows an item, who can equip it and their stats with it. The windows
-// are the game's, see-through. Hidden while the game's own menus show the
-// party (the HUD's cards), in battles and at the title. The Panel key (P)
-// cycles full, compact (no details), off; a click on a card chooses it.
+// are the game's, see-through. The party's windows are the one display of the
+// party, always at this place: also over the game's menus and shops (whose
+// windows start below them, strip_bottom) and in battles (without the level
+// and the gold), where they stay with the panel off. Hidden at the title and
+// over full-screen pictures. The Panel key (P) cycles full, compact (no
+// details), off; a click on a card chooses it.
 #include "pc_panel.h"
 #include "pc_settings.h"
 
@@ -36,6 +39,8 @@ Canvas* g_canvas;
 int g_mode = -1;  // 0 full, 1 compact, 2 off (settings.ini [pc] panel; compact at first)
 int g_chosen;
 bool g_shown;
+bool g_battle;
+std::wstring g_mark;  // battle: the member choosing a command or targeted
 
 // what the game reports (PanelView.refresh), read a few times a second
 struct Data {
@@ -48,9 +53,18 @@ struct Data {
     bool previewCan[4] = {};
     std::wstring previewStats[4];
     int gold = -1, seconds = 0;
+    bool operator==(const Data& o) const {
+        for (int i = 0; i < 4; i++)
+            if (names[i] != o.names[i] || equipment[i] != o.equipment[i] || status[i] != o.status[i] ||
+                nextLevel[i] != o.nextLevel[i] || nextNames[i] != o.nextNames[i] || previewCan[i] != o.previewCan[i] ||
+                previewStats[i] != o.previewStats[i])
+                return false;
+        return party == o.party && effects == o.effects && previewItem == o.previewItem && gold == o.gold &&
+               seconds / 60 == o.seconds / 60;
+    }
 } g;
 int g_refresh;
-int g_reads;  // refresh() calls: the data may have changed
+int g_reads;  // counts the data's changes
 int g_gen;    // a new picture each time it is drawn (present.cpp uploads it then only)
 RectF g_cards[4];
 using pctext::W;
@@ -62,7 +76,7 @@ std::wstring no_breaks(std::wstring s) {
 }
 
 void refresh() {
-    g_reads++;
+    const Data before = g;
     std::string names[4];
     g.party = native_party(names);
     int n = g.party.empty() ? 0 : g.party[0];
@@ -102,6 +116,7 @@ void refresh() {
     } else {
         g.gold = -1;
     }
+    if (!(before == g)) g_reads++;
 }
 
 // ---- PanelView's drawing, k view pixels a DS pixel
@@ -132,29 +147,49 @@ void fit(Canvas& c, const std::wstring& t, float x, float y, float xr, float k) 
     font().draw(c, t.substr(0, end) + L"...", x, y, k);
 }
 
+// ---- the party's windows (the strip), DS pixels
+constexpr int STRIP_M = 6, CARD_W = 72;
+int cardH() { return 15 + (g_battle ? 3 : 4) * lh(); }
+// In a battle two by two: the monsters stand across the middle of the picture, flying ones
+// at its top, and four in a row would cover them. (The rows apart: the status tab between.)
+int columns() { return g_battle ? 2 : 4; }
+int stepY() { return cardH() + 10; }
+
 void drawCard(Canvas& c, int i, const RectF& r, float k) {
     const auto& p = g.party;
-    int lv = p[1 + 6 * i], hp = p[2 + 6 * i], hpMax = p[3 + 6 * i], mp = p[4 + 6 * i];
+    int lv = p[1 + 6 * i], hp = p[2 + 6 * i], hpMax = p[3 + 6 * i], mp = p[4 + 6 * i],
+        mpMax = p[5 + 6 * i];
+    const bool marked = g_battle && !g_mark.empty() && g_mark == g.names[i];
     DqStyle::window(c, r, k, DqStyle::FILL_SEE);
     float x = r.left + 6 * k, xr = r.right - 6 * k, y = r.top + 5 * k;
     const wchar_t* tag = statusTag(g.status[i]);
-    float nameR = xr;
-    if (tag) {
-        font().setColor(statusColor(g.status[i]));
-        font().drawRight(c, tag, xr, y, k);
-        nameR = xr - font().width(tag, k) - 3 * k;
-    }
-    font().setColor(i == g_chosen && g_mode == 0 ? DqStyle::GOLD : hpColor(hp, hpMax));
-    fit(c, g.names[i], x, y, nameR, k);
+    font().setColor(marked || (!g_battle && i == g_chosen && g_mode == 0) ? DqStyle::GOLD : hpColor(hp, hpMax));
+    fit(c, g.names[i], x, y, xr, k);
     DqStyle::divider(c, r, k, 7 + lh());
     y = r.top + (12 + lh()) * k;
     font().setColor(hpColor(hp, hpMax));
-    const wchar_t* what[3] = {L"HP", L"MP", L"Lv."};
-    int val[3] = {hp, mp, lv};
-    for (int j = 0; j < 3; j++, y += lh() * k) {
-        font().draw(c, what[j], x, y, k);
-        font().drawRight(c, std::to_wstring(val[j]), xr, y, k);
+    font().draw(c, L"HP", x, y, k);
+    font().drawRight(c, std::to_wstring(hp) + L"/" + std::to_wstring(hpMax), xr, y, k);
+    y += lh() * k;
+    font().draw(c, L"MP", x, y, k);
+    font().drawRight(c, std::to_wstring(mp) + L"/" + std::to_wstring(mpMax), xr, y, k);
+    y += lh() * k;
+    if (!g_battle) {  // the level, and the status on its line (the name keeps its room)
+        font().draw(c, L"Lv. " + std::to_wstring(lv), x, y, k);
+        if (tag) {
+            font().setColor(statusColor(g.status[i]));
+            font().drawRight(c, tag, xr, y, k);
+        }
+    } else if (tag) {  // a battle's shorter window: on a tab over its lower edge
+        float tw = font().width(tag, k), th = font().cellH * k;
+        RectF t(r.right - 14 * k - tw, r.bottom - 5 * k, r.right - 4 * k, r.bottom - 5 * k + th + 4 * k);
+        Paint back;
+        back.setColor(0xff101418);
+        c.drawRect(t, back);
+        font().setColor(statusColor(g.status[i]));
+        font().draw(c, tag, t.left + 5 * k, t.top + 2 * k, k);
     }
+    if (marked) DqStyle::pointer(c, x - 0 * k, r.top + 5 * k + font().cellH * k / 2, k);
 }
 
 void drawGold(Canvas& c, RectF r, float k, float cardsBottom) {
@@ -162,10 +197,11 @@ void drawGold(Canvas& c, RectF r, float k, float cardsBottom) {
     DqStyle::window(c, r, k, DqStyle::FILL_SEE);
     float x = r.left + 6 * k, xr = r.right - 6 * k, y = r.top + 6 * k;
     font().setColor(DqStyle::TEXT);
-    float gw = font().width(L"G", k);
+    static const std::wstring COIN(1, static_cast<wchar_t>(0x246A));  // the game's coin
+    float gw = font().width(COIN, k);
     font().drawRight(c, std::to_wstring(g.gold), xr - gw - 2 * k, y, k);
     font().setColor(DqStyle::GOLD);
-    font().draw(c, L"G", xr - gw, y, k);
+    font().draw(c, COIN, xr - gw, y, k);
     y += lh() * k;
     font().setColor(DqStyle::DIM);
     wchar_t t[32];
@@ -307,44 +343,66 @@ void toggle() {  // compact, full, off, compact...
     pcsettings::set_text("pc", "panel", std::to_string(g_mode));
 }
 
-void frame(bool any_menu, bool battle, bool title) {
-    if (++g_refresh % 15 == 0 || g.party.empty()) refresh();
+void frame(bool any_menu, bool battle, bool hidden) {
+    // (a battle's HP changes at once)
+    if (++g_refresh % (battle ? 4 : 15) == 0 || g.party.empty()) refresh();
     int n = g.party.empty() ? 0 : g.party[0];
     if (g_chosen >= n) g_chosen = 0;
-    bool preview = !g.previewItem.empty();
-    // shown in the field; over the menus only for a shop's item (the HUD shows the party then)
-    g_shown = mode() != 2 && n > 0 && g.gold >= 0 && !battle && !title && (!any_menu || (preview && mode() == 0));
+    g_battle = battle;
+    // walking with the panel off: nothing; menus and battles always need the party
+    g_shown = n > 0 && g.gold >= 0 && !hidden && (mode() != 2 || any_menu || battle);
 }
+
+float strip_bottom(int h) {
+    if (!g_shown) return 0;
+    float k = std::max(1.0f, std::floor(h / 360.0f));
+    int n = std::min(4, g.party.empty() ? 0 : g.party[0]);
+    return (STRIP_M + (n > columns() ? stepY() : 0) + cardH()) * k;
+}
+
+float strip_right(int h) {
+    if (!g_shown) return 0;
+    float k = std::max(1.0f, std::floor(h / 360.0f));
+    int n = std::min(4, g.party.empty() ? 0 : g.party[0]);
+    return (STRIP_M + std::min(n, columns()) * (CARD_W + 2)) * k;
+}
+
+void mark(const std::wstring& name) { g_mark = name; }
 
 bool visible() { return g_shown; }
 
-void draw(int w, int h, bool any_menu) {
+void draw(int w, int h, bool any_menu, bool talking) {
     if (!g_canvas) g_canvas = new Canvas();
     // drawn again only when something in it can have changed (its data is read
     // every 15 frames): drawing it costs 3-6 ms, a frame has 16.7
-    static int s_key[7] = {-1};
-    int key[7] = {w, h, any_menu, g_shown, mode(), g_chosen, g_reads};
-    if (std::equal(key, key + 7, s_key) && g_canvas->getWidth() == w) return;
-    std::copy(key, key + 7, s_key);
+    static int s_key[9] = {-1};
+    static std::wstring s_mark;
+    int key[9] = {w, h, talking, any_menu, g_shown, mode(), g_chosen, g_reads, g_battle};
+    if (std::equal(key, key + 9, s_key) && s_mark == g_mark && g_canvas->getWidth() == w) return;
+    std::copy(key, key + 9, s_key);
+    s_mark = g_mark;
     g_gen++;
     g_canvas->resize(w, h);
     if (!g_shown) return;
     Canvas& c = *g_canvas;
     float k = std::max(1.0f, std::floor(h / 360.0f));
     int n = g.party[0];
-    const float m = 6;
+    const float m = STRIP_M;
     float x = m * k, y = m * k;
-    int lhh = lh(), cardW = 64, cardH = 15 + 4 * lhh;
-    if (!any_menu) {
+    int lhh = lh(), cardW = CARD_W, cardH = pcpanel::cardH();
+    {
         for (int i = 0; i < n && i < 4; i++) {
-            g_cards[i].set(x + i * (cardW + 2) * k, y, x + (i * (cardW + 2) + cardW) * k, y + cardH * k);
+            float cx = x + i % columns() * (cardW + 2) * k, cy = y + i / columns() * stepY() * k;
+            g_cards[i].set(cx, cy, cx + cardW * k, cy + cardH * k);
             drawCard(c, i, g_cards[i], k);
         }
         float gx = x + n * (cardW + 2) * k;
-        drawGold(c, RectF(gx, y, gx + 60 * k, y + (12 + 2 * lhh) * k), k, y + cardH * k);
+        if (!g_battle) drawGold(c, RectF(gx, y, gx + 60 * k, y + (12 + 2 * lhh) * k), k, y + cardH * k);
         y += (cardH + 3) * k;
     }
-    if (mode() == 0) {
+    const bool preview = !g.previewItem.empty();
+    // (the details not while someone talks: they would stand over them)
+    if (mode() == 0 && !g_battle && (preview || (!any_menu && !talking))) {
         // as tall as its lines: the name, HP and MP, the next level, the equipment, the status
         int lines = 0;
         if (!g.previewItem.empty()) {
@@ -357,6 +415,7 @@ void draw(int w, int h, bool any_menu) {
         }
         float dw = 4 * (cardW + 2) * k - 2 * k, dh = (24 + lhh + lines * lhh) * k;
         RectF r(x, y, x + dw, y + dh);
+        if (any_menu) r.offsetTo(w - m * k - dw, h - m * k - dh);  // (the menus' windows are below the party's)
         if (!g.previewItem.empty())
             drawPreview(c, r, k);
         else if (!any_menu)

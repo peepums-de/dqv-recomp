@@ -25,7 +25,7 @@ void native_frame(const windows::List& list, int view);
 // game's windows: the DS's own are not drawn), the start menus (the DS view
 // blanked, the HUD's menus on black), a BG menu is open, the view
 struct FrameInfo {
-    bool hud = false, start = false, any_menu = false;
+    bool hud = false, start = false, any_menu = false, talking = false;
     int view = 0;
 };
 const FrameInfo& frame_info();

@@ -184,12 +184,13 @@ public:
     // setPixels(pixels, offset, stride, x, y, w, h)
     void setPixels(const uint32_t* src, int offset, int stride, int x, int y, int w, int h);
     void* gdi() const;  // (canvas.cpp: its GDI+ image)
+    struct Image;       // the pixels and their GDI+ image (canvas.cpp)
 
 private:
+    friend class Canvas;
     int w_, h_;
-    std::vector<uint32_t> pm_;  // premultiplied, for GDI+
-    mutable void* gdi_ = nullptr;
-    mutable bool dirty_ = true;
+    std::vector<uint32_t> raw_;  // what setPixels was last given for the whole bitmap (the same again: nothing to do)
+    std::shared_ptr<Image> im_;  // (shared with a recorded frame's commands: they outlive the bitmap)
     Bitmap(const Bitmap&) = delete;
     Bitmap& operator=(const Bitmap&) = delete;
 };
@@ -203,6 +204,16 @@ public:
     int getWidth() const { return w_; }
     int getHeight() const { return h_; }
     void clear();  // all transparent
+
+    // A picture drawn again only where it changed (the HUD: GDI+ draws on the
+    // CPU, and most frames repeat the one before). record() starts a frame:
+    // the drawing calls are kept, not drawn. finish() compares them with the
+    // last frame's, clears and draws the parts that differ, and adds those
+    // parts to dirty(), which the presenter uploads and empties.
+    void record(int w, int h);
+    void finish();
+    std::vector<Rect>& dirty() { return dirty_; }
+    bool blank() const { return blank_; }  // nothing drawn in the last recorded frame
     // The picture: premultiplied ARGB words, w x h, rows top-down
     const uint32_t* pixels();
 
@@ -229,8 +240,14 @@ public:
 private:
     static void text_at(void* graphics, const wchar_t* s, int n, float x, float y, const Paint& p);
     struct Impl;
+    struct Cmd;
+    Cmd* add(int op, const Paint* p, float l, float t, float r, float b, float margin);
+    void replay(const Rect& r, const std::vector<Rect>& bounds);
+    void draw_image(Bitmap::Image& im, const Rect* src, const RectF& dst, const Paint* p);
     Impl* d_ = nullptr;
     int w_ = 0, h_ = 0;
+    std::vector<Rect> dirty_;
+    bool blank_ = false;
     Canvas(const Canvas&) = delete;
     Canvas& operator=(const Canvas&) = delete;
 };

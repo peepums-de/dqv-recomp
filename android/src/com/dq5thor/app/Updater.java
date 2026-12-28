@@ -16,7 +16,6 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -193,7 +192,7 @@ final class Updater {
         }
     }
 
-    private static void say(Context c, String s) { Toast.makeText(c, s, Toast.LENGTH_LONG).show(); }
+    private static void say(Context c, String s) { Note.show(c, s, true); }
 
     private static boolean gone(Activity a) { return a.isFinishing() || a.isDestroyed(); }
 

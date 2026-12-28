@@ -15,10 +15,14 @@ void init();  // with the GL context current
 void prepare();
 // The frame (both DS screens as ds2d drew them, 256x192 RGBA bytes each) in
 // a window of w x h pixels, its GL context current; the caller swaps
+// (null: not drawn this frame, nothing shows them)
 void draw(const u32* top, const u32* bottom, int w, int h);
 // The last frame again (its inputs kept) with the overlays as they are now:
 // the app's screens while the game waits; the caller swaps
 void redraw(int w, int h);
+// Whether anything shows the DS's 2D picture this frame (after prepare()): its
+// own screens, a window cut from it (DQV_NOHUD), the game's screen capture
+bool needs_2d();
 // The window shows the DS's own two screens this frame (the DS view, not
 // the start menus' black): where a click is the DS's touch screen
 bool two_screens_shown();  // the casino's games, the slime races, Bruise the Ooze: side by side

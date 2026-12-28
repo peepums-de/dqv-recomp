@@ -286,6 +286,8 @@ void publish_hud(std::string& desc, const u32* atlas, bool hud) {
     if (hud && !windows::window_picture(g_hud_win, g_hud_pic)) {
         memset(g_hud_win, 0, sizeof(g_hud_win));
         memset(g_hud_pic, 0, sizeof(g_hud_pic));
+    } else if (hud) {
+        describe::mend_text(g_hud_win);
     }
 }
 void debug_files() { ::debug_files(); }
@@ -425,7 +427,7 @@ JNIEXPORT void JNICALL Java_com_dq5thor_app_MainActivity_nativeSetItems(JNIEnv*,
 
 // The panel's extras (party::extras): status, next actions, walking effects, item previews
 JNIEXPORT jstring JNICALL Java_com_dq5thor_app_MainActivity_nativeExtras(JNIEnv* env, jclass) {
-    return env->NewStringUTF(party::extras().c_str());
+    return env->NewStringUTF(((describe::has_map() ? "G\t1\n" : "") + party::extras()).c_str());
 }
 
 JNIEXPORT jstring JNICALL Java_com_dq5thor_app_MainActivity_nativeEquipment(JNIEnv* env, jclass, jint member) {

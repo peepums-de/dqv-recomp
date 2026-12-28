@@ -40,6 +40,14 @@ void frame(glp::Frame& fr, const windows::List& list, wide::View view, const Hos
 // A glyph of the game's own font, as the message box draws it: cell w, h,
 // left, glyph width, char width, then ARGB pixels; false: no font (or a fade)
 bool glyph(int code, std::vector<u32>& out);
+
+// The place shown has a minimap (a town or the world map)
+bool has_map();
+
+// The windows' contents (window_picture: 256x384 ARGB): the tails of letters the game
+// itself cuts off put back (it clears the line below in whole tiles: the "y" of the
+// adventure log's "Heaven's Above Abbey")
+void mend_text(u32* win);
 // The party for the cards: [count, then per member: level, hp, hpMax, mp,
 // mpMax, EXP to the next level], the names in names[0..3]; [0] before an
 // adventure log is loaded

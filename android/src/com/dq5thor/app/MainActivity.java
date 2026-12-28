@@ -106,6 +106,7 @@ public class MainActivity extends Activity {
     private boolean started;
     private BottomScreen bottom;
     private SurfaceView topView;
+    private HudView hud;
     private int keys, stickKeys, panelKeys;
     private boolean fast;
     private Haptics haptics;
@@ -167,7 +168,8 @@ public class MainActivity extends Activity {
         });
         root.addView(topView);
         // the HD window layer over the wide view (HudView)
-        root.addView(new HudView(this), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+        hud = new HudView(this);
+        root.addView(hud, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
         root.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
             @Override public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
@@ -228,6 +230,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         hideSystemBars(getWindow());
+        if (hud != null) hud.setVisibility(View.VISIBLE);
         // the two polls run while the app is in front (stopped in onPause)
         bottomHandler.removeCallbacks(cheatResults);
         bottomHandler.removeCallbacks(gameSettings);
@@ -334,8 +337,7 @@ public class MainActivity extends Activity {
         else if (down) {
             setFast(!fast);
             if (topOnly)  // no panel to show it
-                android.widget.Toast.makeText(this, fast ? "Fast-forward on" : "Fast-forward off",
-                        android.widget.Toast.LENGTH_SHORT).show();
+                Note.show(this, fast ? "Fast-forward on" : "Fast-forward off");
         }
     }
     private int ffButton;
@@ -378,6 +380,7 @@ public class MainActivity extends Activity {
             bottom.dismiss();
             bottom = null;
         }
+        HudView.partyBelow = false;
         if (!on) showBottomScreen();
     }
     private boolean topOnly;
@@ -390,13 +393,13 @@ public class MainActivity extends Activity {
             a.setTopOnly(SettingsActivity.value(a, SettingsActivity.SCREENS) == 1);
     }
 
-    /** A cheat's outcome (items given) as a toast, asked every half second. */
+    /** A cheat's outcome (items given) as a note, asked every half second. */
     private final Runnable cheatResults = new Runnable() {
         @Override public void run() {
             if (started) {
                 String r = nativeCheatResult();
                 if (r != null && !r.isEmpty())
-                    android.widget.Toast.makeText(MainActivity.this, r, android.widget.Toast.LENGTH_SHORT).show();
+                    Note.show(MainActivity.this, r);
             }
             bottomHandler.postDelayed(this, 500);
         }
@@ -404,7 +407,13 @@ public class MainActivity extends Activity {
     private final android.os.Handler bottomHandler = new android.os.Handler();
 
     private void openSettings() {
+        hideHud();
         startActivity(new Intent(this, SettingsActivity.class));
+    }
+
+    /** The Settings show the paused game behind: without its windows, which would lie under theirs (onResume: back). */
+    private void hideHud() {
+        if (hud != null) hud.setVisibility(View.INVISIBLE);
     }
 
     /** The game asked for the Settings (asked ten times a second): over the game, which waits. */
@@ -412,9 +421,11 @@ public class MainActivity extends Activity {
         @Override public void run() {
             if (started) {
                 String words = nativeTakeSettings();
-                if (words != null && !words.isEmpty())
+                if (words != null && !words.isEmpty()) {
+                    hideHud();
                     startActivity(new Intent(MainActivity.this, SettingsActivity.class)
                             .putExtra(SettingsActivity.EXTRA_GAME_WORDS, words));
+                }
             }
             bottomHandler.postDelayed(this, 100);
         }
@@ -433,8 +444,7 @@ public class MainActivity extends Activity {
     void fightAgain(int entry) {
         nativeFightAgain(entry);
         if (bottom != null) bottom.closeBook();
-        android.widget.Toast.makeText(this, "The battle starts when you're free in the field",
-                android.widget.Toast.LENGTH_SHORT).show();
+        Note.show(this, "The battle starts when you're free in the field");
     }
 
     /** Keys for the open monster book: true when it took the key. */
@@ -509,6 +519,7 @@ public class MainActivity extends Activity {
     /* ── the bottom display: shortcut panel, or the DS bottom screen ── */
 
     private void showBottomScreen() {
+        HudView.partyBelow = false;
         DisplayManager dm = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
         Display[] displays = dm.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION);
         if (displays.length == 0) {
@@ -518,6 +529,7 @@ public class MainActivity extends Activity {
         bottom = new BottomScreen(this, displays[0]);
         try {
             bottom.show();
+            HudView.partyBelow = true;  // (the party's windows are the panel's then)
         } catch (WindowManager.InvalidDisplayException e) {
             Log.e(TAG, "second display unavailable", e);
             bottom = null;
@@ -704,6 +716,11 @@ public class MainActivity extends Activity {
         }
         if (code == runButton && started) {
             runButton(true);
+            return true;
+        }
+        // the right stick's click opens the settings, as on the PC, unless it is bound to something
+        if (code == KeyEvent.KEYCODE_BUTTON_THUMBR && mapKey(code) == 0) {
+            if (e.getRepeatCount() == 0) openSettings();
             return true;
         }
         if (started && isShoulder(code) && HudView.battleNow) {  // the battle speed, not the game's L/R

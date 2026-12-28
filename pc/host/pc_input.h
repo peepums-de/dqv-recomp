@@ -26,6 +26,14 @@ int actions();
 const char* action_label(int a);       // "A", "Fast-forward", ...
 std::string key_name(int a);           // "X", "Enter", "" (none)
 std::string pad_name(int a);           // "A", "RT", "" (none)
+// The same for the player to read: "Page Up", "Left stick press"; a PlayStation pad's own
+// names when one is there ("Cross"); "" (none)
+std::string key_text(int a);
+std::string pad_text(int a);
+std::string pad_label(const std::string& name, bool playstation);  // a pad_name's
+// what was played on last, for the hints: a controller (else the keyboard or mouse)
+bool pad_last();
+void keyboard_used();                  // a key went down (window.cpp's keys, the screens)
 void bind_key(int a, int vk);          // 0: none; saved at once
 void bind_pad(int a, int button);      // an XInput bit (or LT/RT/stick), 0: none
 bool key_bindable(int vk);             // a key a binding can use

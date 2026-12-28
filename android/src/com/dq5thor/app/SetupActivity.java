@@ -265,7 +265,7 @@ public class SetupActivity extends Activity {
                 break;
             case P_PLAY:
                 b = "Everything is set. Press Play to start.\n\nLater, Settings > General in the game (the Back button "
-                        + "opens Settings) has this setup again (another ROM, a save to import), an export of your "
+                        + "or the right stick's click opens it) has this setup again (another ROM, a save to import), an export of your "
                         + "save, and a bug report.";
                 break;
         }
@@ -333,7 +333,7 @@ public class SetupActivity extends Activity {
             { "Camera turn and zoom", "Right stick" },
             { "Fast-forward", label(SettingsActivity.FF_BUTTON) },
             { "Run", label(SettingsActivity.RUN_BUTTON) },
-            { "Settings", "The Back button" },
+            { "Settings", "Back button or right stick click" },
         };
         for (String[] r : rows) {
             what.append(r[0]).append('\n');

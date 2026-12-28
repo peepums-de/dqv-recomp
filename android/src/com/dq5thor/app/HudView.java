@@ -55,7 +55,7 @@ public class HudView extends View {
     private long frame;
     private boolean battle;  // the description's mode
     static volatile boolean battleNow;  // (MainActivity: L/R change the battle speed meanwhile)
-    private static final String[] BATTLE_SPEEDS = { "Normal", "Fast", "Very Fast", "Ultra-Fast" };
+    private static final String[] BATTLE_SPEEDS = { "Normal", "Fast", "Very fast", "Ultra-fast" };
     static volatile boolean twoScreens;  // ... as last drawn (MainActivity's touches)
     private boolean screens;  // the casino's games, the slime races (layoutScreens)
     private boolean book;    // ... the Big Book of Beasts (drawBook)
@@ -79,6 +79,12 @@ public class HudView extends View {
         // DS pixels of room on the left for the cursor (the DS draws it over its
         // buttons' left edges), and its icons moved right off its text
         float padL, iconDx;
+        // a battle's list: its blank rows left out (compact): the rows kept (DS y0, y1 and how
+        // far they move up), the DS pixels saved, and how far the window itself moves up in its
+        // group (what the windows above it saved)
+        final java.util.ArrayList<float[]> rows = new java.util.ArrayList<>();
+        float cut, up;
+        float shownH() { return h - cut; }
         ItemList list;  // the game's item list in it (or null)
         java.util.ArrayList<Panel> members;  // a group of touching windows: them (laid out as one)
         final java.util.ArrayList<String[]> texts = new java.util.ArrayList<>();
@@ -169,6 +175,9 @@ public class HudView extends View {
                 postInvalidateOnAnimation();
                 return;
             }
+        boolean largeMap = false;
+        for (String[] f : rows) largeMap |= f[0].equals("largemap");
+        readParty(desc.startsWith("mode\tbattle\n"), desc.startsWith("mode\tfield\n") && !largeMap && !panels.isEmpty());
         for (String[] f : rows) {
             if (f[0].equals("mode")) {
                 battle = battleNow = f.length > 1 && f[1].equals("battle");
@@ -264,7 +273,8 @@ public class HudView extends View {
                 }
             }
         }
-        boolean status = false;
+        marked = cardMark;
+        boolean lists = false;
         java.util.ArrayList<Panel> shown = new java.util.ArrayList<>();
         java.util.ArrayList<RectF> rects = new java.util.ArrayList<>();
         for (Panel p : panels) {
@@ -280,21 +290,25 @@ public class HudView extends View {
             // battle: the box above the battlefield (the command and its target): the
             // name plates and the target arrow over the enemies instead
             if (battle && p.y + p.h <= 96) continue;
-            if (!screens && isStatus(p)) { status = true; continue; }  // the party cards show it instead
+            if (!screens && isStatus(p)) continue;  // the party's windows show it instead
+            if (!screens && !start && !battle && isGold(p) && (stripBottom > 0 || partyBelow)) continue;  // (and the gold)
             shown.add(p);
+            if (battle && p.y >= 192 && p.h > 96) {
+                lists = true;
+                compact(p);
+            }
             if (!start && !screens) {
                 p.iconDx = iconRoom(p);
                 p.grow = iconOverhang(p);
             }
             rects.add(start && p.list != null ? nativeMenu(null, p, null) : dsMenuRect(p));
         }
+        if (!lists) listAt = null;
         // touching windows (the field menu's buttons, the item menu's): laid out as one
         if (!start && !screens) groupTouching(shown, rects);
         if (screens) layoutScreens(shown, rects);
         else if (!battle && !start) layoutDs(shown, rects);
         else separate(shown, rects);
-        goldTop = getHeight() * 0.66f;
-        for (int k = 0; k < shown.size(); k++) if (isGold(shown.get(k))) goldTop = rects.get(k).top;
         if (message && !battle && !screens) keepAboveMessage(shown, rects);
         // the groups' windows, each where it is in its group
         for (int k = shown.size() - 1; k >= 0; k--) {
@@ -304,9 +318,9 @@ public class HudView extends View {
             shown.remove(k);
             float s = dsPixel();
             for (Panel m : g.members) {
-                float l = gr.left + (m.x + m.shift - g.x) * s, t = gr.top + (m.y - g.y) * s;
+                float l = gr.left + (m.x + m.shift - g.x) * s, t = gr.top + (m.y - m.up - g.y) * s;
                 shown.add(k, m);
-                rects.add(k, new RectF(l, t, l + (m.padL + m.w + m.grow) * s, t + m.h * s));
+                rects.add(k, new RectF(l, t, l + (m.padL + m.w + m.grow) * s, t + m.shownH() * s));
             }
         }
         float[][] skip = yesNo ? yesNoPictures() : null;  // the game's yes/no pictures (ours is drawn instead)
@@ -320,7 +334,10 @@ public class HudView extends View {
         if (battle && showBattleParty) drawBattleParty(c);
         if (battle) drawTurns(c);
         if (battle) drawBattleSpeed(c, rects);
-        if (status) drawPartyCards(c, rects);
+        // Superseded 2026-12-28 by the party's windows (drawParty, or the bottom screen's): the party
+        // shown in one look, in one place. The cards' code is below, out of the build.
+        // if (status) drawPartyCards(c, rects);
+        drawParty(c);
         if (battle && !plateInfo.isEmpty()) drawPlateInfo(c);
         drawDebug(c);
         drawAchievements(c);
@@ -355,7 +372,9 @@ public class HudView extends View {
         long life = raLife(f[0]), t = now - raSince;
         float in = Math.min(1f, Math.min(t, life - t) / 300f);  // the slide, in and out
         float w = getWidth(), h = getHeight();
-        float bh = h * 0.115f, bw = w * 0.38f, pad = bh * 0.12f;
+        // in the game's letters: the heading, the title, the description on up to two lines
+        float k = Math.max(1, dsPixel() - 1), lh = (gameFont.cellH + 1) * k;
+        float bw = w * 0.42f, pad = 6 * k, bh = 4 * lh + 2 * pad;
         RectF r = new RectF((w - bw) / 2, 0, (w + bw) / 2, bh);
         r.offset(0, -bh + in * (bh + h * 0.02f));
         drawPanel(c, r);
@@ -373,29 +392,30 @@ public class HudView extends View {
             case "progress": head = "Progress"; break;
             default: head = "RetroAchievements"; break;
         }
-        float right = r.right - pad * 1.4f, maxW = right - x;
-        text.setTextSize(bh * 0.17f);
-        text.setColor(Color.rgb(232, 196, 96));
-        c.drawText(fit(head, maxW), x, r.top + pad + bh * 0.15f, text);
-        text.setTextSize(bh * 0.25f);
-        text.setColor(Color.rgb(242, 240, 236));
-        c.drawText(fit(f[1], maxW), x, r.top + pad + bh * 0.43f, text);
-        text.setTextSize(bh * 0.18f);
-        text.setColor(Color.rgb(200, 196, 186));
-        c.drawText(fit(f[2], maxW), x, r.top + pad + bh * 0.68f, text);
-        text.setColor(Color.rgb(242, 240, 236));
+        float right = r.right - pad * 1.4f, y = r.top + pad;
+        gameFont.setColor(DqStyle.GOLD);
+        gameFont.drawFit(c, head, x, y, right, k);
+        y += lh;
+        gameFont.setColor(Color.rgb(242, 240, 236));
+        gameFont.drawFit(c, f[1], x, y, right, k);
+        y += lh;
+        gameFont.setColor(Color.rgb(200, 196, 186));
+        String rest = f[2];
+        int end = rest.length();
+        while (end > 0 && x + gameFont.width(rest, 0, end, k) > right) end--;
+        if (end < rest.length()) {
+            int sp = rest.lastIndexOf(' ', end);
+            if (sp > 0) end = sp;
+            gameFont.draw(c, rest.substring(0, end), x, y, k);
+            y += lh;
+            rest = rest.substring(end).trim();
+        }
+        gameFont.drawFit(c, rest, x, y, right, k);
     }
 
     /** How long a pop-up stays (ms). */
     private static long raLife(String kind) {
         return kind.equals("progress") ? 2500 : kind.equals("mastered") ? 7000 : 5000;
-    }
-
-    /** s cut to width w in the text paint's size ("..." at the end when cut). */
-    private String fit(String s, float w) {
-        if (text.measureText(s) <= w) return s;
-        int n = text.breakText(s, true, w - text.measureText("..."), null);
-        return s.substring(0, Math.max(0, n)) + "...";
     }
 
     // the game info (Settings > Gameplay > Game info): its lines in a box, top left
@@ -426,17 +446,13 @@ public class HudView extends View {
     private final java.util.ArrayList<float[]> allCursors = new java.util.ArrayList<>();  // the game's cursor arrows (DS)
 
     /**
-     * Battle: under an enemy group's name plate, its monster book line:
-     * times defeated, EXP, gold and the drop ("???" until known). With several
-     * groups (their plates are staggered: the lines would run into the next
-     * plate) only the one the target arrow is on.
+     * Battle: along the top edge, right of the party's windows (where the turn order
+     * is once the round starts), the enemy group's monster book line: times defeated,
+     * EXP, gold and the drop ("???" until known). With several groups the one the
+     * target arrow is on.
      */
     private void drawPlateInfo(Canvas c) {
-        float w = getWidth(), h = getHeight();
-        float vw = w, vh = w * 9 / 16;
-        if (vh > h) { vh = h; vw = h * 16 / 9; }
-        float ox = (w - vw) / 2, oy = (h - vh) / 2, size = h * 0.024f;
-        text.setTextSize(size);
+        float w = getWidth(), h = getHeight(), k = Math.max(1, dsPixel() - 1);
         String[] target = null;
         float best = 24;
         for (String[] f : plateInfo)
@@ -449,16 +465,14 @@ public class HudView extends View {
             if (plateInfo.size() > 1 && f != target) continue;
             // f: label x y text | name kills drops exp gold drop met
             String drop = f[9].equals("?") ? "???" : f[9].isEmpty() ? "none" : f[9];
-            String s = "Defeated " + f[5] + "   " + f[7] + " EXP   " + f[8] + " G   Drop: " + drop;
-            float x = ox + num(f[1]) / 256f * vw, y = oy + (num(f[2]) + 18) / 192f * vh + size;
-            x = Math.max(w * 0.01f, Math.min(x, w * 0.99f - text.measureText(s)));
-            text.setStyle(Paint.Style.STROKE);
-            text.setStrokeWidth(size * 0.22f);
-            text.setColor(Color.rgb(10, 12, 30));
-            c.drawText(s, x, y, text);
-            text.setStyle(Paint.Style.FILL);
-            text.setColor(Color.rgb(240, 236, 220));
-            c.drawText(s, x, y, text);
+            String s = DqStyle.title(plain(f[4]).trim()) + "   Defeated " + f[5] + "   " + f[7] + " EXP   " + f[8] + COIN
+                    + "   Drop: " + drop;
+            float tw = gameFont.width(s, k), pad = 4 * k, bh = gameFont.cellH * k + 2 * pad;
+            float x = Math.max(w * 0.025f, stripRight + h * 0.012f) + 2 * pad, y = 6 * dsPixel();
+            box.set(x - 2 * pad, y, x + tw + 2 * pad, y + bh);
+            drawPanel(c, box);
+            gameFont.setColor(Color.rgb(242, 240, 236));
+            gameFont.draw(c, s, x, y + pad, k);
         }
     }
 
@@ -712,7 +726,7 @@ public class HudView extends View {
         int n = ps.size();
         boolean[] placed = new boolean[n];
         if (battle) return placed;
-        float w = getWidth(), h = getHeight(), gap = h * 0.012f, limit = h * 0.78f;
+        float w = getWidth(), h = getHeight(), gap = h * 0.012f, limit = h * (stripBottom > 0 ? 0.80f : 0.78f);
         java.util.ArrayList<Integer> col = new java.util.ArrayList<>();
         for (int k = 0; k < n; k++) {
             Panel p = ps.get(k);
@@ -726,12 +740,13 @@ public class HudView extends View {
                 return ra != rb ? ra - rb : Float.compare(fp.get(a).y, fp.get(b).y);
             }
         });
-        float x = w * 0.05f, y = h * 0.05f, right = x;
+        final float top = start ? h * 0.05f : menuTop();
+        float x = start ? w * 0.05f : menuLeft(), y = top, right = x;
         for (int k : col) {
             RectF r = rs.get(k);
-            if (y > h * 0.05f && y + r.height() > limit) {  // a new column
+            if (y > top && y + r.height() > limit) {  // a new column
                 x = right + gap;
-                y = h * 0.05f;
+                y = top;
             }
             r.offsetTo(x, y);
             y = r.bottom + gap;
@@ -1070,6 +1085,58 @@ public class HudView extends View {
         return r;
     }
 
+    // a battle's lists, compacted: the rows seen in use since the list opened (256x384 rows)
+    private final boolean[] listRows = new boolean[384];
+    private int listAge;  // frames it is open
+    private float[] listAt;
+    private long messageSeen = -1000;  // the frame a battle's message last had text
+
+    /**
+     * A battle's list (spells, items): the rows with nothing on them left out, but
+     * for a few between two lines, so the window stays low, under the monsters. The
+     * rows seen in use since it opened count (the cursor and the help line come and
+     * go: the window would change size with them).
+     */
+    private void compact(Panel p) {
+        float[] at = {p.x, p.y, p.w, p.h};
+        if (!java.util.Arrays.equals(at, listAt)) {
+            listAt = at;
+            listAge = 0;
+        }
+        // (its first frames may still hold what was there before)
+        if (++listAge < 8) java.util.Arrays.fill(listRows, false);
+        int x0 = Math.max(0, (int) p.x), x1 = Math.min(256, (int) (p.x + p.w));
+        int y0 = Math.max(0, (int) p.y), y1 = Math.min(384, (int) (p.y + p.h));
+        for (int y = y0; y < y1; y++)
+            for (int x = x0; x < x1 && !listRows[y]; x++)
+                if (winPx[y * 256 + x] != 0 || picPx[y * 256 + x] != 0) listRows[y] = true;
+        for (float[] s : allSprites)
+            if (s[6] != 2 && p.contains(s[0] + s[2] / 2, s[1] + s[3] / 2))
+                for (int y = Math.max(y0, (int) s[1]); y < Math.min(y1, (int) (s[1] + s[3])); y++) listRows[y] = true;
+        // the rows in use, and up to GAP blank ones before each run of them
+        final int GAP = 5;
+        p.rows.clear();
+        float up = 0;
+        int from = y0;
+        for (int y = y0; y < y1;) {
+            if (listRows[y]) {
+                y++;
+                continue;
+            }
+            int e = y;
+            while (e < y1 && !listRows[e]) e++;
+            int blank = e - y, keep = Math.min(blank, GAP);
+            if (blank > keep) {
+                p.rows.add(new float[]{from, y + keep, up});
+                up += blank - keep;
+                from = e;
+            }
+            y = e;
+        }
+        if (from < y1) p.rows.add(new float[]{from, y1, up});
+        p.cut = up;
+    }
+
     /** The game rendered something into the window (its character buffer or BG3), or a sprite is in it. */
     private boolean hasContent(Panel p) {
         int x0 = Math.max(0, (int) p.x), y0 = Math.max(0, (int) p.y);
@@ -1142,10 +1209,14 @@ public class HudView extends View {
                 for (int b = 0; b < a; b++)
                     if (m.get(b).x + m.get(b).w <= m.get(a).x + 1)
                         m.get(a).shift = Math.max(m.get(a).shift, m.get(b).shift + m.get(b).padL + m.get(b).grow);
+            // those under a compacted list move up with it
+            for (Panel a : m)
+                for (Panel b : m)
+                    if (b.y + b.h <= a.y + 1) a.up = Math.max(a.up, b.cut);
             float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f;
             for (Panel p : m) {
                 x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y);
-                x1 = Math.max(x1, p.x + p.shift + p.padL + p.w + p.grow); y1 = Math.max(y1, p.y + p.h);
+                x1 = Math.max(x1, p.x + p.shift + p.padL + p.w + p.grow); y1 = Math.max(y1, p.y - p.up + p.shownH());
                 g.texts.addAll(p.texts);
                 g.labels.addAll(p.labels);
             }
@@ -1172,15 +1243,21 @@ public class HudView extends View {
         float l = r.left + p.padL * k, t = r.top;
         // the pictures (icons) under the texts, those in the right half moved off them
         int mid = (int) (p.x + p.w / 2);
-        src.set((int) p.x, (int) p.y, mid, (int) (p.y + p.h));
-        box.set(l, r.top, l + (mid - p.x) * k, r.top + p.h * k);
-        c.drawBitmap(picBmp, src, box, pixels);
-        src.set(mid, (int) p.y, (int) (p.x + p.w), (int) (p.y + p.h));
-        box.set(l + (mid - p.x + p.iconDx) * k, r.top, l + (p.w + p.iconDx) * k, r.top + p.h * k);
-        c.drawBitmap(picBmp, src, box, pixels);
-        src.set((int) p.x, (int) p.y, (int) (p.x + p.w), (int) (p.y + p.h));
-        box.set(l, r.top, l + p.w * k, r.top + p.h * k);
-        c.drawBitmap(winBmp, src, box, pixels);
+        // (all of it at once, or a compacted list's rows)
+        for (int i = 0; i < Math.max(1, p.rows.size()); i++) {
+            float[] q = p.rows.isEmpty() ? new float[]{p.y, p.y + p.h, 0} : p.rows.get(i);
+            int y0 = (int) q[0], y1 = (int) q[1];
+            float t0 = r.top + (q[0] - q[2] - p.y) * k, t1 = t0 + (q[1] - q[0]) * k;
+            src.set((int) p.x, y0, mid, y1);
+            box.set(l, t0, l + (mid - p.x) * k, t1);
+            c.drawBitmap(picBmp, src, box, pixels);
+            src.set(mid, y0, (int) (p.x + p.w), y1);
+            box.set(l + (mid - p.x + p.iconDx) * k, t0, l + (p.w + p.iconDx) * k, t1);
+            c.drawBitmap(picBmp, src, box, pixels);
+            src.set((int) p.x, y0, (int) (p.x + p.w), y1);
+            box.set(l, t0, l + p.w * k, t1);
+            c.drawBitmap(winBmp, src, box, pixels);
+        }
         for (int prio = 3; prio >= 0; prio--)  // back to front: priority, then the later sprites
             for (int i = allSprites.size() - 1; i >= 0; i--) {
                 float[] sp = allSprites.get(i);
@@ -1188,7 +1265,9 @@ public class HudView extends View {
                 boolean skipped = false;
                 if (skip != null) for (float[] q : skip) skipped |= q == sp;
                 float dx = p.iconDx > 0 && !isCursor(p, sp) ? p.iconDx : 0;  // (an icon: off the text)
-                if (!skipped) drawSprite(c, sp, l + (sp[0] + sp[2] + dx - p.x) * k, t + (sp[1] + sp[3] / 2f - p.y) * k, k);
+                float up = 0;  // (a compacted list: with the row it is on)
+                for (float[] q : p.rows) if (sp[1] + sp[3] / 2 >= q[0]) up = q[2];
+                if (!skipped) drawSprite(c, sp, l + (sp[0] + sp[2] + dx - p.x) * k, t + (sp[1] + sp[3] / 2f - up - p.y) * k, k);
             }
     }
 
@@ -1433,49 +1512,48 @@ public class HudView extends View {
     }
 
     /**
-     * "Battle Speed [L] Fast [R]" at the bottom left of a battle (L and R change it);
+     * "Battle speed [L] Fast [R]" at the bottom left of a battle (L and R change it);
      * not while a menu's window reaches there (the items' and the spells').
      */
     private void drawBattleSpeed(Canvas c, java.util.ArrayList<RectF> menus) {
-        float h = getHeight(), size = h * 0.03f;
+        float h = getHeight(), k = Math.max(1, dsPixel() - 1);
         int s = Math.max(1, Math.min(4, MainActivity.battleSpeed));
-        text.setTextSize(size);
-        float x = getWidth() * 0.025f, base = h * 0.965f, pad = size * 0.3f, gap = size * 0.6f;
-        String title = "Battle Speed", value = BATTLE_SPEEDS[s - 1];
-        float keyW = size * 1.3f, keyH = size * 1.15f;
-        float total = text.measureText(title) + gap + keyW + gap + text.measureText("Ultra-Fast") + gap + keyW;
-        box.set(x - pad * 2, base - size - pad * 1.5f, x + total + pad * 2, base + pad * 1.5f);
+        float cell = gameFont.cellH * k, pad = 5 * k, gap = 7 * k, keyW = 13 * k;
+        String title = "Battle speed", value = BATTLE_SPEEDS[s - 1];
+        float valueW = 0;
+        for (String v : BATTLE_SPEEDS) valueW = Math.max(valueW, gameFont.width(v, k));
+        float total = gameFont.width(title, k) + gap + keyW + gap + valueW + gap + keyW;
+        float x = 6 * dsPixel(), y = h * 0.985f - cell - pad * 2;
+        box.set(x, y, x + total + pad * 4, y + cell + pad * 2);
         for (RectF m : menus) if (RectF.intersects(m, box)) return;
-        fill.setColor(0x99000000);
-        c.drawRoundRect(box, size * 0.4f, size * 0.4f, fill);
-        text.setColor(Color.rgb(242, 240, 236));
-        c.drawText(title, x, base, text);
-        x += text.measureText(title) + gap;
-        x = drawKeyCap(c, "L", x, base, keyW, keyH, size, s > 1) + gap;
-        text.setColor(s > 1 ? Color.rgb(255, 214, 90) : Color.rgb(242, 240, 236));
-        c.drawText(value, x + (text.measureText("Ultra-Fast") - text.measureText(value)) / 2, base, text);
-        x += text.measureText("Ultra-Fast") + gap;
-        drawKeyCap(c, "R", x, base, keyW, keyH, size, s < 4);
-        text.setColor(Color.rgb(242, 240, 236));
+        drawPanel(c, box);
+        x += pad * 2;
+        y += pad;
+        gameFont.setColor(Color.rgb(242, 240, 236));
+        gameFont.draw(c, title, x, y, k);
+        x += gameFont.width(title, k) + gap;
+        x = drawKeyCap(c, "L", x, y, keyW, cell, k, s > 1) + gap;
+        gameFont.setColor(s > 1 ? DqStyle.GOLD : Color.rgb(242, 240, 236));
+        gameFont.drawCentred(c, value, x + valueW / 2, y, k);
+        x += valueW + gap;
+        drawKeyCap(c, "R", x, y, keyW, cell, k, s < 4);
     }
 
     /** A small button cap with its letter; dim when pressing it does nothing. Returns its right edge. */
-    private float drawKeyCap(Canvas c, String key, float x, float base, float w, float h, float size, boolean on) {
-        RectF r = new RectF(x, base - size * 0.95f, x + w, base - size * 0.95f + h);
+    private float drawKeyCap(Canvas c, String key, float x, float y, float w, float h, float k, boolean on) {
+        RectF r = new RectF(x, y, x + w, y + h);
+        int col = on ? Color.rgb(242, 240, 236) : Color.argb(110, 242, 240, 236);
         line.setStyle(Paint.Style.STROKE);
-        line.setStrokeWidth(size * 0.08f);
-        line.setColor(on ? Color.rgb(242, 240, 236) : Color.argb(110, 242, 240, 236));
-        c.drawRoundRect(r, size * 0.25f, size * 0.25f, line);
-        text.setColor(on ? Color.rgb(242, 240, 236) : Color.argb(110, 242, 240, 236));
-        float ts = text.getTextSize();
-        text.setTextSize(size * 0.8f);
-        c.drawText(key, r.centerX() - text.measureText(key) / 2, r.bottom - h * 0.25f, text);
-        text.setTextSize(ts);
+        line.setStrokeWidth(k);
+        line.setColor(col);
+        c.drawRoundRect(r, 3 * k, 3 * k, line);
+        gameFont.setColor(col);
+        gameFont.drawCentred(c, key, r.centerX(), y, k);
         return r.right;
     }
 
     /**
-     * The round's turn order along the top edge, left of the party cards: a
+     * The round's turn order along the top edge, right of the party's windows: a
      * framed box per actor still to act, in order, with its face (party
      * members blue, monsters red with their letter); the one acting first,
      * larger, in gold. Boxes slide left as actors finish or fall.
@@ -1489,7 +1567,8 @@ public class HudView extends View {
         }
         turnAlpha = Math.min(1f, turnAlpha + 0.15f);
         int n = turnRows.size();
-        float left = w * 0.025f, right = w * 0.835f;  // (the party cards start at 0.847)
+        // right of the party's windows, along the top edge
+        float left = Math.max(w * 0.025f, stripRight + h * 0.012f), right = w * 0.985f;
         float box = h * 0.085f, gap = box * 0.14f, big = 1.2f;
         float need = n * (box + gap) + box * (big - 1);
         if (need > right - left) {
@@ -1582,114 +1661,182 @@ public class HudView extends View {
             line.setColor(Color.argb(a, 240, 220, 210));
             line.setStrokeWidth(h * 0.0018f);
             c.drawRoundRect(b, bs * 0.25f, bs * 0.25f, line);
-            text.setTextSize(bs * 0.82f);
-            text.setColor(Color.argb(a, 250, 246, 240));
-            float tw = text.measureText(letter);
-            c.drawText(letter, b.centerX() - tw / 2, b.centerY() + bs * 0.29f, text);
-            text.setColor(Color.rgb(242, 240, 236));
+            float tk = Math.max(1, (float) Math.floor(bs / gameFont.cellH));
+            gameFont.setColor(Color.argb(a, 250, 246, 240));
+            gameFont.drawCentred(c, letter, b.centerX(), b.centerY() - gameFont.cellH * tk / 2, tk);
         }
     }
 
     private final String[] partyNames = new String[4];
     private boolean message;  // a message box is shown this frame
 
-    /**
-     * The party as cards like the remakes: name, level in small type, a green
-     * HP bar and a blue MP bar with their numbers. Field menu: bottom left;
-     * battle: right.
-     */
-    private void drawPartyCards(Canvas c, java.util.ArrayList<RectF> menus) {
-        int[] d = MainActivity.nativeParty(partyNames);
-        int n = d.length > 0 ? Math.min(d[0], 4) : 0;
-        if (d.length < 1 + 6 * n) n = 0;
-        float w = getWidth(), h = getHeight();
-        float cw = w * 0.23f, ch = h * 0.15f, gapY = h * 0.012f;
-        if (battle) {
-            // 60% of the field size, a stack in the top right corner
-            cw *= 0.6f;
-            ch *= 0.6f;
-            gapY *= 0.6f;
+    // The party's windows (PartyCards, the bottom screen's look): the one display of the party
+    // (2026-12-28). With the bottom screen it is there and the game's menus keep the top left;
+    // with one display it is drawn here, over the menus and battles, which start below it.
+    static volatile boolean partyBelow;   // (MainActivity: the bottom screen's panel is up)
+    static volatile String marked;        // the member choosing a command or targeted (PanelView's cards)
+    private static final char COIN = 0x246A;  // the game's coin character
+    private static final int STRIP_M = 6, CARD_W = 72;
+    private int[] party = {0}, partyInfo = {};
+    private final int[] partyStatus = new int[4];
+    private String effect, effectSteps;
+    private int partyAge;
+    private float stripBottom, stripRight;  // where they end (0: not shown)
+
+    private float menuTop() { return stripBottom > 0 ? stripBottom + getHeight() * 0.010f : getHeight() * 0.05f; }
+    private float menuLeft() { return stripBottom > 0 ? 6 * dsPixel() : getWidth() * 0.05f; }
+    private static int lh() { return GameFont.shared.cellH + 2; }
+    private static int cardH(boolean fight) { return 15 + (fight ? 3 : 4) * lh(); }
+    private int members() { return party.length > 0 ? Math.min(4, party[0]) : 0; }
+
+    /** The party as the game has it, a few times a second (a battle's at once), and where its windows end. */
+    private void readParty(boolean fight, boolean menus) {
+        boolean wanted = !partyBelow && (fight || menus);
+        if ((fight || wanted) && (partyAge++ % (fight ? 4 : 15) == 0 || party.length < 1 + 6 * members())) {
+            party = MainActivity.nativeParty(partyNames);
+            if (party.length < 1 + 6 * members()) party = new int[]{0};
+            partyInfo = MainActivity.nativeInfo();
+            java.util.Arrays.fill(partyStatus, 0);
+            effect = null;
+            String extras = wanted ? MainActivity.nativeExtras() : null;
+            if (extras != null) for (String l : extras.split("\n")) {
+                String[] f = l.split("\t", -1);
+                if (f[0].equals("M") && f.length >= 3) {
+                    int i = (int) num(f[1]);
+                    if (i >= 0 && i < 4) partyStatus[i] = (int) num(f[2]);
+                } else if (f[0].equals("E") && f.length >= 3 && effect == null) {
+                    effect = f[1].replace(";", "");
+                    effectSteps = f[2];
+                }
+            }
         }
-        float left = battle ? w * 0.985f - cw : w * 0.04f;
-        float bottom = battle ? h * 0.025f + n * (ch + gapY) : h * 0.95f;
-        if (!battle) {
-            // the field: smaller, a stack at the right ending above the gold window
-            // (or where it would be), clear of the message box
-            cw = w * 0.17f;
-            ch = h * 0.105f;
-            left = w * 0.96f - cw;
-            bottom = Math.min(goldTop, messageTop) - gapY;
-            // a wide window (the item list) reaches in under them: the stack starts below it,
-            // if it fits there
-            float tall = n * (ch + gapY) - gapY, top = bottom - tall;
-            for (RectF m : menus)
-                if (m.right > left && m.top < top + tall && m.bottom > top) top = m.bottom + gapY;
-            boolean fits = top + tall <= Math.min(messageTop - gapY, h * 0.95f);
-            for (RectF m : menus) fits &= m.right <= left || m.top >= top + tall || m.bottom <= top;
-            if (fits) bottom = top + tall;
-        }
-        for (int i = 0; i < n; i++) {
-            // (6 a member: level, HP, max HP, MP, max MP, EXP to the next level)
-            int lv = d[1 + 6 * i], hp = d[2 + 6 * i], hpMax = d[3 + 6 * i], mp = d[4 + 6 * i], mpMax = d[5 + 6 * i];
-            float top = bottom - (n - i) * (ch + gapY) + gapY;
-            RectF r = new RectF(left, top, left + cw, top + ch);
-            drawPanel(c, r);
-            float pad = ch * 0.10f, size = ch * 0.27f;
-            String name = partyNames[i] != null ? partyNames[i].trim() : "";
-            text.setTextSize(size);
-            text.setColor(Color.rgb(242, 240, 236));
-            c.drawText(name, r.left + pad * 1.4f, r.top + pad + size * 0.85f, text);
-            float nameW = text.measureText(name);
-            text.setTextSize(size * 0.62f);
-            text.setColor(Color.rgb(200, 196, 186));
-            c.drawText("Lv. " + lv, r.left + pad * 1.4f + nameW + size * 0.4f, r.top + pad + size * 0.85f, text);
-            drawBar(c, r, pad, r.top + ch * 0.64f, "HP", hp, hpMax, Color.rgb(96, 210, 96), Color.rgb(40, 120, 40));
-            drawBar(c, r, pad, r.top + ch * 0.90f, "MP", mp, mpMax, Color.rgb(90, 180, 240), Color.rgb(30, 90, 150));
-            if (battle && cardMark != null && cardMark.equals(name)) drawCardCursor(c, r);
-        }
-        text.setColor(Color.rgb(242, 240, 236));
+        if (!fight && !wanted) partyAge = 0;  // (read at once the next time)
+        int n = members(), across = fight ? 2 : 4;
+        stripBottom = stripRight = 0;
+        if (!wanted || n == 0 || partyInfo == null || partyInfo.length < 2) return;
+        float k = dsPixel();
+        stripBottom = (STRIP_M + (n > across ? cardH(fight) + 10 : 0) + cardH(fight)) * k;
+        stripRight = (STRIP_M + Math.min(n, across) * (CARD_W + 2)) * k;
     }
 
+    /**
+     * The party's windows at the top left, for one display (the PC's panel.cpp): in a battle two
+     * by two (the monsters stand across the middle), without the level and the gold.
+     */
+    private void drawParty(Canvas c) {
+        if (stripBottom <= 0) return;
+        float k = dsPixel(), x = STRIP_M * k, y = STRIP_M * k;
+        int n = members(), across = battle ? 2 : 4, ch = cardH(battle);
+        for (int i = 0; i < n; i++) {
+            float cx = x + i % across * (CARD_W + 2) * k, cy = y + i / across * (ch + 10) * k;
+            String name = partyNames[i] == null ? "" : partyNames[i].trim();
+            PartyCards.card(c, new RectF(cx, cy, cx + CARD_W * k, cy + ch * k), k, name, party, i, partyStatus[i],
+                    battle && name.equals(cardMark), battle, DqStyle.FILL_SEE);
+        }
+        if (battle) return;
+        float gx = x + n * (CARD_W + 2) * k;
+        PartyCards.gold(c, new RectF(gx, y, gx + 60 * k, y + (effect == null ? 12 + 2 * lh() : ch) * k), k, partyInfo[0],
+                partyInfo[1], effect, effectSteps, DqStyle.FILL_SEE);
+    }
+
+    // Superseded 2026-12-28 by the party's windows above. Out of the build, kept for reference.
+    // /**
+    //  * The party as cards like the remakes: name, level in small type, a green
+    //  * HP bar and a blue MP bar with their numbers. Field menu: bottom left;
+    //  * battle: right.
+    //  */
+    // private void drawPartyCards(Canvas c, java.util.ArrayList<RectF> menus) {
+    //     int[] d = MainActivity.nativeParty(partyNames);
+    //     int n = d.length > 0 ? Math.min(d[0], 4) : 0;
+    //     if (d.length < 1 + 6 * n) n = 0;
+    //     float w = getWidth(), h = getHeight();
+    //     float cw = w * 0.23f, ch = h * 0.15f, gapY = h * 0.012f;
+    //     if (battle) {
+    //         // 60% of the field size, a stack in the top right corner
+    //         cw *= 0.6f;
+    //         ch *= 0.6f;
+    //         gapY *= 0.6f;
+    //     }
+    //     float left = battle ? w * 0.985f - cw : w * 0.04f;
+    //     float bottom = battle ? h * 0.025f + n * (ch + gapY) : h * 0.95f;
+    //     if (!battle) {
+    //         // the field: smaller, a stack at the right ending above the gold window
+    //         // (or where it would be), clear of the message box
+    //         cw = w * 0.17f;
+    //         ch = h * 0.105f;
+    //         left = w * 0.96f - cw;
+    //         bottom = Math.min(goldTop, messageTop) - gapY;
+    //         // a wide window (the item list) reaches in under them: the stack starts below it,
+    //         // if it fits there
+    //         float tall = n * (ch + gapY) - gapY, top = bottom - tall;
+    //         for (RectF m : menus)
+    //             if (m.right > left && m.top < top + tall && m.bottom > top) top = m.bottom + gapY;
+    //         boolean fits = top + tall <= Math.min(messageTop - gapY, h * 0.95f);
+    //         for (RectF m : menus) fits &= m.right <= left || m.top >= top + tall || m.bottom <= top;
+    //         if (fits) bottom = top + tall;
+    //     }
+    //     for (int i = 0; i < n; i++) {
+    //         // (6 a member: level, HP, max HP, MP, max MP, EXP to the next level)
+    //         int lv = d[1 + 6 * i], hp = d[2 + 6 * i], hpMax = d[3 + 6 * i], mp = d[4 + 6 * i], mpMax = d[5 + 6 * i];
+    //         float top = bottom - (n - i) * (ch + gapY) + gapY;
+    //         RectF r = new RectF(left, top, left + cw, top + ch);
+    //         drawPanel(c, r);
+    //         float pad = ch * 0.10f, size = ch * 0.27f;
+    //         String name = partyNames[i] != null ? partyNames[i].trim() : "";
+    //         text.setTextSize(size);
+    //         text.setColor(Color.rgb(242, 240, 236));
+    //         c.drawText(name, r.left + pad * 1.4f, r.top + pad + size * 0.85f, text);
+    //         float nameW = text.measureText(name);
+    //         text.setTextSize(size * 0.62f);
+    //         text.setColor(Color.rgb(200, 196, 186));
+    //         c.drawText("Lv. " + lv, r.left + pad * 1.4f + nameW + size * 0.4f, r.top + pad + size * 0.85f, text);
+    //         drawBar(c, r, pad, r.top + ch * 0.64f, "HP", hp, hpMax, Color.rgb(96, 210, 96), Color.rgb(40, 120, 40));
+    //         drawBar(c, r, pad, r.top + ch * 0.90f, "MP", mp, mpMax, Color.rgb(90, 180, 240), Color.rgb(30, 90, 150));
+    //         if (battle && cardMark != null && cardMark.equals(name)) drawCardCursor(c, r);
+    //     }
+    //     text.setColor(Color.rgb(242, 240, 236));
+    // }
     // battle: the member whose card gets the cursor (the one choosing a command, or the
     // ally the game's cursor is on), and the game's cursor sprite with its offset (DS px)
     private String cardMark;
     private float[] cardCursor;
     private float cardCursorDx;
 
-    /**
-     * The game's cursor (its sprite as the game animates it: frame and bob) left of a
-     * card, pointing at it; the remakes' chevron, bobbing, when there is no sprite.
-     */
-    private void drawCardCursor(Canvas c, RectF r) {
-        float y = r.centerY();
-        if (cardCursor != null) {
-            float scale = r.height() * 0.45f / cardCursor[3];
-            drawSprite(c, cardCursor, r.left - r.height() * 0.05f + cardCursorDx * scale, y, scale);
-        } else {
-            float a = r.height() * 0.13f, bob = (frame / 10) % 2 == 0 ? 0 : a * 0.5f;
-            drawChevron(c, r.left - a * 0.4f - bob, y, a);
-        }
-    }
-
-    /** A labelled bar with its value above its right end, at baseline y in card r. */
-    private void drawBar(Canvas c, RectF r, float pad, float y, String label, int v, int max, int col, int dark) {
-        float size = r.height() * 0.19f;
-        text.setTextSize(size);
-        text.setColor(col);
-        float lx = r.left + pad * 1.4f;
-        c.drawText(label, lx, y, text);
-        String val = String.valueOf(v);
-        text.setColor(Color.rgb(242, 240, 236));
-        c.drawText(val, r.right - pad * 1.4f - text.measureText(val), y - size * 0.5f, text);
-        float bx = lx + size * 1.9f, bw = r.right - pad * 1.4f - bx, bh = size * 0.40f, by = y - bh;
-        fill.setShader(null);
-        fill.setColor(Color.argb(200, 10, 10, 10));
-        c.drawRect(bx, by, bx + bw, by + bh, fill);
-        float frac = max > 0 ? Math.max(0f, Math.min(1f, v / (float) max)) : 0f;
-        fill.setShader(new LinearGradient(0, by, 0, by + bh, col, dark, Shader.TileMode.CLAMP));
-        c.drawRect(bx, by, bx + bw * frac, by + bh, fill);
-        fill.setShader(null);
-    }
+    // Superseded 2026-12-28 with the cards. Out of the build, kept for reference.
+    // /**
+    //  * The game's cursor (its sprite as the game animates it: frame and bob) left of a
+    //  * card, pointing at it; the remakes' chevron, bobbing, when there is no sprite.
+    //  */
+    // private void drawCardCursor(Canvas c, RectF r) {
+    //     float y = r.centerY();
+    //     if (cardCursor != null) {
+    //         float scale = r.height() * 0.45f / cardCursor[3];
+    //         drawSprite(c, cardCursor, r.left - r.height() * 0.05f + cardCursorDx * scale, y, scale);
+    //     } else {
+    //         float a = r.height() * 0.13f, bob = (frame / 10) % 2 == 0 ? 0 : a * 0.5f;
+    //         drawChevron(c, r.left - a * 0.4f - bob, y, a);
+    //     }
+    // }
+    //
+    // /** A labelled bar with its value above its right end, at baseline y in card r. */
+    // private void drawBar(Canvas c, RectF r, float pad, float y, String label, int v, int max, int col, int dark) {
+    //     float size = r.height() * 0.19f;
+    //     text.setTextSize(size);
+    //     text.setColor(col);
+    //     float lx = r.left + pad * 1.4f;
+    //     c.drawText(label, lx, y, text);
+    //     String val = String.valueOf(v);
+    //     text.setColor(Color.rgb(242, 240, 236));
+    //     c.drawText(val, r.right - pad * 1.4f - text.measureText(val), y - size * 0.5f, text);
+    //     float bx = lx + size * 1.9f, bw = r.right - pad * 1.4f - bx, bh = size * 0.40f, by = y - bh;
+    //     fill.setShader(null);
+    //     fill.setColor(Color.argb(200, 10, 10, 10));
+    //     c.drawRect(bx, by, bx + bw, by + bh, fill);
+    //     float frac = max > 0 ? Math.max(0f, Math.min(1f, v / (float) max)) : 0f;
+    //     fill.setShader(new LinearGradient(0, by, 0, by + bh, col, dark, Shader.TileMode.CLAMP));
+    //     c.drawRect(bx, by, bx + bw * frac, by + bh, fill);
+    //     fill.setShader(null);
+    // }
 
     static float num(String v) {  // (BattlePad's too)
         try { return Float.parseFloat(v); } catch (RuntimeException e) { return 0; }
@@ -1716,7 +1863,7 @@ public class HudView extends View {
             minX = Math.min(minX, p.x); minY = Math.min(minY, p.y); maxX = Math.max(maxX, p.x + p.w);
         }
         if (minX > 1e8f) return;
-        float ox = right > 0 ? right + gap * 2 : w * 0.05f, oy = h * 0.05f;
+        float ox = right > 0 ? right + gap * 2 : menuLeft(), oy = menuTop();
         if (ox + (maxX - minX) * k > w * 0.97f) ox = Math.max(w * 0.03f, w * 0.97f - (maxX - minX) * k);
         for (int i = 0; i < ps.size(); i++) {
             Panel p = ps.get(i);
@@ -1734,9 +1881,9 @@ public class HudView extends View {
         float gap = getHeight() * 0.012f, limit = messageTop - gap;
         for (int k = 0; k < ps.size(); k++) {
             RectF r = rs.get(k);
-            if (isGold(ps.get(k)) || r.bottom <= limit) continue;
+            if (r.bottom <= limit) continue;
             float dy = r.bottom - limit;
-            r.offset(0, -Math.min(dy, r.top - getHeight() * 0.03f));
+            r.offset(0, -Math.max(0, Math.min(dy, r.top - (stripBottom > 0 ? menuTop() : getHeight() * 0.03f))));
         }
     }
 
@@ -1823,10 +1970,15 @@ public class HudView extends View {
     }
 
     private RectF dsMenuRect(Panel p) {
-        float h = getHeight(), k = dsPixel();
+        float h = getHeight(), k = dsPixel(), w0 = getWidth();
         RectF r = layout(p);
         r.right = r.left + (p.padL + p.w + p.grow) * k;
-        r.bottom = r.top + p.h * k;
+        r.bottom = r.top + p.shownH() * k;
+        if (battle && p.y >= 192 && p.shownH() > 70) {
+            // a list with its command's tab: as low as it goes, under the monsters
+            r.offsetTo(w0 * 0.012f, h * 0.985f - r.height());
+            return r;
+        }
         if (!battle && isGold(p)) r.offset(getWidth() * 0.96f - r.right, h * 0.73f - r.bottom);
         if (r.right > getWidth() * 0.97f) r.offset(getWidth() * 0.97f - r.right, 0);
         if (r.bottom > h * 0.97f) r.offset(0, h * 0.97f - r.bottom);
@@ -1954,17 +2106,13 @@ public class HudView extends View {
     }
 
     /** A dark see-through panel with a light border, the remakes' window. */
-    // the panels' shade: one gradient over y 0-1, moved onto each panel (not made anew each draw)
-    private final LinearGradient panelShade = new LinearGradient(0, 0, 0, 1, Color.argb(215, 8, 10, 14),
-            Color.argb(185, 22, 26, 30), Shader.TileMode.CLAMP);
-    private final android.graphics.Matrix panelShadeAt = new android.graphics.Matrix();
+    // (one background for every window, dark enough on bright ground; 2026-12-28)
+    private static final int PANEL_FILL = 0xdc0e1116;
 
     private void drawPanel(Canvas c, RectF r) {
         float h = getHeight();
-        panelShadeAt.setScale(1, Math.max(r.height(), 0.001f));
-        panelShadeAt.postTranslate(0, r.top);
-        panelShade.setLocalMatrix(panelShadeAt);
-        fill.setShader(panelShade);
+        fill.setShader(null);
+        fill.setColor(PANEL_FILL);
         float rad = h * 0.006f;
         c.drawRoundRect(r, rad, rad, fill);
         line.setColor(Color.argb(230, 10, 10, 10));
@@ -2017,7 +2165,7 @@ public class HudView extends View {
                 x1 = Math.max(x1, sp[0] + sp[2]); y1 = Math.max(y1, sp[1] + sp[3]);
             }
             box.set(0, 0, padX * 2 + (x1 - x0) * k, padY * 2 + (y1 - y0) * k);
-            box.offsetTo(w * 0.77f - box.width(), h * 0.735f - box.height());  // (left of the party cards)
+            box.offsetTo(w * 0.865f - box.width(), Math.min(h * 0.735f, messageTop - h * 0.010f) - box.height());
             drawPanel(c, box);
             float bl = box.left, bt = box.top;
             for (float[] sp : pics)  // drawSprite: x is the sprite's right edge, y its middle
@@ -2029,7 +2177,7 @@ public class HudView extends View {
         text.setTextSize(size);
         float tw = Math.max(text.measureText("Yes"), text.measureText("No"));
         box.set(0, 0, padX * 2 + chev + tw, padY * 2 + line * 2);
-        box.offsetTo(w * 0.77f - box.width(), h * 0.735f - box.height());  // (left of the party cards)
+        box.offsetTo(w * 0.865f - box.width(), Math.min(h * 0.735f, messageTop - h * 0.010f) - box.height());
         drawPanel(c, box);
         // (no cursor here: only the game's own pixel cursor is shown, and its pictures
         // were not found; the choice bright, the other dimmed)
@@ -2042,7 +2190,6 @@ public class HudView extends View {
     }
 
     private float messageTop = Float.MAX_VALUE;  // the message box's top (its speaker tab's) this frame
-    private float goldTop;  // the gold window's top this frame (where it would be when not shown)
     private int talkChara = -1;  // the sprite (data/CHR/hNNN) of the town character talked to; -1: none
     private java.util.HashMap<Integer, String> speakerLabels;
     private long speakerLabelsTime;
@@ -2131,6 +2278,23 @@ public class HudView extends View {
         if (!battle) all = all.replace(LINE_BREAK, ' ');
         int printed;
         try { printed = Integer.parseInt(f[2]); } catch (RuntimeException e) { printed = all.length(); }
+        // the game's full-width digits and spaces (the save question's time): as the rest of the
+        // text, and no gap left by its padding
+        StringBuilder clean = new StringBuilder(all.length());
+        int typed = printed;
+        for (int i = 0; i < all.length(); i++) {
+            char ch = all.charAt(i);
+            if (ch >= 0xFF01 && ch <= 0xFF5E) ch = (char) (ch - 0xFF01 + '!');
+            else if (ch == 0x3000) ch = ' ';
+            if (!battle && !centred && ch == ' ' && i + 1 < all.length() && clean.length() > 0
+                    && clean.charAt(clean.length() - 1) == ' ') {
+                if (i < printed) typed--;
+                continue;
+            }
+            clean.append(ch);
+        }
+        all = clean.toString();
+        printed = typed;
         // the speaker: on a tab over the box like the HD-2D remakes (the unnamed "*": none)
         String name = speaker(all);
         if (name != null) {
@@ -2143,8 +2307,14 @@ public class HudView extends View {
         int target = Math.min(all.length(), printed);
 
         // battles: at the top under the turn order (the party stands along the bottom),
-        // clear of the party cards on the right
-        if (battle) box.set(w * 0.135f, h * 0.13f, w * 0.82f, h * 0.34f);
+        // and the party's windows
+        if (battle) {
+            // (between two messages the game's box is empty for a moment: kept that long, not longer)
+            if (!all.trim().isEmpty()) messageSeen = frame;
+            else if (frame - messageSeen > 10) return;
+            // right of the party's windows, under the turn order
+            box.set(Math.max(w * 0.135f, stripRight + h * 0.012f), h * 0.13f, w * 0.865f, h * 0.31f);
+        }
         else box.set(w * 0.135f, h * 0.745f, w * 0.865f, h * 0.955f);
         float k = Math.max(1, (float) Math.floor(h / 360f)) + messageTextSize, line = gameFont.cellH * k * 1.25f;
         float left = box.left + w * 0.035f, maxW = box.width() - w * 0.07f;
@@ -2174,7 +2344,7 @@ public class HudView extends View {
         float need = h * 0.045f + (n - 1) * line + gameFont.cellH * k + h * 0.02f;
         if (need > box.height()) {
             if (battle) box.bottom = Math.min(h * 0.75f, box.top + need);
-            else box.top = Math.max(h * 0.30f, box.bottom - need);
+            else box.top = Math.max(stripBottom > 0 ? menuTop() : h * 0.30f, box.bottom - need);
         }
         drawPanel(c, box);
         messageTop = box.top;

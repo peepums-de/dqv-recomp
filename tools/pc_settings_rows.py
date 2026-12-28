@@ -19,6 +19,8 @@ rows = []
 for m in re.finditer(r"static final Row (\w+) = new Row\((.*?)\);", text, re.S):
     var, args = m.group(1), m.group(2)
     key = re.match(r'\s*"([^"]+)"', args).group(1)
+    if key.startswith("btn"):  # Controls > Buttons: the PC has its own page (input.cpp)
+        continue
     label = re.findall(r'"([^"]*)"', args)[1]
     rest = args.split('"' + label + '"', 1)[1]
     default = int(re.match(r"\s*,\s*(\d+)", rest).group(1))

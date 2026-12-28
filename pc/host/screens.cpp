@@ -64,6 +64,23 @@ u64 now_ms() { return GetTickCount64(); }
 const uint32_t PAGE = Color::rgb(12, 14, 28), ROW_BG = Color::rgb(24, 28, 52), ROW_ON = Color::rgb(60, 80, 150),
                NOTE = Color::rgb(150, 160, 200), HINT_TEXT = Color::rgb(120, 130, 170), GAME_LINE = Color::rgb(230, 200, 120);
 
+// A hint with the buttons of what is played on: {A} and {B} as the keys Enter and Esc, or as
+// the controller's own names for the buttons that do the game's A and B
+std::wstring keys(const std::wstring& t) {
+    std::wstring out;
+    for (size_t i = 0; i < t.size(); i++) {
+        if (t[i] == L'{' && i + 2 < t.size() && t[i + 2] == L'}') {
+            const bool a = t[i + 1] == L'A';
+            std::string n = pcinput::pad_last() ? pcinput::pad_text(a ? 0 : 1) : a ? "Enter" : "Esc";
+            out += W(n.empty() ? (a ? "Enter" : "Esc") : n);
+            i += 2;
+        } else {
+            out += t[i];
+        }
+    }
+    return out;
+}
+
 enum Nav { UP, DOWN, LEFT, RIGHT, ACCEPT, BACK };
 
 // ----------------------------------------------------------------- drawing
@@ -180,7 +197,7 @@ struct Ui {
         window(m, m, std::max(96.0f, width(title) + 28), th);
         say(title, m + 14, m + 6, DqStyle::TEXT);
         window(m, H - m - th, W - 2 * m, th);
-        fit(hint, m + 14, H - m - th + 6, W - m - 10, DqStyle::DIM);
+        fit(keys(hint), m + 14, H - m - th + 6, W - m - 10, DqStyle::DIM);
         float top = m + th + 4, bottom = std::min(H - m - th - 4, top + content + 12);
         window(m, top, ww, bottom - top);
         x = m + 6, y = top + 6, rw = ww - 12, rh = bottom - top - 12;
@@ -264,7 +281,7 @@ struct Page {
     std::vector<Item> items;
 };
 
-enum PageId { P_MAIN, P_GAMEPLAY, P_CONTROLS, P_SOUND, P_CAMERA, P_CHEATS, P_BATTLE_CHEATS, P_TIME, P_GENERAL, P_COUNT };
+enum PageId { P_MAIN, P_GAMEPLAY, P_CONTROLS, P_SOUND, P_CAMERA, P_PICTURE, P_CHEATS, P_BATTLE_CHEATS, P_TIME, P_GENERAL, P_COUNT };
 enum GeneralId { G_EXPORT, G_FOLDER, G_REPORT, G_SETUP };
 
 const std::vector<Page>& pages() {
@@ -273,34 +290,35 @@ const std::vector<Page>& pages() {
          // the game's own three (its Misc > Settings screen), then the app's pages
          {{I_GAME, nullptr, "Battle message speed", 0, nullptr},
           {I_GAME, nullptr, "Music volume", 1, nullptr},
-          {I_GAME, nullptr, "Sound volume", 2, nullptr},
+          {I_GAME, nullptr, "Sound effects volume", 2, nullptr},
           {I_PAGE, nullptr, "Gameplay", P_GAMEPLAY, nullptr},
           {I_PAGE, nullptr, "Controls", P_CONTROLS, nullptr},
-          {I_PAGE, nullptr, "Sound and rumble", P_SOUND, nullptr},
+          {I_PAGE, nullptr, "Sound and vibration", P_SOUND, nullptr},
           {I_PAGE, nullptr, "Camera", P_CAMERA, nullptr},
+          {I_PAGE, nullptr, "Picture", P_PICTURE, nullptr},
           {I_PAGE, nullptr, "Cheats", P_CHEATS, nullptr},
-          {I_SCREEN, nullptr, "Monster book", S_BOOK, nullptr},  // (the Thor: the panel's Monsters button)
+          {I_SCREEN, nullptr, "Monster book", S_BOOK, nullptr},
           {I_SCREEN, nullptr, "RetroAchievements", S_RA, nullptr},
           {I_PAGE, nullptr, "General", P_GENERAL, nullptr}}},
         {"Gameplay",
          {{I_ROW, "textSpeed"}, {I_ROW, "messageText"}, {I_ROW, "encounters"}, {I_ROW, "expMult"}, {I_ROW, "goldMult"},
           {I_ROW, "healOnLevel"}, {I_ROW, "alwaysDrops"}, {I_ROW, "equipSort"}, {I_ROW, "talkMark"},
-          {I_ROW, "turnOrder"}, {I_ROW, "battleParty"}, {I_ROW, "battleSpeed"}, {I_ROW, "gameInfo"}}},
+          {I_ROW, "turnOrder"}, {I_ROW, "battleParty"}, {I_ROW, "battleSpeed"}}},
         {"Controls",
          {{I_SCREEN, nullptr, "Keyboard keys", S_KEYS, nullptr},
           {I_SCREEN, nullptr, "Controller buttons", S_PAD, nullptr},
           {I_ROW, "ffMode"},
           {I_ROW, "runMode"},
           {I_ROW, "runSpeed"}}},
-        {"Sound and rumble",
-         {{I_ROW, "haptics", "Controller rumble"},
-          {I_ROW, "music", "Music level (all)"},
-          {I_ROW, "effects", "Sound effects level (all)"},
+        {"Sound and vibration",
+         {{I_ROW, "haptics"},
+          {I_ROW, "music"},
+          {I_ROW, "effects"},
           {I_ROW, "fastMusic"}}},
         {"Camera",
-         {{I_ROW, "zoom", "Camera zoom (right stick, Page Up/Down)"}, {I_ROW, "tilt"}, {I_ROW, "smoothTurn"},
-          {I_ROW, "freeTurn"}, {I_ROW, "dof"}, {I_ROW, "water"}, {I_ROW, "waterReflections"},
-          {I_ROW, "hdLighting"}}},
+         {{I_ROW, "zoom"}, {I_ROW, "tilt"}, {I_ROW, "smoothTurn"}, {I_ROW, "freeTurn"}}},
+        {"Picture",
+         {{I_ROW, "dof"}, {I_ROW, "water"}, {I_ROW, "waterReflections"}, {I_ROW, "hdLighting"}}},
         {"Cheats",
          {{I_SCREEN, nullptr, "Give items", S_GIVE, nullptr},
           {I_SCREEN, nullptr, "Travel", S_TRAVEL, nullptr},
@@ -325,8 +343,9 @@ const std::vector<Page>& pages() {
          {{I_GENERAL, nullptr, "Export your save", G_EXPORT, nullptr},
           {I_GENERAL, nullptr, "Open the data folder (save, log)", G_FOLDER, nullptr},
           {I_GENERAL, nullptr, "Copy a bug report", G_REPORT, nullptr},
-          {I_GENERAL, nullptr, "Run the setup again (ROM, save import)", G_SETUP, nullptr},
-          {I_SCREEN, nullptr, "Check for updates", S_UPDATE, nullptr}}},
+          {I_GENERAL, nullptr, "Run the setup again (import a save, ROM)", G_SETUP, nullptr},
+          {I_SCREEN, nullptr, "Check for updates", S_UPDATE, nullptr},
+          {I_ROW, "gameInfo"}}},
     };
     return p;
 }
@@ -350,14 +369,12 @@ std::wstring game_text(int msg, const wchar_t* fallback) {
     return t.empty() ? fallback : t;
 }
 
-// the game's three rows: their names and the ends of their scales, in its words
+// the game's three rows: the ends of their scales, in its words
 // (TownMenuScreens' settings screen: 0xe00001b3-ba)
-const int kGameName[3] = {static_cast<int>(0xe00001b5), static_cast<int>(0xe00001b3), static_cast<int>(0xe00001b4)};
 const int kGameLow[3] = {static_cast<int>(0xe00001b7), static_cast<int>(0xe00001b9), static_cast<int>(0xe00001b9)};
 const int kGameHigh[3] = {static_cast<int>(0xe00001b8), static_cast<int>(0xe00001ba), static_cast<int>(0xe00001ba)};
 
 std::wstring item_title(const Item& it) {
-    if (it.kind == I_GAME) return game_text(kGameName[it.target], W(it.title).c_str());
     if (it.title) return W(it.title);
     int r = it.key ? row_of(it.key) : -1;
     return r < 0 ? L"?" : W(pcsettings::label(r));
@@ -401,8 +418,7 @@ struct Settings : Screen {
     void draw(Ui& ui) override {
         float x, y, rw, rh;
         ui.page(W(pages()[page].title),
-                page == P_MAIN ? L"Up/Down: choose   Left/Right: change   A: open   B: back to the game"
-                               : L"Up/Down: choose   Left/Right or A: change   B: back",
+                hint(),
                 items().size() * (ui.lh + 2.0f), x, y, rw, rh);
         if (page == P_MAIN) {  // the version (version.h), top right
             const std::wstring v = L"Version " + W(DQV_VERSION_TEXT);
@@ -426,14 +442,20 @@ struct Settings : Screen {
                           ui.say(hi, hx, ty, DqStyle::DIM);
                           ui.steps(hx - 6, ty + ui.font.cellH / 2.0f, PC_GameOption(m.target, -1), on, m.target != 0);
                           ui.sayRight(lo, hx - 6 - 53 - 6, ty, DqStyle::DIM);
-                      } else if (m.kind == I_ACTION || m.kind == I_GENERAL) {
-                          ui.sayRight(L"A", xr, ty, DqStyle::DIM);
-                      } else {
+                      } else if (m.kind != I_ACTION && m.kind != I_GENERAL) {  // (those: the hint says what A does)
                           ui.arrow(xr - 4, ty + ui.font.cellH / 2.0f, true, on ? DqStyle::GOLD : DqStyle::DIM);
                       }
                       // the game's three rows apart from the app's pages
-                      if (page == P_MAIN && i == 2 && it[i].kind == I_GAME) DqStyle::divider(*ui.c, ui.R(x - 6, top, rw + 12, ui.lh + 6), ui.k, ui.lh + 3);
+                      if (page == P_MAIN && i == 2 && it[i].kind == I_GAME) DqStyle::divider(*ui.c, ui.R(x - 6, top, rw + 12, ui.lh + 6), ui.k, ui.lh - 1);
                   });
+    }
+
+    // what the chosen row does
+    std::wstring hint() {
+        const ItemKind kind = items()[selected].kind;
+        return std::wstring(L"Up/Down: choose   ") +
+               (kind == I_ROW || kind == I_GAME ? L"Left/Right: change" : kind == I_PAGE || kind == I_SCREEN ? L"{A}: open" : L"{A}: do it") +
+               (page == P_MAIN ? L"   {B}: back to the game" : L"   {B}: back");
     }
 
     void change(int i, int step) {
@@ -548,7 +570,10 @@ struct Update : Screen {
         const pcupdate::Info i = pcupdate::info();
         if (i.state != last) selected = 0, last = i.state;
         float x, y, rw, rh;
-        ui.page(L"Updates", L"Up/Down: choose   A: select   B: back", 15.0f * ui.lh, x, y, rw, rh);
+        // (as tall as what it says: the notes of a new version, else a line or a few)
+        const bool notes = i.state == pcupdate::AVAILABLE, more = i.state == pcupdate::READY || i.state == pcupdate::DOWNLOAD_FAILED;
+        ui.page(L"Updates", yes(i.state) ? L"Up/Down: choose   {A}: select   {B}: back" : L"{A} or {B}: back",
+                (notes ? 15.0f : more ? 8.0f : 3.5f) * ui.lh, x, y, rw, rh);
         const float tx = x + 14, tw = rw - 28;
         float ty = y + 2;
         auto say = [&](const std::string& s, uint32_t color) { ty += ui.wrap(W(s), tx, ty, tw, color) * ui.lh; };
@@ -635,16 +660,17 @@ struct Bindings : Screen {
     explicit Bindings(bool p) : pad(p) {}
 
     std::wstring bound(int a) {
-        std::string n = pad ? pcinput::pad_name(a) : pcinput::key_name(a);
+        std::string n = pad ? pcinput::pad_text(a) : pcinput::key_text(a);
         return n.empty() ? L"None" : W(n);
     }
 
     void draw(Ui& ui) override {
         float x, y, rw, rh;
         ui.page(pad ? L"Controller buttons" : L"Keyboard keys",
-                capture >= 0 ? (pad ? L"Press the button for it   Escape: cancel   Delete: none"
-                                    : L"Press the key for it   Escape: cancel   Delete: none")
-                             : L"Up/Down: choose   A: change   B: back",
+                capture < 0 ? std::wstring(L"Up/Down: choose   {A}: change   {B}: back")
+                            : (pad ? L"Press the new button (the same one keeps it)   Esc: cancel   Delete: none   "
+                                   : L"Press the new key   Esc or a controller's button: cancel   Delete: none   ") +
+                                  (L"Cancels in " + std::to_wstring((captureUntil - std::min(captureUntil, now_ms())) / 1000 + 1)),
                 pcinput::actions() * (ui.lh + 1.0f), x, y, rw, rh);
         list.draw(ui, x, y, rw, rh, pcinput::actions(), selected, static_cast<float>(ui.lh + 1), [&](int i, float top) {
             bool on = i == selected;
@@ -702,9 +728,12 @@ struct Bindings : Screen {
             capture = -1;
             return;
         }
-        if (!pad) return;
         u32 raw = pcinput::pad_raw(), fresh = raw & ~padBefore;
         padBefore = raw;
+        if (!pad) {  // (waiting for a key: a controller's button gives up)
+            if (fresh) capture = -1;
+            return;
+        }
         if (fresh) {
             u32 bit = fresh & (~fresh + 1);  // the lowest new one
             pcinput::bind_pad(capture, static_cast<int>(bit));
@@ -783,7 +812,7 @@ struct GiveItems : Screen {
     }
     void draw(Ui& ui) override {
         float x, y, rw, rh;
-        ui.page(L"Give items", L"Type: search   Up/Down: choose   Left/Right: how many   A: give   B: back", 9999, x, y,
+        ui.page(L"Give items", L"Type: search   Up/Down: choose   Left/Right: how many   {A}: give   {B}: back", 9999, x, y,
                 rw, rh);
         // the search field, the count at its right
         std::wstring cnt = L"How many  " + std::to_wstring(COUNTS[count]);
@@ -863,7 +892,7 @@ struct Travel : Screen {
     std::vector<std::wstring> names;
     std::vector<bool> visited;
     bool all = false;
-    int selected = 0;
+    int selected = 0, asked = -1;  // asked: the unopened place to be confirmed
     RowList list;
     RectF modeBox;
 
@@ -887,7 +916,7 @@ struct Travel : Screen {
     }
     void draw(Ui& ui) override {
         float x, y, rw, rh;
-        ui.page(L"Travel", L"Up/Down: choose   Left/Right: opened or all   A: go   B: back", 9999, x, y, rw, rh);
+        ui.page(L"Travel", L"Up/Down: choose   Left/Right: opened or all   {A}: go   {B}: back", 9999, x, y, rw, rh);
         int lines = ui.wrap(L"Like the Zoom spell. Where the story holds you (a prison, an event), leaving can break "
                             L"the story: don't save afterwards if unsure.",
                             x + 8, y, rw - 16, DqStyle::DIM);
@@ -919,6 +948,11 @@ struct Travel : Screen {
     void go() {
         if (selected >= static_cast<int>(shown.size())) return;
         int n = shown[selected];
+        if (!visited[n] && asked != n) {  // the story has not opened it: asked first
+            asked = n;
+            toast(U8(names[n] + L" is not opened yet: the story may break. " + keys(L"{A}") + L" again: go anyway"));
+            return;
+        }
         town::travel(dests[n]);
         toast(U8(names[n] + L": off once you're free in the field"));
         closed = true;
@@ -928,13 +962,16 @@ struct Travel : Screen {
         switch (n) {
         case UP:
             if (c) selected = (selected + c - 1) % c;
+            asked = -1;
             break;
         case DOWN:
             if (c) selected = (selected + 1) % c;
+            asked = -1;
             break;
         case LEFT:
         case RIGHT:
             all = !all;
+            asked = -1;
             filter();
             break;
         case ACCEPT:
@@ -966,7 +1003,7 @@ struct Rename : Screen {
     }
     void draw(Ui& ui) override {
         float x, y, rw, rh;
-        ui.page(L"Rename the hero", L"Type the name   Enter: save   Escape or B: cancel", 3 * ui.lh + 30.0f, x, y, rw, rh);
+        ui.page(L"Rename the hero", L"Type the name   {A}: save   {B}: cancel", 3 * ui.lh + 42.0f, x, y, rw, rh);
         ui.say(now.empty() ? L"Load an adventure log first." : L"Now: " + now + L"   (8 characters at most)", x + 8, y,
                DqStyle::DIM);
         y += ui.lh + 6;
@@ -1024,8 +1061,8 @@ struct Achievements : Screen {
         std::vector<std::string> s = status();
         state = atoi(s[0].c_str());
         ui.page(L"RetroAchievements",
-                state == 2 ? L"A: log out   B: back" : L"Type   Up/Down or Tab: next field   Enter: log in   B or Escape: back",
-                6 * ui.lh + 30.0f, x, y, rw, rh);
+                state == 2 ? L"{A}: log out   {B}: back" : L"Type   Up/Down or Tab: next field   {A}: log in   {B}: back",
+                6 * ui.lh + 38.0f, x, y, rw, rh);
         int lines = ui.wrap(L"Casual mode, with your retroachievements.org account. Your password is sent to "
                             L"RetroAchievements once; only the login token it gives back is kept.",
                             x + 8, y, rw - 16, DqStyle::DIM);
@@ -1197,9 +1234,9 @@ struct Book : Screen {
         c.drawRect(0, 0, w, h, black);
         win.set(ox + m * k, oy + m * k, ox + (Wd - m) * k, oy + (Hd - m - 32) * k);
         back.set(ox + (Wd - m - 80) * k, oy + (Hd - m - 30) * k, ox + (Wd - m) * k, oy + (Hd - m) * k);
-        fightBox.set(back.left - 124 * k, back.top, back.left - 4 * k, back.bottom);
+        fightBox.set(back.left - 134 * k, back.top, back.left - 4 * k, back.bottom);
         DqStyle::window(c, win, k, DqStyle::FILL);
-        float x = win.left + 8 * k, y = win.top + 6 * k;
+        float x = win.left + 14 * k, y = win.top + 6 * k;
         float cGold = win.right - 12 * k, cExp = cGold - 48 * k, cDef = cExp - 46 * k;
         font.setColor(DqStyle::TEXT);
         font.draw(c, L"Monster book", x, y, k);
@@ -1272,16 +1309,23 @@ struct Book : Screen {
             float by = top + (track - bar) * scrollY / maxScroll;
             DqStyle::gauge(c, win.right - 6 * k, by, k, bar, 1);
         }
+        // the hint, as on the other pages, beside its two buttons
+        const RectF hintBox(win.left, back.top, fightBox.left - 4 * k, back.bottom);
+        DqStyle::window(c, hintBox, k, DqStyle::FILL_SEE);
+        font.setColor(DqStyle::DIM);
+        fit(c, L"Up/Down: choose   Left/Right: skip five", hintBox.left + 10 * k, hintBox.centerY() - font.cellH * k / 2,
+            hintBox.right - 6 * k);
         DqStyle::window(c, fightBox, k, DqStyle::FILL_SEE);
         font.setColor(canFight() ? DqStyle::TEXT : DqStyle::DIM);
-        std::wstring fl = canFight() ? L"Fight again  A" : L"Not defeated yet";
+        std::wstring fl = canFight() ? L"Fight again  " + keys(L"{A}") : L"Not defeated yet";
         font.draw(c, fl, fightBox.centerX() - font.width(fl, k) / 2, fightBox.centerY() - font.cellH * k / 2, k);
         DqStyle::window(c, back, k, DqStyle::FILL_SEE);
         font.setColor(DqStyle::TEXT);
-        float bw = font.width(L"Back", k), hw = font.width(L"B", k);
+        const std::wstring bk = keys(L"{B}");
+        float bw = font.width(L"Back", k), hw = font.width(bk, k);
         font.draw(c, L"Back", back.centerX() - (bw + hw + 8 * k) / 2, back.centerY() - font.cellH * k / 2, k);
         font.setColor(DqStyle::DIM);
-        font.draw(c, L"B", back.centerX() + (bw - hw + 8 * k) / 2, back.centerY() - font.cellH * k / 2, k);
+        font.draw(c, bk, back.centerX() + (bw - hw + 8 * k) / 2, back.centerY() - font.cellH * k / 2, k);
     }
     void nav(Nav n) override {
         switch (n) {
@@ -1495,6 +1539,7 @@ void run() {
 }
 
 void on_key(int vk) {
+    pcinput::keyboard_used();
     if (g_stack.empty()) return;
     Screen& top = *g_stack.back();
     bool typing = top.text(), capturing = top.capturing();

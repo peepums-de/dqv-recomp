@@ -30,9 +30,11 @@
 #include <vector>
 
 #include "canvas.h"
+#include "dq_style.h"
 #include "game_font.h"
 #include "hud_native.h"
 #include "pc_hud.h"
+#include "pc_panel.h"
 #include "version.h"
 
 namespace pchud {
@@ -272,7 +274,7 @@ private:
 
     long long frame = 0;
     bool battle = false;  // the description's mode
-    const wchar_t* const BATTLE_SPEEDS[4] = {L"Normal", L"Fast", L"Very Fast", L"Ultra-Fast"};
+    const wchar_t* const BATTLE_SPEEDS[4] = {L"Normal", L"Fast", L"Very fast", L"Ultra-fast"};
     bool screens = false;  // ... the casino's games, the slime races (layoutScreens)
     bool book = false;   // ... the Big Book of Beasts (drawBook)
     bool start = false;  // ... the start menus (adventure logs): windows keep their DS shape
@@ -287,6 +289,12 @@ private:
         // DS pixels of room on the left for the cursor (the DS draws it over its
         // buttons' left edges), and its icons moved right off its text
         float padL = 0, iconDx = 0;
+        // a battle's list: its blank rows left out (compact): the rows kept (DS y0, y1 and how
+        // far they move up), the DS pixels saved, and how far the window itself moves up in its
+        // group (what the windows above it saved)
+        std::vector<std::array<float, 3>> rows;
+        float cut = 0, up = 0;
+        float shownH() const { return h - cut; }
         ItemList* list = nullptr;  // the game's item list in it (or null)
         std::vector<Panel*> members;  // a group of touching windows: them (laid out as one); empty: none
         std::vector<RowP> texts;
@@ -333,7 +341,6 @@ private:
 
     void drawAchievements(Canvas& c);
     static long long raLife(const std::wstring& kind);
-    std::wstring fit(const std::wstring& s, float w);
 
     // the game info (Settings > Gameplay > Game info): its lines in a box, top left
     std::vector<std::wstring> debugLines;
@@ -387,13 +394,23 @@ private:
     static constexpr int STRIKE_FRAMES = 16;
     void drawBattleParty(Canvas& c);
     void drawBattleSpeed(Canvas& c, const std::vector<RectF>& menus);
-    float drawKeyCap(Canvas& c, const std::wstring& key, float x, float base, float w, float h, float size, bool on);
+    float drawKeyCap(Canvas& c, const std::wstring& key, float x, float y, float w, float h, float k, bool on);
     void drawTurns(Canvas& c);
     void drawTurnBox(Canvas& c, const RectF& r, Bitmap* face, bool monster, bool acting, const std::wstring& letter);
 
     std::string partyNames[4];
     bool message = false;  // a message box is shown this frame
-    void drawPartyCards(Canvas& c, const std::vector<RectF>& menus);
+    // The party's windows (panel.cpp, in the corner panel's look: the one display of the party,
+    // 2026-12-28): where they end (0: not shown). The HUD's windows start below them.
+    float stripBottom = 0, stripRight = 0;
+    float menuTop() { return stripBottom > 0 ? stripBottom + getHeight() * 0.010f : getHeight() * 0.05f; }
+    float menuLeft() { return stripBottom > 0 ? 6 * dsPixel() : getWidth() * 0.05f; }
+    // a battle's lists, compacted: the rows seen in use since the list opened (256x384 rows)
+    std::vector<bool> listRows = std::vector<bool>(384);
+    int listAge = 0;  // frames it is open
+    std::array<float, 4> listAt{};
+    void compact(Panel* p);
+    long long messageSeen = -1000;  // the frame a battle's message last had text
 
     // battle: the member whose card gets the cursor (the one choosing a command, or the
     // ally the game's cursor is on), and the game's cursor sprite with its offset (DS px)
@@ -401,9 +418,6 @@ private:
     std::wstring cardMark;
     const Spr* cardCursor = nullptr;
     float cardCursorDx = 0;
-    void drawCardCursor(Canvas& c, const RectF& r);
-    void drawBar(Canvas& c, const RectF& r, float pad, float y, const std::wstring& label, int v, int max, uint32_t col,
-                 uint32_t dark);
 
     // The game's 256x384 window space (both DS screens) as tall as the view, centred
     float dsScale() { return getHeight() / 384.0f; }
@@ -430,12 +444,13 @@ private:
     bool partOfPicture(Panel* p, const Spr* sp);
     void drawSprite(Canvas& c, const Spr* sp, float x, float y, float scale);
     void drawChevron(Canvas& c, float x, float y, float a);
+    static constexpr wchar_t COIN = 0x246A;  // the game's coin character
+    static constexpr uint32_t PANEL_FILL = 0xdc0e1116;
     void drawPanel(Canvas& c, const RectF& r);
     std::vector<const Spr*> yesNoPictures();
     void drawYesNo(Canvas& c, bool no);
 
     float messageTop = FLOAT_MAX;  // the message box's top (its speaker tab's) this frame
-    float goldTop = 0;             // the gold window's top this frame (where it would be when not shown)
     int talkChara = -1;            // the sprite (data/CHR/hNNN) of the town character talked to; -1: none
     bool haveSpeakerLabels = false;
     std::map<int, std::wstring> speakerLabels;
@@ -480,6 +495,8 @@ void HudView::onDraw(Canvas& c) {
     message = false;
     talkChara = -1;
     messageTop = FLOAT_MAX;
+    stripBottom = pcpanel::strip_bottom(getHeight());
+    stripRight = pcpanel::strip_right(getHeight());
     allSprites.clear();
     itemLists.clear();
     plateRows.clear();
@@ -660,8 +677,9 @@ void HudView::onDraw(Canvas& c) {
             }
         }
     }
-    bool status = false;
+    pcpanel::mark(hasCardMark ? cardMark : std::wstring());
     std::vector<Panel*> shown;
+    bool lists = false;
     std::vector<RectF> rects;
     for (Panel* p : panels) {
         // a frame with nothing in it now (the DS shows it empty); drawn natively, what the
@@ -676,25 +694,25 @@ void HudView::onDraw(Canvas& c) {
         // battle: the box above the battlefield (the command and its target): the
         // name plates and the target arrow over the enemies instead
         if (battle && p->y + p->h <= 96) continue;
-        if (!screens && isStatus(p)) {  // the party cards show it instead
-            status = true;
-            continue;
-        }
+        if (!screens && isStatus(p)) continue;  // the party's windows show it instead
+        if (!screens && !start && !battle && isGold(p) && stripBottom > 0) continue;  // (and the gold)
         shown.push_back(p);
+        if (battle && p->y >= 192 && p->h > 96) {
+            lists = true;
+            compact(p);
+        }
         if (!start && !screens) {
             p->iconDx = iconRoom(p);
             p->grow = iconOverhang(p);
         }
         rects.push_back(start && p->list != nullptr ? nativeMenu(nullptr, p, nullptr) : dsMenuRect(p));
     }
+    if (!lists) listAt = {};
     // touching windows (the field menu's buttons, the item menu's): laid out as one
     if (!start && !screens) groupTouching(shown, rects);
     if (screens) layoutScreens(shown, rects);
     else if (!battle && !start) layoutDs(shown, rects);
     else separate(shown, rects);
-    goldTop = getHeight() * 0.66f;
-    for (size_t k = 0; k < shown.size(); k++)
-        if (isGold(shown[k])) goldTop = rects[k].top;
     if (message && !battle && !screens) keepAboveMessage(shown, rects);
     // the groups' windows, each where it is in its group
     for (int k = static_cast<int>(shown.size()) - 1; k >= 0; k--) {
@@ -705,9 +723,9 @@ void HudView::onDraw(Canvas& c) {
         shown.erase(shown.begin() + k);
         float s = dsPixel();
         for (Panel* m : g->members) {
-            float l = gr.left + (m->x + m->shift - g->x) * s, t = gr.top + (m->y - g->y) * s;
+            float l = gr.left + (m->x + m->shift - g->x) * s, t = gr.top + (m->y - m->up - g->y) * s;
             shown.insert(shown.begin() + k, m);
-            rects.insert(rects.begin() + k, RectF(l, t, l + (m->padL + m->w + m->grow) * s, t + m->h * s));
+            rects.insert(rects.begin() + k, RectF(l, t, l + (m->padL + m->w + m->grow) * s, t + m->shownH() * s));
         }
     }
     std::vector<const Spr*> skip;  // the game's yes/no pictures (ours is drawn instead)
@@ -722,7 +740,9 @@ void HudView::onDraw(Canvas& c) {
     if (battle && show_battle_party) drawBattleParty(c);
     if (battle) drawTurns(c);
     if (battle) drawBattleSpeed(c, rects);
-    if (status) drawPartyCards(c, rects);
+    // Superseded 2026-12-28 by the party's windows (panel.cpp): the party shown in one look, in
+    // one place. The cards' code is below, out of the build (#if 0).
+    // if (status) drawPartyCards(c, rects);
     if (battle && !plateInfo.empty()) drawPlateInfo(c);
     drawDebug(c);
     drawAchievements(c);
@@ -764,7 +784,9 @@ void HudView::drawAchievements(Canvas& c) {
     long long life = raLife(f[0]), t = now - raSince;
     float in = std::min(1.0f, std::min(t, life - t) / 300.0f);  // the slide, in and out
     float w = static_cast<float>(getWidth()), h = static_cast<float>(getHeight());
-    float bh = h * 0.115f, bw = w * 0.38f, pad = bh * 0.12f;
+    // in the game's letters: the heading, the title, the description on up to two lines
+    float k = std::max(1.0f, dsPixel() - 1), lh = (gameFont.cellH + 1) * k;
+    float bw = w * 0.42f, pad = 6 * k, bh = 4 * lh + 2 * pad;
     RectF r((w - bw) / 2, 0, (w + bw) / 2, bh);
     r.offset(0, -bh + in * (bh + h * 0.02f));
     drawPanel(c, r);
@@ -780,29 +802,30 @@ void HudView::drawAchievements(Canvas& c) {
     else if (f[0] == L"mastered") head = L"Mastered";
     else if (f[0] == L"progress") head = L"Progress";
     else head = L"RetroAchievements";
-    float right = r.right - pad * 1.4f, maxW = right - x;
-    text.setTextSize(bh * 0.17f);
-    text.setColor(Color::rgb(232, 196, 96));
-    c.drawText(fit(head, maxW), x, r.top + pad + bh * 0.15f, text);
-    text.setTextSize(bh * 0.25f);
-    text.setColor(Color::rgb(242, 240, 236));
-    c.drawText(fit(f[1], maxW), x, r.top + pad + bh * 0.43f, text);
-    text.setTextSize(bh * 0.18f);
-    text.setColor(Color::rgb(200, 196, 186));
-    c.drawText(fit(f[2], maxW), x, r.top + pad + bh * 0.68f, text);
-    text.setColor(Color::rgb(242, 240, 236));
+    float right = r.right - pad * 1.4f, y = r.top + pad;
+    gameFont.setColor(0xfff8d048);
+    gameFont.drawFit(c, head, x, y, right, k);
+    y += lh;
+    gameFont.setColor(Color::rgb(242, 240, 236));
+    gameFont.drawFit(c, f[1], x, y, right, k);
+    y += lh;
+    gameFont.setColor(Color::rgb(200, 196, 186));
+    std::wstring rest = f[2];
+    int end = static_cast<int>(rest.size());
+    while (end > 0 && x + gameFont.width(rest, 0, end, k) > right) end--;
+    if (end < static_cast<int>(rest.size())) {
+        size_t sp = rest.rfind(L' ', end);
+        if (sp != std::wstring::npos && sp > 0) end = static_cast<int>(sp);
+        gameFont.draw(c, rest.substr(0, end), x, y, k);
+        y += lh;
+        rest = trim(rest.substr(end));
+    }
+    gameFont.drawFit(c, rest, x, y, right, k);
 }
 
 /** How long a pop-up stays (ms). */
 long long HudView::raLife(const std::wstring& kind) {
     return kind == L"progress" ? 2500 : kind == L"mastered" ? 7000 : 5000;
-}
-
-/** s cut to width w in the text paint's size ("..." at the end when cut). */
-std::wstring HudView::fit(const std::wstring& s, float w) {
-    if (text.measureText(s) <= w) return s;
-    int n = text.breakText(s, true, w - text.measureText(L"..."), nullptr);
-    return s.substr(0, std::max(0, n)) + L"...";
 }
 
 void HudView::drawDebug(Canvas& c) {
@@ -823,20 +846,13 @@ void HudView::drawDebug(Canvas& c) {
 }
 
 /**
- * Battle: under an enemy group's name plate, its monster book line:
- * times defeated, EXP, gold and the drop ("???" until known). With several
- * groups (their plates are staggered: the lines would run into the next
- * plate) only the one the target arrow is on.
+ * Battle: along the top edge, right of the party's windows (where the turn order
+ * is once the round starts), the enemy group's monster book line: times defeated,
+ * EXP, gold and the drop ("???" until known). With several groups the one the
+ * target arrow is on.
  */
 void HudView::drawPlateInfo(Canvas& c) {
-    float w = static_cast<float>(getWidth()), h = static_cast<float>(getHeight());
-    float vw = w, vh = w * 9 / 16;
-    if (vh > h) {
-        vh = h;
-        vw = h * 16 / 9;
-    }
-    float ox = (w - vw) / 2, oy = (h - vh) / 2, size = h * 0.024f;
-    text.setTextSize(size);
+    float w = static_cast<float>(getWidth()), h = static_cast<float>(getHeight()), k = std::max(1.0f, dsPixel() - 1);
     RowP target = nullptr;
     float best = 24;
     for (RowP f : plateInfo)
@@ -853,16 +869,13 @@ void HudView::drawPlateInfo(Canvas& c) {
         const Row& f = *fp;
         // f: label x y text | name kills drops exp gold drop met
         std::wstring drop = f[9] == L"?" ? L"???" : f[9].empty() ? L"none" : f[9];
-        std::wstring s = L"Defeated " + f[5] + L"   " + f[7] + L" EXP   " + f[8] + L" G   Drop: " + drop;
-        float x = ox + num(f[1]) / 256.0f * vw, y = oy + (num(f[2]) + 18) / 192.0f * vh + size;
-        x = std::max(w * 0.01f, std::min(x, w * 0.99f - text.measureText(s)));
-        text.setStyle(Paint::STROKE);
-        text.setStrokeWidth(size * 0.22f);
-        text.setColor(Color::rgb(10, 12, 30));
-        c.drawText(s, x, y, text);
-        text.setStyle(Paint::FILL);
-        text.setColor(Color::rgb(240, 236, 220));
-        c.drawText(s, x, y, text);
+        std::wstring s = DqStyle::title(trim(plain(f[4]))) + L"   Defeated " + f[5] + L"   " + f[7] + L" EXP   " + f[8] + std::wstring(1, COIN) + L"   Drop: " + drop;
+        float tw = gameFont.width(s, k), pad = 4 * k, bh = gameFont.cellH * k + 2 * pad;
+        float x = std::max(w * 0.025f, stripRight + h * 0.012f) + 2 * pad, y = 6 * dsPixel();
+        box.set(x - 2 * pad, y, x + tw + 2 * pad, y + bh);
+        drawPanel(c, box);
+        gameFont.setColor(Color::rgb(242, 240, 236));
+        gameFont.draw(c, s, x, y + pad, k);
     }
 }
 
@@ -1133,7 +1146,7 @@ std::vector<bool> HudView::cascade(std::vector<Panel*>& ps, std::vector<RectF>& 
     int n = static_cast<int>(ps.size());
     std::vector<bool> placed(n, false);
     if (battle) return placed;
-    float w = static_cast<float>(getWidth()), h = static_cast<float>(getHeight()), gap = h * 0.012f, limit = h * 0.78f;
+    float w = static_cast<float>(getWidth()), h = static_cast<float>(getHeight()), gap = h * 0.012f, limit = h * (stripBottom > 0 ? 0.80f : 0.78f);
     std::vector<int> col;
     for (int k = 0; k < n; k++) {
         Panel* p = ps[k];
@@ -1144,12 +1157,13 @@ std::vector<bool> HudView::cascade(std::vector<Panel*>& ps, std::vector<RectF>& 
         int ra = rank(ps[a]), rb = rank(ps[b]);
         return ra != rb ? ra - rb : fcmp(ps[a]->y, ps[b]->y);
     });
-    float x = w * 0.05f, y = h * 0.05f, right = x;
+    const float top = start ? h * 0.05f : menuTop();
+    float x = start ? w * 0.05f : menuLeft(), y = top, right = x;
     for (int k : col) {
         RectF& r = rs[k];
-        if (y > h * 0.05f && y + r.height() > limit) {  // a new column
+        if (y > top && y + r.height() > limit) {  // a new column
             x = right + gap;
-            y = h * 0.05f;
+            y = top;
         }
         r.offsetTo(x, y);
         y = r.bottom + gap;
@@ -1504,6 +1518,53 @@ RectF HudView::nativeMenu(Canvas* c, Panel* p, const RectF* at) {
     return r;
 }
 
+/**
+ * A battle's list (spells, items): the rows with nothing on them left out, but
+ * for a few between two lines, so the window stays low, under the monsters. The
+ * rows seen in use since it opened count (the cursor and the help line come and
+ * go: the window would change size with them).
+ */
+void HudView::compact(Panel* p) {
+    const std::array<float, 4> at = {p->x, p->y, p->w, p->h};
+    if (at != listAt) {
+        listAt = at;
+        listAge = 0;
+    }
+    // (its first frames may still hold what was there before)
+    if (++listAge < 8) std::fill(listRows.begin(), listRows.end(), false);
+    int x0 = std::max(0, static_cast<int>(p->x)), x1 = std::min(256, static_cast<int>(p->x + p->w));
+    int y0 = std::max(0, static_cast<int>(p->y)), y1 = std::min(384, static_cast<int>(p->y + p->h));
+    for (int y = y0; y < y1; y++)
+        for (int x = x0; x < x1 && !listRows[y]; x++)
+            if (winPx[y * 256 + x] != 0 || picPx[y * 256 + x] != 0) listRows[y] = true;
+    for (const Spr* s : allSprites)
+        if ((*s)[6] != 2 && p->contains((*s)[0] + (*s)[2] / 2, (*s)[1] + (*s)[3] / 2))
+            for (int y = std::max(y0, static_cast<int>((*s)[1])); y < std::min<int>(y1, static_cast<int>((*s)[1] + (*s)[3])); y++)
+                listRows[y] = true;
+    // the rows in use, and up to GAP blank ones before each run of them
+    constexpr int GAP = 5;
+    p->rows.clear();
+    float up = 0;
+    int from = y0;
+    for (int y = y0; y < y1;) {
+        if (listRows[y]) {
+            y++;
+            continue;
+        }
+        int e = y;
+        while (e < y1 && !listRows[e]) e++;
+        int blank = e - y, keep = std::min(blank, GAP);
+        if (blank > keep) {
+            p->rows.push_back({static_cast<float>(from), static_cast<float>(y + keep), up});
+            up += blank - keep;
+            from = e;
+        }
+        y = e;
+    }
+    if (from < y1) p->rows.push_back({static_cast<float>(from), static_cast<float>(y1), up});
+    p->cut = up;
+}
+
 /** The game rendered something into the window (its character buffer or BG3), or a sprite is in it. */
 bool HudView::hasContent(Panel* p) {
     int x0 = std::max(0, static_cast<int>(p->x)), y0 = std::max(0, static_cast<int>(p->y));
@@ -1576,10 +1637,14 @@ void HudView::groupTouching(std::vector<Panel*>& ps, std::vector<RectF>& rs) {
             for (size_t b = 0; b < a; b++)
                 if (m[b]->x + m[b]->w <= m[a]->x + 1)
                     m[a]->shift = std::max(m[a]->shift, m[b]->shift + m[b]->padL + m[b]->grow);
+        // those under a compacted list move up with it
+        for (Panel* a : m)
+            for (Panel* b : m)
+                if (b->y + b->h <= a->y + 1) a->up = std::max(a->up, b->cut);
         float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f;
         for (Panel* p : m) {
             x0 = std::min(x0, p->x), y0 = std::min(y0, p->y);
-            x1 = std::max(x1, p->x + p->shift + p->padL + p->w + p->grow), y1 = std::max(y1, p->y + p->h);
+            x1 = std::max(x1, p->x + p->shift + p->padL + p->w + p->grow), y1 = std::max(y1, p->y - p->up + p->shownH());
             g->texts.insert(g->texts.end(), p->texts.begin(), p->texts.end());
             g->labels.insert(g->labels.end(), p->labels.begin(), p->labels.end());
         }
@@ -1606,15 +1671,22 @@ void HudView::pictureMenu(Canvas& c, Panel* p, const RectF& r, const std::vector
     float l = r.left + p->padL * k, t = r.top;
     // the pictures (icons) under the texts, those in the right half moved off them
     int mid = static_cast<int>(p->x + p->w / 2);
-    src.set(static_cast<int>(p->x), static_cast<int>(p->y), mid, static_cast<int>(p->y + p->h));
-    box.set(l, r.top, l + (mid - p->x) * k, r.top + p->h * k);
-    c.drawBitmap(*picBmp, &src, box, &pixels);
-    src.set(mid, static_cast<int>(p->y), static_cast<int>(p->x + p->w), static_cast<int>(p->y + p->h));
-    box.set(l + (mid - p->x + p->iconDx) * k, r.top, l + (p->w + p->iconDx) * k, r.top + p->h * k);
-    c.drawBitmap(*picBmp, &src, box, &pixels);
-    src.set(static_cast<int>(p->x), static_cast<int>(p->y), static_cast<int>(p->x + p->w), static_cast<int>(p->y + p->h));
-    box.set(l, r.top, l + p->w * k, r.top + p->h * k);
-    c.drawBitmap(*winBmp, &src, box, &pixels);
+    // (all of it at once, or a compacted list's rows)
+    std::vector<std::array<float, 3>> rows = p->rows;
+    if (rows.empty()) rows.push_back({p->y, p->y + p->h, 0});
+    for (const auto& q : rows) {
+        const int y0 = static_cast<int>(q[0]), y1 = static_cast<int>(q[1]);
+        const float t0 = r.top + (q[0] - q[2] - p->y) * k, t1 = t0 + (q[1] - q[0]) * k;
+        src.set(static_cast<int>(p->x), y0, mid, y1);
+        box.set(l, t0, l + (mid - p->x) * k, t1);
+        c.drawBitmap(*picBmp, &src, box, &pixels);
+        src.set(mid, y0, static_cast<int>(p->x + p->w), y1);
+        box.set(l + (mid - p->x + p->iconDx) * k, t0, l + (p->w + p->iconDx) * k, t1);
+        c.drawBitmap(*picBmp, &src, box, &pixels);
+        src.set(static_cast<int>(p->x), y0, static_cast<int>(p->x + p->w), y1);
+        box.set(l, t0, l + p->w * k, t1);
+        c.drawBitmap(*winBmp, &src, box, &pixels);
+    }
     for (int prio = 3; prio >= 0; prio--)  // back to front: priority, then the later sprites
         for (int i = static_cast<int>(allSprites.size()) - 1; i >= 0; i--) {
             const Spr& sp = *allSprites[i];
@@ -1623,7 +1695,10 @@ void HudView::pictureMenu(Canvas& c, Panel* p, const RectF& r, const std::vector
             if (skip != nullptr)
                 for (const Spr* q : *skip) skipped |= q == &sp;
             float dx = p->iconDx > 0 && !isCursor(p, &sp) ? p->iconDx : 0;  // (an icon: off the text)
-            if (!skipped) drawSprite(c, &sp, l + (sp[0] + sp[2] + dx - p->x) * k, t + (sp[1] + sp[3] / 2.0f - p->y) * k, k);
+            float up = 0;  // (a compacted list: with the row it is on)
+            for (const auto& q : p->rows)
+                if (sp[1] + sp[3] / 2 >= q[0]) up = q[2];
+            if (!skipped) drawSprite(c, &sp, l + (sp[0] + sp[2] + dx - p->x) * k, t + (sp[1] + sp[3] / 2.0f - up - p->y) * k, k);
         }
 }
 
@@ -1863,46 +1938,45 @@ void HudView::drawBattleParty(Canvas& c) {
  * not while a menu's window reaches there (the items' and the spells').
  */
 void HudView::drawBattleSpeed(Canvas& c, const std::vector<RectF>& menus) {
-    float h = static_cast<float>(getHeight()), size = h * 0.03f;
+    float h = static_cast<float>(getHeight()), k = std::max(1.0f, dsPixel() - 1);
     int s = std::max(1, std::min(4, static_cast<int>(battle_speed)));
-    text.setTextSize(size);
-    float x = getWidth() * 0.025f, base = h * 0.965f, pad = size * 0.3f, gap = size * 0.6f;
-    std::wstring title = L"Battle Speed", value = BATTLE_SPEEDS[s - 1];
-    float keyW = size * 1.3f, keyH = size * 1.15f;
-    float total = text.measureText(title) + gap + keyW + gap + text.measureText(L"Ultra-Fast") + gap + keyW;
-    box.set(x - pad * 2, base - size - pad * 1.5f, x + total + pad * 2, base + pad * 1.5f);
+    float cell = gameFont.cellH * k, pad = 5 * k, gap = 7 * k, keyW = 13 * k;
+    std::wstring title = L"Battle speed", value = BATTLE_SPEEDS[s - 1];
+    float valueW = 0;
+    for (const wchar_t* v : BATTLE_SPEEDS) valueW = std::max(valueW, gameFont.width(v, k));
+    float total = gameFont.width(title, k) + gap + keyW + gap + valueW + gap + keyW;
+    float x = 6 * dsPixel(), y = h * 0.985f - cell - pad * 2;
+    box.set(x, y, x + total + pad * 4, y + cell + pad * 2);
     for (const RectF& m : menus)
         if (RectF::intersects(m, box)) return;
-    fill.setColor(0x99000000);
-    c.drawRoundRect(box, size * 0.4f, size * 0.4f, fill);
-    text.setColor(Color::rgb(242, 240, 236));
-    c.drawText(title, x, base, text);
-    x += text.measureText(title) + gap;
-    x = drawKeyCap(c, L"L", x, base, keyW, keyH, size, s > 1) + gap;
-    text.setColor(s > 1 ? Color::rgb(255, 214, 90) : Color::rgb(242, 240, 236));
-    c.drawText(value, x + (text.measureText(L"Ultra-Fast") - text.measureText(value)) / 2, base, text);
-    x += text.measureText(L"Ultra-Fast") + gap;
-    drawKeyCap(c, L"R", x, base, keyW, keyH, size, s < 4);
-    text.setColor(Color::rgb(242, 240, 236));
+    drawPanel(c, box);
+    x += pad * 2;
+    y += pad;
+    gameFont.setColor(Color::rgb(242, 240, 236));
+    gameFont.draw(c, title, x, y, k);
+    x += gameFont.width(title, k) + gap;
+    x = drawKeyCap(c, L"L", x, y, keyW, cell, k, s > 1) + gap;
+    gameFont.setColor(s > 1 ? 0xfff8d048 : Color::rgb(242, 240, 236));
+    gameFont.drawCentred(c, value, x + valueW / 2, y, k);
+    x += valueW + gap;
+    drawKeyCap(c, L"R", x, y, keyW, cell, k, s < 4);
 }
 
 /** A small button cap with its letter; dim when pressing it does nothing. Returns its right edge. */
-float HudView::drawKeyCap(Canvas& c, const std::wstring& key, float x, float base, float w, float h, float size, bool on) {
-    RectF r(x, base - size * 0.95f, x + w, base - size * 0.95f + h);
+float HudView::drawKeyCap(Canvas& c, const std::wstring& key, float x, float y, float w, float h, float k, bool on) {
+    RectF r(x, y, x + w, y + h);
+    uint32_t col = on ? Color::rgb(242, 240, 236) : Color::argb(110, 242, 240, 236);
     line.setStyle(Paint::STROKE);
-    line.setStrokeWidth(size * 0.08f);
-    line.setColor(on ? Color::rgb(242, 240, 236) : Color::argb(110, 242, 240, 236));
-    c.drawRoundRect(r, size * 0.25f, size * 0.25f, line);
-    text.setColor(on ? Color::rgb(242, 240, 236) : Color::argb(110, 242, 240, 236));
-    float ts = text.getTextSize();
-    text.setTextSize(size * 0.8f);
-    c.drawText(key, r.centerX() - text.measureText(key) / 2, r.bottom - h * 0.25f, text);
-    text.setTextSize(ts);
+    line.setStrokeWidth(k);
+    line.setColor(col);
+    c.drawRoundRect(r, 3 * k, 3 * k, line);
+    gameFont.setColor(col);
+    gameFont.drawCentred(c, key, r.centerX(), y, k);
     return r.right;
 }
 
 /**
- * The round's turn order along the top edge, left of the party cards: a
+ * The round's turn order along the top edge, right of the party's windows: a
  * framed box per actor still to act, in order, with its face (party
  * members blue, monsters red with their letter); the one acting first,
  * larger, in gold. Boxes slide left as actors finish or fall.
@@ -1916,7 +1990,8 @@ void HudView::drawTurns(Canvas& c) {
     }
     turnAlpha = std::min(1.0f, turnAlpha + 0.15f);
     int n = static_cast<int>(turnRows.size());
-    float left = w * 0.025f, right = w * 0.835f;  // (the party cards start at 0.847)
+    // right of the party's windows, along the top edge
+    float left = std::max(w * 0.025f, stripRight + h * 0.012f), right = w * 0.985f;
     float box = h * 0.085f, gap = box * 0.14f, big = 1.2f;
     float need = n * (box + gap) + box * (big - 1);
     if (need > right - left) {
@@ -2012,14 +2087,14 @@ void HudView::drawTurnBox(Canvas& c, const RectF& r, Bitmap* face, bool monster,
         line.setColor(Color::argb(a, 240, 220, 210));
         line.setStrokeWidth(h * 0.0018f);
         c.drawRoundRect(b, bs * 0.25f, bs * 0.25f, line);
-        text.setTextSize(bs * 0.82f);
-        text.setColor(Color::argb(a, 250, 246, 240));
-        float tw = text.measureText(letter);
-        c.drawText(letter, b.centerX() - tw / 2, b.centerY() + bs * 0.29f, text);
-        text.setColor(Color::rgb(242, 240, 236));
+        float tk = std::max(1.0f, std::floor(bs / gameFont.cellH));
+        gameFont.setColor(Color::argb(a, 250, 246, 240));
+        gameFont.drawCentred(c, letter, b.centerX(), b.centerY() - gameFont.cellH * tk / 2, tk);
     }
 }
 
+// Superseded 2026-12-28 by the party's windows (panel.cpp). Out of the build, kept for reference.
+#if 0
 /**
  * The party as cards like the remakes: name, level in small type, a green
  * HP bar and a blue MP bar with their numbers. Field menu: bottom left;
@@ -2112,6 +2187,7 @@ void HudView::drawBar(Canvas& c, const RectF& r, float pad, float y, const std::
     c.drawRect(bx, by, bx + bw * frac, by + bh, fill);
     fill.setShader(nullptr);
 }
+#endif
 
 /**
  * DS menus in the field: the DS's lower screen's windows in a column at the
@@ -2132,7 +2208,7 @@ void HudView::layoutDs(std::vector<Panel*>& ps, std::vector<RectF>& rs) {
         minX = std::min(minX, p->x), minY = std::min(minY, p->y), maxX = std::max(maxX, p->x + p->w);
     }
     if (minX > 1e8f) return;
-    float ox = right > 0 ? right + gap * 2 : w * 0.05f, oy = h * 0.05f;
+    float ox = right > 0 ? right + gap * 2 : menuLeft(), oy = menuTop();
     if (ox + (maxX - minX) * k > w * 0.97f) ox = std::max(w * 0.03f, w * 0.97f - (maxX - minX) * k);
     for (size_t i = 0; i < ps.size(); i++) {
         Panel* p = ps[i];
@@ -2153,7 +2229,7 @@ void HudView::keepAboveMessage(std::vector<Panel*>& ps, std::vector<RectF>& rs) 
         RectF& r = rs[k];
         if (isGold(ps[k]) || r.bottom <= limit) continue;
         float dy = r.bottom - limit;
-        r.offset(0, -std::min(dy, r.top - getHeight() * 0.03f));
+        r.offset(0, -std::max(0.0f, std::min(dy, r.top - (stripBottom > 0 ? menuTop() : getHeight() * 0.03f))));
     }
 }
 
@@ -2246,10 +2322,15 @@ bool HudView::isCursor(Panel* p, const Spr* sp) {
  * whole number of view pixels a DS pixel, so the DS's pixels stay sharp.
  */
 RectF HudView::dsMenuRect(Panel* p) {
-    float h = static_cast<float>(getHeight()), k = dsPixel();
+    float h = static_cast<float>(getHeight()), k = dsPixel(), w0 = static_cast<float>(getWidth());
     RectF r = layout(p);
     r.right = r.left + (p->padL + p->w + p->grow) * k;
-    r.bottom = r.top + p->h * k;
+    r.bottom = r.top + p->shownH() * k;
+    if (battle && p->y >= 192 && p->shownH() > 70) {
+        // a list with its command's tab: as low as it goes, under the monsters
+        r.offsetTo(w0 * 0.012f, h * 0.985f - r.height());
+        return r;
+    }
     if (!battle && isGold(p)) r.offset(getWidth() * 0.96f - r.right, h * 0.73f - r.bottom);
     if (r.right > getWidth() * 0.97f) r.offset(getWidth() * 0.97f - r.right, 0);
     if (r.bottom > h * 0.97f) r.offset(0, h * 0.97f - r.bottom);
@@ -2383,7 +2464,9 @@ void HudView::drawChevron(Canvas& c, float x, float y, float a) {
 /** A dark see-through panel with a light border, the remakes' window. */
 void HudView::drawPanel(Canvas& c, const RectF& r) {
     float h = static_cast<float>(getHeight());
-    fill.setShader(LinearGradient(0, r.top, 0, r.bottom, Color::argb(215, 8, 10, 14), Color::argb(185, 22, 26, 30)));
+    // (one background for every window, dark enough on bright ground; 2026-12-28)
+    fill.setShader(nullptr);
+    fill.setColor(PANEL_FILL);
     float rad = h * 0.006f;
     c.drawRoundRect(r, rad, rad, fill);
     line.setColor(Color::argb(230, 10, 10, 10));
@@ -2444,7 +2527,7 @@ void HudView::drawYesNo(Canvas& c, bool no) {
             x1 = std::max(x1, sp[0] + sp[2]), y1 = std::max(y1, sp[1] + sp[3]);
         }
         box.set(0, 0, padX * 2 + (x1 - x0) * k, padY * 2 + (y1 - y0) * k);
-        box.offsetTo(w * 0.77f - box.width(), h * 0.735f - box.height());  // (left of the party cards)
+        box.offsetTo(w * 0.865f - box.width(), std::min(h * 0.735f, messageTop - h * 0.010f) - box.height());
         drawPanel(c, box);
         float bl = box.left, bt = box.top;
         for (const Spr* spp : pics)  // drawSprite: x is the sprite's right edge, y its middle
@@ -2456,7 +2539,7 @@ void HudView::drawYesNo(Canvas& c, bool no) {
     text.setTextSize(size);
     float tw = std::max(text.measureText(L"Yes"), text.measureText(L"No"));
     box.set(0, 0, padX * 2 + chev + tw, padY * 2 + line * 2);
-    box.offsetTo(w * 0.77f - box.width(), h * 0.735f - box.height());  // (left of the party cards)
+    box.offsetTo(w * 0.865f - box.width(), std::min(h * 0.735f, messageTop - h * 0.010f) - box.height());
     drawPanel(c, box);
     // (no cursor here: only the game's own pixel cursor is shown, and its pictures
     // were not found; the choice bright, the other dimmed)
@@ -2557,6 +2640,21 @@ void HudView::drawMessage(Canvas& c, RowP fp) {
     if (!battle) std::replace(all.begin(), all.end(), LINE_BREAK, L' ');
     int printed;
     if (f.size() <= 2 || !parse_int(f[2], printed)) printed = static_cast<int>(all.size());
+    // the game's full-width digits and spaces (the save question's time): as the rest of the
+    // text, and no gap left by its padding
+    for (wchar_t& ch : all) {
+        if (ch >= 0xFF01 && ch <= 0xFF5E) ch = static_cast<wchar_t>(ch - 0xFF01 + L'!');
+        else if (ch == 0x3000) ch = L' ';
+    }
+    if (!battle && !centred)
+        for (size_t i = 1; i + 1 < all.size();) {
+            if (all[i] == L' ' && all[i - 1] == L' ') {
+                all.erase(i, 1);
+                if (printed > static_cast<int>(i)) printed--;
+            } else {
+                i++;
+            }
+        }
     // the speaker: on a tab over the box like the HD-2D remakes (the unnamed "*": none)
     std::wstring name;
     bool hasName = speaker(all, name);
@@ -2573,8 +2671,14 @@ void HudView::drawMessage(Canvas& c, RowP fp) {
     int target = std::min(static_cast<int>(all.size()), printed);
 
     // battles: at the top under the turn order (the party stands along the bottom),
-    // clear of the party cards on the right
-    if (battle) box.set(w * 0.135f, h * 0.13f, w * 0.82f, h * 0.34f);
+    // and the party's windows
+    if (battle) {
+        // (between two messages the game's box is empty for a moment: kept that long, not longer)
+        if (!trim(all).empty()) messageSeen = frame;
+        else if (frame - messageSeen > 10) return;
+        // right of the party's windows, under the turn order
+        box.set(std::max(w * 0.135f, stripRight + h * 0.012f), h * 0.13f, w * 0.865f, h * 0.31f);
+    }
     else box.set(w * 0.135f, h * 0.745f, w * 0.865f, h * 0.955f);
     float k = std::max(1.0f, std::floor(h / 360.0f)) + message_text_size, line = gameFont.cellH * k * 1.25f;
     float left = box.left + w * 0.035f, maxW = box.width() - w * 0.07f;
@@ -2605,7 +2709,7 @@ void HudView::drawMessage(Canvas& c, RowP fp) {
     float need = h * 0.045f + (n - 1) * line + gameFont.cellH * k + h * 0.02f;
     if (need > box.height()) {
         if (battle) box.bottom = std::min(h * 0.75f, box.top + need);
-        else box.top = std::max(h * 0.30f, box.bottom - need);
+        else box.top = std::max(stripBottom > 0 ? menuTop() : h * 0.30f, box.bottom - need);
     }
     drawPanel(c, box);
     messageTop = box.top;
@@ -2693,10 +2797,14 @@ Canvas& canvas() {
 
 void draw(int w, int h) {
     Canvas& c = canvas();
-    c.resize(w, h);  // (cleared)
+    c.record(w, h);  // (drawn in finish(), where it differs from the last frame)
     view().setSize(c.getWidth(), c.getHeight());
     view().onDraw(c);
+    c.finish();
 }
+
+std::vector<Rect>& dirty() { return canvas().dirty(); }
+bool blank() { return canvas().blank(); }
 
 const uint32_t* pixels() { return canvas().getWidth() ? canvas().pixels() : nullptr; }
 int width() { return canvas().getWidth(); }

@@ -12,9 +12,10 @@ import java.util.ArrayList;
 /**
  * The bottom screen's panel in the game's own look: its windows and font at
  * a whole number of view pixels per DS pixel. Across the top the party's
- * status windows as the game shows them (name, HP, MP, level) and the gold;
+ * status windows (PartyCards: name, HP and MP out of their maximum, level);
  * below, the chosen member's details (tap a status window to choose) beside
- * the minimap's window; at the bottom the command buttons. In a battle the
+ * the minimap's window (the details alone where there is no map); at the
+ * bottom the command buttons and the gold. In a battle the
  * details give way to the enemies and the right side to the battle's menu
  * (BattlePad, placed by the host).
  */
@@ -35,7 +36,8 @@ final class PanelView extends View {
     static final int X = MainActivity.X, A = MainActivity.A, B = MainActivity.B;  // the DS keys the buttons hold
 
     private static final class Button {
-        final String label, hint;
+        String label;
+        final String hint;
         final int key;          // held while touched, or 0
         final Runnable click;   // or run on release
         final RectF r = new RectF();
@@ -58,6 +60,8 @@ final class PanelView extends View {
     private final RectF gold = new RectF(), details = new RectF(), mapWin = new RectF(), padArea = new RectF(),
             map = new RectF();
     private boolean battle;
+    private boolean loaded, mapShown;  // an adventure is loaded; there is a map
+    private int noMap;                 // refreshes without one (a fade between two places is not that)
     private int chosen;
 
     // what the game reports, refreshed a few times a second
@@ -71,6 +75,7 @@ final class PanelView extends View {
     private final String[] nextNames = new String[4];
     private final ArrayList<String[]> effects = new ArrayList<>();
     private String previewItem;
+    private boolean hasMap;     // the town or the world map, which have a minimap
     private String place = "";  // the town or castle (above the minimap)
     private final boolean[] previewCan = new boolean[4];
     private final String[] previewStats = new String[4];
@@ -84,9 +89,9 @@ final class PanelView extends View {
         menu = add(new Button("Menu", "X", X, null));
         talk = add(new Button("Talk", "A", A, null));
         back = add(new Button("Back", "B", B, null));
-        ff = add(new Button("Fast", null, 0, new Runnable() { @Override public void run() { PanelView.this.host.toggleFast(); } }));
-        topMap = add(new Button("Top map", null, 0, new Runnable() { @Override public void run() { PanelView.this.host.toggleTopMap(); } }));
-        book = add(new Button("Monsters", null, 0, new Runnable() { @Override public void run() { PanelView.this.host.openBook(); } }));
+        ff = add(new Button("Fast-forward", null, 0, new Runnable() { @Override public void run() { PanelView.this.host.toggleFast(); } }));
+        topMap = add(new Button("Minimap: on", null, 0, new Runnable() { @Override public void run() { PanelView.this.host.toggleTopMap(); } }));
+        book = add(new Button("Monster book", null, 0, new Runnable() { @Override public void run() { PanelView.this.host.openBook(); } }));
         settings = add(new Button("Settings", null, 0, new Runnable() { @Override public void run() { PanelView.this.host.openSettings(); } }));
         post(new Runnable() { @Override public void run() {
             refresh();
@@ -110,16 +115,16 @@ final class PanelView extends View {
         if (w == 0 || h == 0) return;
         k = scale(w, h);
         lh = font.cellH + 2;
-        int W = (int) (w / k), H = (int) (h / k), m = 4, goldW = 60;
+        int W = (int) (w / k), H = (int) (h / k), m = 4, goldW = 60, btnH = 30;
         float ox = (w - W * k) / 2, oy = (h - H * k) / 2;
-        int cardW = (W - 2 * m - goldW - 4 * 2) / 4, cardH = 15 + 4 * lh;
+        int cardW = (W - 2 * m - 3 * 2) / 4, cardH = 15 + 4 * lh;
         for (int i = 0; i < 4; i++) set(cards[i], ox, oy, m + i * (cardW + 2), m, cardW, cardH);
-        int gx = W - m - goldW;
-        set(gold, ox, oy, gx, m, goldW, 12 + 2 * lh);
-        int top = m + cardH + 4, btnH = 30, rows = battle ? 1 : 2;
-        int bottom = H - m - rows * btnH - (rows - 1) * 2 - 4;
+        // the gold beside the buttons, two rows tall
+        set(gold, ox, oy, W - m - goldW, H - m - 2 * btnH - 2, goldW, 2 * btnH + 2);
+        int top = m + cardH + 2, rows = battle ? 1 : 2;
+        int bottom = H - m - rows * btnH - (rows - 1) * 2 - 2;  // (room for five pieces of equipment)
         int leftW = (W - 2 * m - 4) / 2;
-        set(details, ox, oy, m, top, leftW, bottom - top);
+        set(details, ox, oy, m, top, battle || mapShown ? leftW : W - 2 * m, bottom - top);
         set(mapWin, ox, oy, m + leftW + 4, top, W - 2 * m - leftW - 4, bottom - top);
         // (its top line: the place's name)
         map.set(mapWin.left + (DqStyle.FRAME + 1) * k, mapWin.top + (DqStyle.FRAME + 1 + lh + 2) * k,
@@ -129,14 +134,17 @@ final class PanelView extends View {
         if (battle) {  // under the enemies: fast-forward and the book
             Button[] row = {ff, book};
             int bw = (leftW - 2 * (row.length - 1)) / row.length;
+            final int more = 3;  // (the longer word's button)
             for (int i = 0; i < row.length; i++) {
-                set(row[i].r, ox, oy, m + i * (bw + 2), H - m - btnH, bw, btnH);
+                set(row[i].r, ox, oy, m + i * (bw + 2 + more), H - m - btnH, i == 0 ? bw + more : bw - more, btnH);
                 row[i].shown = true;
             }
         } else {
-            Button[][] grid = {{menu, talk, back, ff}, {topMap, book, settings}};
+            Button[][] grid = loaded ? new Button[][] {{menu, talk, back, settings}, {ff, topMap, book}}
+                    : new Button[][] {{ff, settings}};  // (the title: nothing for the others to do)
+            int bar = loaded ? W - 2 * m - goldW - 2 : W - 2 * m;
             for (int r = 0; r < grid.length; r++) {
-                int n = grid[r].length, bw = (W - 2 * m - 2 * (n - 1)) / n;
+                int n = grid[r].length, bw = (bar - 2 * (n - 1)) / n;
                 for (int i = 0; i < n; i++) {
                     set(grid[r][i].r, ox, oy, m + i * (bw + 2), H - m - (grid.length - r) * btnH - (grid.length - 1 - r) * 2,
                             bw, btnH);
@@ -144,7 +152,7 @@ final class PanelView extends View {
                 }
             }
         }
-        host.place(battle ? new RectF() : new RectF(map), battle ? new RectF(padArea) : new RectF());
+        host.place(battle || !mapShown ? new RectF() : new RectF(map), battle ? new RectF(padArea) : new RectF());
     }
 
     /** View pixels a DS pixel: the DS's own text size on the Thor's bottom screen (4). */
@@ -171,7 +179,18 @@ final class PanelView extends View {
                 .append(extras);
         for (int i = 0; i < 4; i++) s.append(names[i]).append(equipment[i]);
         for (int i = 0; i < enemies[0] && i < 12; i++) s.append(enemyNames[i]);
-        if (font.cellH + 2 != lh) layout(getWidth(), getHeight());
+        String word = host.topMap() ? "Minimap: on" : "Minimap: off";
+        boolean in = info.length >= 2;
+        noMap = hasMap ? 0 : noMap + 1;
+        boolean map = in && (hasMap || (mapShown && noMap < 5));
+        s.append(HudView.marked);
+        if (font.cellH + 2 != lh || in != loaded || map != mapShown || !word.equals(topMap.label)) {
+            loaded = in;
+            mapShown = map;
+            topMap.label = word;
+            layout(getWidth(), getHeight());
+            invalidate();
+        }
         if (!s.toString().equals(shown)) {
             shown = s.toString();
             invalidate();
@@ -189,6 +208,7 @@ final class PanelView extends View {
         effects.clear();
         previewItem = null;
         place = "";
+        hasMap = false;
         if (t == null) return;
         for (String line : t.split("\n")) {
             String[] f = line.split("\t", -1);
@@ -201,6 +221,8 @@ final class PanelView extends View {
                     nextNames[i] = f[4].replace(";", "");
                 } else if (f[0].equals("E") && f.length >= 3) {
                     effects.add(new String[] {f[1].replace(";", ""), f[2]});
+                } else if (f[0].equals("G")) {
+                    hasMap = true;
                 } else if (f[0].equals("P") && f.length >= 2) {
                     place = f[1].replace(";", "");
                 } else if (f[0].equals("S") && f.length >= 2) {
@@ -221,14 +243,21 @@ final class PanelView extends View {
         c.drawColor(Color.BLACK);
         int n = party.length > 0 ? party[0] : 0;
         if (chosen >= n) chosen = 0;
-        for (int i = 0; i < n && i < 4; i++) drawCard(c, i);
-        if (info.length >= 2) drawGold(c);
+        for (int i = 0; i < n && i < 4; i++) {
+            String name = names[i] == null ? "" : names[i];
+            PartyCards.card(c, cards[i], k, name, party, i, status[i],
+                    battle ? name.trim().equals(HudView.marked) : i == chosen, false, DqStyle.FILL);
+        }
+        if (info.length >= 2 && !battle) {
+            String[] e = effects.isEmpty() ? null : effects.get(0);
+            PartyCards.gold(c, gold, k, info[0], info[1], e == null ? null : e[0], e == null ? null : e[1], DqStyle.FILL);
+        }
         if (battle) drawEnemies(c);
         else {
             if (n > 0 && previewItem != null) drawPreview(c);
             else if (n > 0) drawDetails(c);
-            DqStyle.window(c, mapWin, k, Color.TRANSPARENT);
-            if (!place.isEmpty()) {
+            if (mapShown) DqStyle.window(c, mapWin, k, Color.TRANSPARENT);
+            if (mapShown && !place.isEmpty()) {
                 font.setColor(DqStyle.TEXT);
                 font.drawCentred(c, place, mapWin.centerX(), mapWin.top + (DqStyle.FRAME + 2) * k, k);
             }
@@ -236,98 +265,27 @@ final class PanelView extends View {
         for (Button b : buttons) if (b.shown) drawButton(c, b);
     }
 
-    /** Text colour of a member by HP, as the game turns its status windows. */
-    private static int hpColor(int hp, int hpMax) {
-        return hp == 0 ? DqStyle.RED : hp * 4 <= hpMax ? DqStyle.ORANGE : DqStyle.TEXT;
-    }
-
-    private void drawCard(Canvas c, int i) {
-        RectF r = cards[i];
-        int lv = party[1 + 6 * i], hp = party[2 + 6 * i], hpMax = party[3 + 6 * i], mp = party[4 + 6 * i];
-        DqStyle.window(c, r, k, DqStyle.FILL);
-        float x = r.left + 6 * k, xr = r.right - 6 * k, y = r.top + 5 * k;
-        String tag = statusTag(status[i]);
-        float nameR = xr;
-        if (tag != null) {
-            font.setColor(statusColor(status[i]));
-            font.drawRight(c, tag, xr, y, k);
-            nameR = xr - font.width(tag, k) - 3 * k;
-        }
-        font.setColor(i == chosen && !battle ? DqStyle.GOLD : hpColor(hp, hpMax));
-        fit(c, names[i] == null ? "" : names[i], x, y, nameR);
-        DqStyle.divider(c, r, k, 7 + lh);
-        y = r.top + (12 + lh) * k;
-        font.setColor(hpColor(hp, hpMax));
-        String[] what = {"HP", "MP", "Lv."};
-        int[] val = {hp, mp, lv};
-        for (int j = 0; j < 3; j++, y += lh * k) {
-            font.draw(c, what[j], x, y, k);
-            font.drawRight(c, String.valueOf(val[j]), xr, y, k);
-        }
-    }
-
-    /** A member's status as a short tag (a curse first), or null. */
-    private static String statusTag(int bits) {
-        if ((bits & 4) != 0) return "CRS";
-        if ((bits & 3) != 0) return "PSN";
-        return null;
-    }
-
-    private static int statusColor(int bits) {
-        if ((bits & 4) != 0) return 0xffc080f8;   // cursed: purple
-        if ((bits & 2) != 0) return 0xff60c8a0;   // badly poisoned: deep green
-        return 0xff88e070;                        // poisoned: green
-    }
-
-    private void drawGold(Canvas c) {
-        RectF gold = this.gold;
-        if (!effects.isEmpty()) {  // a walking effect: the window grows to the cards' height
-            gold = new RectF(this.gold);
-            gold.bottom = cards[0].bottom;
-        }
-        DqStyle.window(c, gold, k, DqStyle.FILL);
-        float x = gold.left + 6 * k, xr = gold.right - 6 * k, y = gold.top + 6 * k;
-        font.setColor(DqStyle.TEXT);
-        float gw = font.width("G", k);
-        font.drawRight(c, String.valueOf(info[0]), xr - gw - 2 * k, y, k);
-        font.setColor(DqStyle.GOLD);
-        font.draw(c, "G", xr - gw, y, k);
-        y += lh * k;
-        int t = info[1];
-        font.setColor(DqStyle.DIM);
-        font.drawRight(c, t / 3600 + ":" + String.format("%02d", t / 60 % 60), xr, y, k);
-        // the walking effect (holy water and its kin) and the steps it has left
-        if (!effects.isEmpty()) {
-            String[] e = effects.get(0);
-            y += lh * k;
-            font.setColor(DqStyle.GOLD);
-            fit(c, DqStyle.title(e[0]), x, y, xr);
-            y += lh * k;
-            font.setColor(DqStyle.TEXT);
-            int steps;
-            try { steps = Integer.parseInt(e[1]); } catch (NumberFormatException ex) { steps = -1; }
-            font.drawRight(c, steps < 0 ? "On" : steps + " steps", xr, y, k);
-        }
-    }
-
-    /** The chosen member: level, HP and MP out of their maximum, EXP to the next level, equipment. */
+    /** The chosen member: level, status, EXP to the next level, equipment. */
     private void drawDetails(Canvas c) {
         RectF r = details;
         int i = chosen;
-        int lv = party[1 + 6 * i], hp = party[2 + 6 * i], hpMax = party[3 + 6 * i], mp = party[4 + 6 * i],
-                mpMax = party[5 + 6 * i], next = party[6 + 6 * i];
+        int lv = party[1 + 6 * i], next = party[6 + 6 * i];
         DqStyle.window(c, r, k, DqStyle.FILL);
         float x = r.left + 7 * k, xr = r.right - 7 * k, y = r.top + 6 * k;
         font.setColor(DqStyle.TEXT);
         font.draw(c, names[i] == null ? "" : names[i], x, y, k);
         font.drawRight(c, "Lv. " + lv, xr, y, k);
+        if (status[i] != 0) {  // between the two, in words where they fit
+            float from = x + font.width(names[i] == null ? "" : names[i], k) + 6 * k, to = xr - font.width("Lv. " + lv, k) - 6 * k;
+            String what = (status[i] & 4) != 0 ? ((status[i] & 3) != 0 ? "Cursed, poisoned" : "Cursed")
+                    : (status[i] & 2) != 0 ? "Badly poisoned" : "Poisoned";
+            if (from + font.width(what, k) > to) what = PartyCards.statusTag(status[i]);
+            font.setColor(PartyCards.statusColor(status[i]));
+            font.draw(c, what, from, y, k);
+        }
         DqStyle.divider(c, r, k, 8 + lh);
+        // (HP and MP: on the member's window above; the room is the equipment's)
         y = r.top + (13 + lh) * k;
-        font.setColor(hpColor(hp, hpMax));
-        font.draw(c, "HP " + hp + "/" + hpMax, x, y, k);
-        font.setColor(DqStyle.TEXT);
-        font.drawRight(c, "MP " + mp + "/" + mpMax, xr, y, k);
-        y += lh * k;
         if (lv < 99) {
             font.setColor(DqStyle.DIM);
             font.draw(c, "Next", x, y, k);
@@ -363,15 +321,7 @@ final class PanelView extends View {
             font.draw(c, "E", x, y, k);
             font.setColor(cursed ? DqStyle.RED : DqStyle.TEXT);
             fit(c, DqStyle.title(f[1]), x + 10 * k, y, xr);
-            y += lh * k;
-        }
-        // below the equipment, where it fits: the status
-        if (y + font.cellH * k <= r.bottom - 4 * k && status[i] != 0) {
-            String what = (status[i] & 4) != 0 ? ((status[i] & 3) != 0 ? "Cursed, poisoned" : "Cursed")
-                    : (status[i] & 2) != 0 ? "Badly poisoned" : "Poisoned";
-            font.setColor(statusColor(status[i]));
-            font.draw(c, what, x, y, k);
-            y += lh * k;
+            y += (lh - 1) * k;
         }
     }
 
@@ -427,7 +377,7 @@ final class PanelView extends View {
 
     /** The enemies: name (with the game's letters for repeats) and an HP gauge each. */
     private void drawEnemies(Canvas c) {
-        RectF r = new RectF(details.left, details.top, details.right, settings.r.top - 2 * k);
+        RectF r = new RectF(details.left, details.top, details.right, ff.r.top - 2 * k);
         DqStyle.window(c, r, k, DqStyle.FILL);
         int n = enemies[0];
         float x = r.left + 7 * k, xr = r.right - 7 * k, y = r.top + 6 * k;
@@ -455,7 +405,7 @@ final class PanelView extends View {
     }
 
     private void drawButton(Canvas c, Button b) {
-        boolean on = b.down || (b == ff && host.fast()) || (b == topMap && host.topMap());
+        boolean on = b.down || (b == ff && host.fast());
         DqStyle.window(c, b.r, k, b.down ? 0xff283048 : DqStyle.FILL_SEE);
         float cy = b.r.centerY(), ty = cy - font.cellH * k / 2;
         float tw = font.width(b.label, k), tx = b.r.centerX() - tw / 2;

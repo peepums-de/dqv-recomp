@@ -90,7 +90,7 @@ final class BookView extends View {
         back.set(ox + (W - m - 80) * k, oy + (H - m - 30) * k, ox + (W - m) * k, oy + (H - m) * k);
         fightBox.set(back.left - 124 * k, back.top, back.left - 4 * k, back.bottom);
         DqStyle.window(c, win, k, DqStyle.FILL);
-        float x = win.left + 8 * k, y = win.top + 6 * k;
+        float x = win.left + 14 * k, y = win.top + 6 * k;
         // columns (right edges), then the drop on a second line
         float cGold = win.right - 12 * k, cExp = cGold - 48 * k, cDef = cExp - 46 * k;
         font.setColor(DqStyle.TEXT);
@@ -163,6 +163,14 @@ final class BookView extends View {
             float track = listBottom - listTop, bar = Math.max(8 * k, track * track / (track + maxScroll));
             float by = listTop + (track - bar) * scrollY / maxScroll;
             DqStyle.gauge(c, win.right - 6 * k, by, k, bar, 1);
+        }
+        // the keys, as on the other pages, where the buttons leave room (the bottom screen has none)
+        final String hint = "Up/Down: choose   Left/Right: skip five";
+        RectF hintBox = new RectF(win.left, back.top, fightBox.left - 4 * k, back.bottom);
+        if (hintBox.width() >= font.width(hint, k) + 16 * k) {
+            DqStyle.window(c, hintBox, k, DqStyle.FILL_SEE);
+            font.setColor(DqStyle.DIM);
+            font.draw(c, hint, hintBox.left + 10 * k, hintBox.centerY() - font.cellH * k / 2, k);
         }
         DqStyle.window(c, fightBox, k, fightDown ? 0xff283048 : DqStyle.FILL_SEE);
         font.setColor(canFight() ? DqStyle.TEXT : DqStyle.DIM);

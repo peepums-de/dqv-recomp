@@ -42,6 +42,16 @@ public:
     }
     /** Draws t with its right edge at x. */
     void drawRight(Canvas& c, const std::wstring& t, float x, float y, float k) { draw(c, t, x - width(t, k), y, k); }
+    /** Draws t from x at scale k, cut short with "..." where it would pass xr. */
+    void drawFit(Canvas& c, const std::wstring& t, float x, float y, float xr, float k) {
+        if (x + width(t, k) <= xr) {
+            draw(c, t, x, y, k);
+            return;
+        }
+        int end = static_cast<int>(t.size());
+        while (end > 1 && x + width(t, 0, end, k) + width(L"...", k) > xr) end--;
+        draw(c, t.substr(0, end) + L"...", x, y, k);
+    }
     /** Draws t centred on cx. */
     void drawCentred(Canvas& c, const std::wstring& t, float cx, float y, float k) {
         draw(c, t, cx - width(t, k) / 2, y, k);

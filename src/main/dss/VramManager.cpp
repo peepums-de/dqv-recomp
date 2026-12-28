@@ -98,12 +98,10 @@ ARM void VramTransferManager::transferToVram(int type, void* src, int address, u
     if (flag != 0 && func_020728ec() != 0) {
         OS_Wait();
         doTransfers();
-#ifdef DQ5_PC  // the display's line now (pc/host)
-        while ((int)PC_VCount() > 1) {
-#else
+#ifndef DQ5_PC  // (the PC host has no beam: nothing to wait for)
         while ((int)*(volatile unsigned short*)0x04000006 > 1) {
-#endif
         }
+#endif
     }
     unsigned int remain = size;
     do {
@@ -118,12 +116,10 @@ ARM void VramTransferManager::transferToVram(int type, void* src, int address, u
         if (flag != 0) {
             OS_Wait();
             doTransfers();
-#ifdef DQ5_PC  // the display's line now (pc/host)
-            while ((int)PC_VCount() > 1) {
-#else
+#ifndef DQ5_PC  // (the PC host has no beam: nothing to wait for)
             while ((int)*(volatile unsigned short*)0x04000006 > 1) {
-#endif
             }
+#endif
         }
         address += length;
         src = (unsigned char*)src + length;

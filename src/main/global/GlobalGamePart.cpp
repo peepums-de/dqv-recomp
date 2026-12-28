@@ -96,10 +96,12 @@ ARM void GlobalGamePart::vf08()
 ARM void GlobalGamePart::vf10()
 {
     updateSleep();
+#ifndef DQ5_PC  // (the PC host has no beam to miss: the picture is taken at the frame boundary)
     if (GX_GetVCount() > 180) {
         while (GX_GetVCount() > 180) {
         }
     }
+#endif
     s_swapLine = GX_GetVCount();
     drawMenuSystem();
     TextAPI::draw();

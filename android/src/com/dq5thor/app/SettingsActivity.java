@@ -71,8 +71,8 @@ public class SettingsActivity extends Activity {
             "80%", "90%", "100%" };
 
     static final Row HAPTICS = new Row("haptics", "Vibration", 2, new int[] { 0, 1, 2, 3 }, Haptics.LABELS);
-    static final Row MUSIC = new Row("music", "Music volume", 10, PERCENT, PERCENT_LABELS);
-    static final Row EFFECTS = new Row("effects", "Sound effects volume", 10, PERCENT, PERCENT_LABELS);
+    static final Row MUSIC = new Row("music", "Overall music volume", 10, PERCENT, PERCENT_LABELS);
+    static final Row EFFECTS = new Row("effects", "Overall sound effects volume", 10, PERCENT, PERCENT_LABELS);
     static final Row FAST_MUSIC = new Row("fastMusic", "Music while fast-forwarding", 1, new int[] { 100, 30, 0 },
             "Normal", "Quiet", "Off");
 
@@ -86,13 +86,13 @@ public class SettingsActivity extends Activity {
             "Close", "Normal", "Far", "Farther", "Farthest");
     static final Row TILT = new Row("tilt", "Camera angle", 2, new int[] { -20, -10, 0, 10, 20 },
             "Lowest", "Low", "Normal", "High", "Higher");
-    static final Row DEPTH_OF_FIELD = new Row("dof", "Depth of field (HD-2D blur)", 1, new int[] { 0, 1 },
+    static final Row DEPTH_OF_FIELD = new Row("dof", "Depth of field (soft background)", 1, new int[] { 0, 1 },
             "Off", "On");
     // towns (town.cpp): L/R turning eased in and out, and past the map's limits
     static final Row SMOOTH_TURN = new Row("smoothTurn", "Camera turning (L/R)", 1, new int[] { 0, 1 },
             "Original", "Smooth");
-    static final Row FREE_TURN = new Row("freeTurn", "Camera turning limits", 0, new int[] { 0, 1 },
-            "The map's", "Free");
+    static final Row FREE_TURN = new Row("freeTurn", "Turn past the map's limits", 0, new int[] { 0, 1 },
+            "Off", "On");
     // the game's "!" over the leader when the party has new things to say (town.cpp)
     static final Row TALK_MARK = new Row("talkMark", "Party talk mark (!)", 1, new int[] { 0, 1 }, "Off", "On");
     // battles: the round's turn order with faces along the top (turns.cpp)
@@ -102,7 +102,7 @@ public class SettingsActivity extends Activity {
             "Off", "On");
     // battles run faster, apart from fast-forward; L/R change it during a battle (main_android.cpp)
     static final Row BATTLE_SPEED = new Row("battleSpeed", "Battle speed (L/R in a battle)", 0,
-            new int[] { 1, 2, 3, 4 }, "Normal", "Fast", "Very Fast", "Ultra-Fast");
+            new int[] { 1, 2, 3, 4 }, "Normal", "Fast", "Very fast", "Ultra-fast");
     // the run button (values are Android key codes) and its speed, percent of walking (town.cpp)
     static final Row RUN_BUTTON = new Row("runButton", "Run button", 1,
             new int[] { 0, KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_BUTTON_THUMBL,
@@ -117,7 +117,7 @@ public class SettingsActivity extends Activity {
     static final Row WATER_REFLECTIONS = new Row("waterReflections", "Water reflections", 1, new int[] { 0, 1 },
             "Off", "On");
 
-    static final Row ALWAYS_DROPS = new Row("alwaysDrops", "Always show monster drops", 0, new int[] { 0, 1 },
+    static final Row ALWAYS_DROPS = new Row("alwaysDrops", "Show drops not seen yet", 0, new int[] { 0, 1 },
             "Off", "On");
     static final Row EQUIP_SORT = new Row("equipSort", "Auto-sort equipment", 1, new int[] { 0, 1 },
             "Off", "On");
@@ -210,11 +210,12 @@ public class SettingsActivity extends Activity {
     }
 
     static final Object[] GAMEPLAY = { TEXT_SPEED, MESSAGE_TEXT, ENCOUNTERS, EXP, GOLD, HEAL_ON_LEVEL, ALWAYS_DROPS, EQUIP_SORT,
-            TALK_MARK, TURN_ORDER, BATTLE_PARTY, BATTLE_SPEED, GAME_INFO };
+            TALK_MARK, TURN_ORDER, BATTLE_PARTY, BATTLE_SPEED };
     static final Object[] SOUND = { HAPTICS, MUSIC, EFFECTS, FAST_MUSIC };
     // rooms lit by their windows and flames, the open air by a sun, with shadows (gx3d::hd_lighting)
     static final Row HD_LIGHTING = new Row("hdLighting", "Lighting and shadows (experimental)", 0, new int[] { 0, 1 }, "Off", "On");
-    static final Object[] CAMERA = { ZOOM, TILT, SMOOTH_TURN, FREE_TURN, DEPTH_OF_FIELD, WATER, WATER_REFLECTIONS, HD_LIGHTING };
+    static final Object[] CAMERA = { ZOOM, TILT, SMOOTH_TURN, FREE_TURN };
+    static final Object[] PICTURE = { DEPTH_OF_FIELD, WATER, WATER_REFLECTIONS, HD_LIGHTING };
     // Controls > Buttons (the owner, 2026-11-12): the controller's button that presses each of
     // the game's (values are Android key codes; MainActivity.mapKey). The D-pad and the left
     // stick move, the right stick turns and zooms, Back opens these settings: those are fixed.
@@ -227,7 +228,7 @@ public class SettingsActivity extends Activity {
     static final Row BTN_A = new Row("btnA", "The game's A (confirm, talk)", 1, PAD_BUTTONS, PAD_LABELS);
     static final Row BTN_B = new Row("btnB", "The game's B (cancel)", 2, PAD_BUTTONS, PAD_LABELS);
     static final Row BTN_X = new Row("btnX", "The game's X (menu)", 3, PAD_BUTTONS, PAD_LABELS);
-    static final Row BTN_Y = new Row("btnY", "The game's Y", 4, PAD_BUTTONS, PAD_LABELS);
+    static final Row BTN_Y = new Row("btnY", "The game's Y (large map)", 4, PAD_BUTTONS, PAD_LABELS);
     static final Row BTN_L = new Row("btnL", "The game's L (turn the camera)", 5, PAD_BUTTONS, PAD_LABELS);
     static final Row BTN_R = new Row("btnR", "The game's R (turn the camera)", 6, PAD_BUTTONS, PAD_LABELS);
     static final Row BTN_START = new Row("btnStart", "The game's Start", 11, PAD_BUTTONS, PAD_LABELS);
@@ -250,16 +251,16 @@ public class SettingsActivity extends Activity {
     private static final int T_EXPORT = 0, T_IMPORT = 1, T_REPORT = 2, T_SETUP = 3, T_UPDATE = 4;
     static final Object[] GENERAL = { new Task("Export your save", T_EXPORT), new Task("Import a save", T_IMPORT),
             new Task("Copy a bug report", T_REPORT), new Task("Run the setup again", T_SETUP),
-            new Task("Check for updates", T_UPDATE) };
+            new Task("Check for updates", T_UPDATE), GAME_INFO };
     static final Object[] MAIN = { new Link("Gameplay", GAMEPLAY), new Link("Controls", CONTROLS),
-            new Link("Sound and vibration", SOUND), new Link("Camera", CAMERA), new Link("Cheats", CHEATS),
-            new Link("RetroAchievements", RetroAchievementsActivity.class), new Link("General", GENERAL), SCREENS };
-    private static final String[] PAGE_TITLES = { "Settings", "Gameplay", "Controls", "Sound and vibration", "Camera",
+            new Link("Sound and vibration", SOUND), new Link("Camera", CAMERA), new Link("Picture", PICTURE), new Link("Cheats", CHEATS),
+            new Link("Monster book", BestiaryActivity.class), new Link("RetroAchievements", RetroAchievementsActivity.class), new Link("General", GENERAL), SCREENS };
+    private static final String[] PAGE_TITLES = { "Settings", "Gameplay", "Controls", "Sound and vibration", "Camera", "Picture",
             "Cheats", "Battle cheats", "Time of day", "Buttons", "General" };
-    private static final Object[][] PAGES = { MAIN, GAMEPLAY, CONTROLS, SOUND, CAMERA, CHEATS, BATTLE_CHEATS,
+    private static final Object[][] PAGES = { MAIN, GAMEPLAY, CONTROLS, SOUND, CAMERA, PICTURE, CHEATS, BATTLE_CHEATS,
             TIME_OF_DAY, BUTTONS, GENERAL };
-    // the game's words when it gives none (opened from the panel or the Back button)
-    private static final String[] GAME_WORDS = { "Battle Message Speed", "BGM Volume", "SE Volume", "Fast", "Slow",
+    // the three rows' names in the app's words, their ends in the game's when it gave them
+    private static final String[] GAME_WORDS = { "Battle message speed", "Music volume", "Sound effects volume", "Fast", "Slow",
             "Low", "High" };
 
     private SharedPreferences prefs;
@@ -279,7 +280,7 @@ public class SettingsActivity extends Activity {
         if (!MainActivity.nativeHeroName().isEmpty()) {
             String[] w = words == null ? new String[0] : words.split("\t", -1);
             String[] g = new String[GAME_WORDS.length];
-            for (int i = 0; i < g.length; i++) g[i] = i < w.length && !w[i].trim().isEmpty() ? w[i].trim() : GAME_WORDS[i];
+            for (int i = 0; i < g.length; i++) g[i] = i > 2 && i < w.length && !w[i].trim().isEmpty() ? w[i].trim() : GAME_WORDS[i];
             main = new Object[MAIN.length + 3];
             main[0] = new GameRow(0, g[0], g[3], g[4]);
             main[1] = new GameRow(1, g[1], g[5], g[6]);
@@ -304,6 +305,7 @@ public class SettingsActivity extends Activity {
         super.onResume();
         MainActivity.hideSystemBars(getWindow());
         Updater.resumed(this);
+        if (view != null) view.setVisibility(View.VISIBLE);
         if (view != null) view.invalidate();  // (back from another screen: values may have changed)
     }
 
@@ -321,7 +323,7 @@ public class SettingsActivity extends Activity {
             if (step > 0) {
                 Action a = (Action) o;
                 MainActivity.nativeCheatAction(a.what);
-                android.widget.Toast.makeText(this, a.done, android.widget.Toast.LENGTH_SHORT).show();
+                Note.show(this, a.done);
             }
         } else if (o instanceof Task) {
             if (step > 0) general(((Task) o).what);
@@ -343,6 +345,7 @@ public class SettingsActivity extends Activity {
     /** Keys before the views see them. */
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
+        if (e.getKeyCode() == KeyEvent.KEYCODE_BUTTON_THUMBR && e.getRepeatCount() > 0) return true;  // (still held from the game)
         if (e.getAction() == KeyEvent.ACTION_DOWN && onKey(e.getKeyCode())) return true;
         if (e.getAction() == KeyEvent.ACTION_UP && handles(e.getKeyCode())) return true;
         return super.dispatchKeyEvent(e);
@@ -391,6 +394,9 @@ public class SettingsActivity extends Activity {
                 else if (page != main) open(main, mainSelected);
                 else finish();
                 return true;
+            case KeyEvent.KEYCODE_BUTTON_THUMBR:  // (it opened them)
+                finish();
+                return true;
             default:
                 return false;
         }
@@ -402,7 +408,10 @@ public class SettingsActivity extends Activity {
             else cheatsSelected = selected;
             open((Object[]) l.target, 0);
         } else {
-            startActivity(new android.content.Intent(this, (Class<?>) l.target));
+            view.setVisibility(View.INVISIBLE);  // (the page over the game, not over this one; back in onResume)
+            android.content.Intent i = new android.content.Intent(this, (Class<?>) l.target);
+            if (l.target == BestiaryActivity.class) i.putExtra(BestiaryActivity.EXTRA_ROWS, MainActivity.nativeBestiary());
+            startActivity(i);
         }
     }
 
@@ -411,7 +420,7 @@ public class SettingsActivity extends Activity {
     private long askedAt;        // ... and when
 
     private void toast(String s) {
-        android.widget.Toast.makeText(this, s, android.widget.Toast.LENGTH_LONG).show();
+        Note.show(this, s, true);
     }
 
     private void general(int what) {
@@ -601,8 +610,11 @@ public class SettingsActivity extends Activity {
             // the page: title window, rows window (as tall as its rows need), hint window
             final float m = 8, th = lh + 10;
             String title = title(page);
-            String hint = page == main ? "Up/Down: choose   Left/Right: change   A: open   B: back to the game"
-                    : "Up/Down: choose   Left/Right or A: change   B: back";
+            // what the chosen row does
+            Object at = page[selected];
+            String act = at instanceof Row || at instanceof GameRow ? "Left/Right: change"
+                    : at instanceof Link ? "A: open" : "A: do it";
+            String hint = "Up/Down: choose   " + act + (page == main ? "   B: back to the game" : "   B: back");
             float ww = Math.min(W - 2 * m, 460f);
             DqStyle.window(c, R(m, m, Math.max(96f, width(title) + 28), th), k, DqStyle.FILL);
             say(title, m + 14, m + 6, DqStyle.TEXT);
@@ -649,11 +661,8 @@ public class SettingsActivity extends Activity {
                     steps(hx - 6, cy, MainActivity.nativeGameOption(g.which, -1), on, g.which != 0);
                     say(g.low, hx - 6 - 53 - 6 - width(g.low), ty, DqStyle.DIM);
                     // the game's three rows apart from the app's pages
-                    if (i == 2 && page == main) DqStyle.divider(c, R(x - 6, rt, rw + 12, lh + 6), k, lh + 3);
-                } else if (o instanceof Action || o instanceof Task) {
-                    float aw = width("A");
-                    say("A", xr - aw, ty, DqStyle.DIM);
-                } else {
+                    if (i == 2 && page == main) DqStyle.divider(c, R(x - 6, rt, rw + 12, lh + 6), k, lh - 1);
+                } else if (!(o instanceof Action || o instanceof Task)) {  // (those: the hint says what A does)
                     arrow(xr - 4, cy, true, mark);
                 }
             }

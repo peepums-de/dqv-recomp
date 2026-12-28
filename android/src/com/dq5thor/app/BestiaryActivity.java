@@ -30,6 +30,12 @@ public class BestiaryActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        MainActivity.hideSystemBars(getWindow());
+    }
+
+    @Override
     public boolean onKeyDown(int code, KeyEvent e) {
         switch (code) {
             case KeyEvent.KEYCODE_DPAD_UP:
@@ -37,6 +43,12 @@ public class BestiaryActivity extends Activity {
                 return true;
             case KeyEvent.KEYCODE_DPAD_DOWN:
                 book.move(1);
+                return true;
+            case KeyEvent.KEYCODE_DPAD_LEFT:
+                book.move(-5);
+                return true;
+            case KeyEvent.KEYCODE_DPAD_RIGHT:
+                book.move(5);
                 return true;
             case KeyEvent.KEYCODE_BUTTON_A:
                 book.fightSelected();

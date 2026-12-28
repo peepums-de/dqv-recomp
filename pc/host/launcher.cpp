@@ -23,6 +23,7 @@
 #include <commdlg.h>
 #include <xinput.h>
 
+#include <algorithm>
 #include <cstdlib>
 #include <cstring>
 #include <string>
@@ -365,24 +366,7 @@ std::wstring controller_found() {
 }
 
 // A controller button's name for the page (PlayStation names when one is there)
-std::wstring pad_label(const std::string& n, bool ps) {
-    struct Name {
-        const char *key, *xbox, *playstation;
-    };
-    static const Name names[] = {
-        {"A", "A", "Cross"},       {"B", "B", "Circle"},     {"X", "X", "Square"},
-        {"Y", "Y", "Triangle"},    {"LB", "LB", "L1"},       {"RB", "RB", "R1"},
-        {"LT", "LT", "L2"},        {"RT", "RT", "R2"},       {"Back", "View", "Create"},
-        {"Start", "Menu", "Options"}, {"LS", "Left stick press", "L3"}, {"RS", "Right stick press", "R3"},
-        {"DpadUp", "D-pad up", "D-pad up"}, {"DpadDown", "D-pad down", "D-pad down"},
-        {"DpadLeft", "D-pad left", "D-pad left"}, {"DpadRight", "D-pad right", "D-pad right"},
-        {"RStickUp", "Right stick up", "Right stick up"}, {"RStickDown", "Right stick down", "Right stick down"},
-    };
-    if (n.empty()) return L"-";
-    for (const Name& x : names)
-        if (n == x.key) return W(ps ? x.playstation : x.xbox);
-    return W(n);
-}
+std::wstring pad_label(const std::string& n, bool ps) { return n.empty() ? L"-" : W(pcinput::pad_label(n, ps)); }
 
 // The Controls page's table: three columns of lines
 void controls_table(bool ps, std::wstring& what, std::wstring& keys, std::wstring& pad) {
@@ -394,7 +378,7 @@ void controls_table(bool ps, std::wstring& what, std::wstring& keys, std::wstrin
         keys += k + L"\n";
         pad += p + L"\n";
     };
-    auto key = [](int a) { std::string k = pcinput::key_name(a); return k.empty() ? std::wstring(L"-") : W(k); };
+    auto key = [](int a) { std::string k = pcinput::key_text(a); return k.empty() ? std::wstring(L"-") : W(k); };
     auto btn = [&](int a) { return pad_label(pcinput::pad_name(a), ps); };
     const bool arrows = pcinput::key_name(UP) == "Up" && pcinput::key_name(DOWN) == "Down" &&
                         pcinput::key_name(LEFT) == "Left" && pcinput::key_name(RIGHT) == "Right";
@@ -456,7 +440,10 @@ HFONT make_font(UINT dpi, float scale = 1.0f, bool bold = false) {
         wcscpy(lf.lfFaceName, L"Segoe UI");
     }
     lf.lfHeight = static_cast<LONG>(lf.lfHeight * scale);
-    if (bold) lf.lfWeight = FW_SEMIBOLD;
+    if (bold) {  // (Android's setup has a bold serif there)
+        lf.lfWeight = FW_BOLD;
+        wcscpy(lf.lfFaceName, L"Georgia");
+    }
     return CreateFontIndirectW(&lf);
 }
 
@@ -465,6 +452,25 @@ void adjust_rect(RECT& r, DWORD style, DWORD ex, UINT dpi) {
     if (AdjustForDpi f = user32_fn<AdjustForDpi>("AdjustWindowRectExForDpi"))
         if (f(&r, style, FALSE, ex, dpi)) return;
     AdjustWindowRectEx(&r, style, FALSE, ex);
+}
+
+// The window's title bar dark (Windows 10 2004 on: DWMWA_USE_IMMERSIVE_DARK_MODE)
+void dark_caption(HWND wnd) {
+    typedef HRESULT(WINAPI * SetAttribute)(HWND, DWORD, LPCVOID, DWORD);
+    HMODULE m = LoadLibraryW(L"dwmapi.dll");  // kept loaded
+    if (!m) return;
+    if (SetAttribute f = reinterpret_cast<SetAttribute>(reinterpret_cast<void*>(GetProcAddress(m, "DwmSetWindowAttribute")))) {
+        const BOOL on = TRUE;
+        f(wnd, 20, &on, sizeof(on));
+    }
+}
+
+// A control without its visual style
+void plain_control(HWND c) {
+    typedef HRESULT(WINAPI * SetTheme)(HWND, LPCWSTR, LPCWSTR);
+    HMODULE m = LoadLibraryW(L"uxtheme.dll");  // kept loaded
+    if (!m) return;
+    if (SetTheme f = reinterpret_cast<SetTheme>(reinterpret_cast<void*>(GetProcAddress(m, "SetWindowTheme")))) f(c, L"", L"");
 }
 
 // comctl32 version 6 (themed buttons and progress bar) without a manifest in
@@ -523,7 +529,15 @@ enum Page { P_WELCOME, P_ROM, P_SAVE, P_CONTROLS, P_PLAY, P_COUNT };
 const UINT_PTR kPadTimer = 1;
 
 // The layout, in pixels at 96 DPI
-const int kWidth = 580, kHeight = 420, kMargin = 18;
+const int kWidth = 800, kHeight = 580, kMargin = 28;
+
+// The look of Android's setup (SetupActivity, DqStyle): white on black, the heading and the chosen button gold
+const COLORREF kGround = RGB(0, 0, 0), kText = RGB(0xF8, 0xF8, 0xF8), kDim = RGB(0x9A, 0x9A, 0xA0),
+               kGold = RGB(0xF8, 0xD0, 0x48), kGrey = RGB(0xBA, 0xB2, 0xB2), kButton = RGB(0x30, 0x30, 0x48),
+               kButtonDown = RGB(0x50, 0x50, 0x68), kButtonOff = RGB(0x18, 0x18, 0x20), kLineOff = RGB(0x40, 0x40, 0x48),
+               kTextOff = RGB(0x60, 0x60, 0x68);
+const float kFont = 1.35f, kHeadFont = 2.3f;
+const int kButtonH = 42;
 
 const wchar_t kWelcome[] =
     L"Dragon Quest V: The Hand of the Heavenly Bride, rebuilt to run on Windows. The game itself is not included: "
@@ -540,6 +554,7 @@ struct Launcher {
     HWND wnd = nullptr, head = nullptr, body = nullptr, status = nullptr, bar = nullptr, action = nullptr;
     HWND col1 = nullptr, col2 = nullptr, col3 = nullptr, back = nullptr, next = nullptr, quit = nullptr;
     HFONT font = nullptr, head_font = nullptr;
+    HBRUSH ground = nullptr;
     UINT dpi = 96;
     Page page = P_WELCOME;
     HANDLE worker = nullptr;
@@ -559,21 +574,21 @@ struct Launcher {
     }
 
     void layout() {
-        const int w = kWidth - 2 * kMargin, by = kHeight - kMargin - 28, bw = 92, gap = 8;
+        const int w = kWidth - 2 * kMargin, by = kHeight - kMargin - kButtonH, bw = 124, gap = 12;
         // the body as tall as the page's text needs; the ROM and save pages' button, bar and status under it
-        const int bh = page == P_CONTROLS ? 40 : page == P_ROM || page == P_SAVE ? 66 : 230, ay = kMargin + 40 + bh + 14;
-        MoveWindow(head, px(kMargin), px(kMargin), px(w), px(30), TRUE);
-        MoveWindow(body, px(kMargin), px(kMargin + 40), px(w), px(bh), TRUE);
-        MoveWindow(action, px(kMargin), px(ay), px(150), px(28), TRUE);
-        MoveWindow(bar, px(kMargin), px(ay + 40), px(w), px(16), TRUE);
-        MoveWindow(status, px(kMargin), px(page == P_ROM ? ay + 64 : ay + 40), px(w), px(80), TRUE);
-        const int ty = kMargin + 84, th = by - ty - 10;
-        MoveWindow(col1, px(kMargin), px(ty), px(150), px(th), TRUE);
-        MoveWindow(col2, px(kMargin + 160), px(ty), px(170), px(th), TRUE);
-        MoveWindow(col3, px(kMargin + 340), px(ty), px(w - 340), px(th), TRUE);
-        MoveWindow(back, px(kWidth - kMargin - 3 * bw - 2 * gap), px(by), px(bw), px(28), TRUE);
-        MoveWindow(next, px(kWidth - kMargin - 2 * bw - gap), px(by), px(bw), px(28), TRUE);
-        MoveWindow(quit, px(kWidth - kMargin - bw), px(by), px(bw), px(28), TRUE);
+        const int bh = page == P_CONTROLS ? 52 : page == P_ROM || page == P_SAVE ? 110 : 360, ay = kMargin + 58 + bh + 14;
+        MoveWindow(head, px(kMargin), px(kMargin), px(w), px(46), TRUE);
+        MoveWindow(body, px(kMargin), px(kMargin + 58), px(w), px(bh), TRUE);
+        MoveWindow(action, px(kMargin), px(ay), px(210), px(kButtonH), TRUE);
+        MoveWindow(bar, px(kMargin), px(ay + 58), px(w), px(18), TRUE);
+        MoveWindow(status, px(kMargin), px(page == P_ROM ? ay + 90 : ay + 58), px(w), px(110), TRUE);
+        const int ty = kMargin + 114, th = by - ty - 10;
+        MoveWindow(col1, px(kMargin), px(ty), px(190), px(th), TRUE);
+        MoveWindow(col2, px(kMargin + 200), px(ty), px(250), px(th), TRUE);
+        MoveWindow(col3, px(kMargin + 460), px(ty), px(w - 460), px(th), TRUE);
+        MoveWindow(back, px(kWidth - kMargin - 3 * bw - 2 * gap), px(by), px(bw), px(kButtonH), TRUE);
+        MoveWindow(next, px(kWidth - kMargin - 2 * bw - gap), px(by), px(bw), px(kButtonH), TRUE);
+        MoveWindow(quit, px(kWidth - kMargin - bw), px(by), px(bw), px(kButtonH), TRUE);
         for (HWND c : {body, status, bar, action, col1, col2, col3, back, next, quit})
             SendMessageW(c, WM_SETFONT, reinterpret_cast<WPARAM>(font), TRUE);
         SendMessageW(head, WM_SETFONT, reinterpret_cast<WPARAM>(head_font), TRUE);
@@ -641,13 +656,10 @@ struct Launcher {
             KillTimer(wnd, kPadTimer);
         }
         show(back, p != P_WELCOME);
-        SetWindowTextW(next, p == P_PLAY ? L"Play" : L"Next");
+        SetWindowTextW(next, p == P_PLAY ? L"Play" : L"Next >");
         layout();
         refresh();
         SetFocus(p == P_ROM && !rom_ready(dir) ? action : next);
-        // Enter: the default button (Next, or Play)
-        SendMessageW(next, BM_SETSTYLE, BS_DEFPUSHBUTTON, TRUE);
-        SendMessageW(quit, BM_SETSTYLE, BS_PUSHBUTTON, TRUE);
     }
 
     // The Controls page: the controller found and the bindings (looked at again on a timer)
@@ -676,6 +688,24 @@ struct Launcher {
         HWND f = GetFocus();
         if (!f || !IsWindowEnabled(f) || !IsWindowVisible(f) || GetParent(f) != wnd)
             SetFocus(IsWindowEnabled(next) ? next : IsWindowVisible(action) && !busy ? action : quit);
+    }
+
+    void draw_button(const DRAWITEMSTRUCT& d) {
+        const bool off = d.itemState & ODS_DISABLED, down = d.itemState & ODS_SELECTED, on = !off && (d.itemState & ODS_FOCUS);
+        RECT r = d.rcItem;
+        FillRect(d.hDC, &r, ground);
+        const int line = on ? px(3) : std::max(1, px(1)), round = px(10);
+        HPEN pen = CreatePen(PS_INSIDEFRAME, line, off ? kLineOff : on ? kGold : kGrey);
+        HBRUSH fill = CreateSolidBrush(off ? kButtonOff : down ? kButtonDown : kButton);
+        HGDIOBJ old_pen = SelectObject(d.hDC, pen), old_fill = SelectObject(d.hDC, fill), old_font = SelectObject(d.hDC, font);
+        RoundRect(d.hDC, r.left, r.top, r.right, r.bottom, round, round);
+        wchar_t t[64];
+        GetWindowTextW(d.hwndItem, t, 64);
+        SetBkMode(d.hDC, TRANSPARENT);
+        SetTextColor(d.hDC, off ? kTextOff : kText);
+        DrawTextW(d.hDC, t, -1, &r, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+        SelectObject(d.hDC, old_pen), SelectObject(d.hDC, old_fill), SelectObject(d.hDC, old_font);
+        DeleteObject(pen), DeleteObject(fill);
     }
 
     void go_next() {
@@ -811,7 +841,7 @@ LRESULT CALLBACK Launcher::proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     if (!l || !l->wnd) return DefWindowProcW(h, msg, wp, lp);
     switch (msg) {
     case WM_COMMAND:
-        if (HIWORD(wp) != BN_CLICKED) break;
+        if (HIWORD(wp) != BN_CLICKED && HIWORD(wp) != BN_DOUBLECLICKED) break;  // (a fast second click)
         switch (LOWORD(wp)) {
         case ID_ACTION:
             if (l->page == P_ROM) l->choose_rom();
@@ -833,19 +863,25 @@ LRESULT CALLBACK Launcher::proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_ASK_ROM:
         if (!l->busy) l->choose_rom();
         return 0;
-    case WM_CTLCOLORSTATIC:
-        if (reinterpret_cast<HWND>(lp) == l->head) {  // the heading in the theme's blue
-            HDC dc = reinterpret_cast<HDC>(wp);
-            SetTextColor(dc, RGB(0x1F, 0x3B, 0x7A));
-            SetBkMode(dc, TRANSPARENT);
-            return reinterpret_cast<LRESULT>(GetSysColorBrush(COLOR_BTNFACE));
-        }
-        break;
+    case WM_CTLCOLORSTATIC: {
+        HDC dc = reinterpret_cast<HDC>(wp);
+        const HWND c = reinterpret_cast<HWND>(lp);
+        SetTextColor(dc, c == l->head ? kGold : c == l->col1 ? kDim : kText);
+        SetBkColor(dc, kGround);
+        return reinterpret_cast<LRESULT>(l->ground);
+    }
+    case WM_CTLCOLORBTN: return reinterpret_cast<LRESULT>(l->ground);
+    case WM_DRAWITEM: l->draw_button(*reinterpret_cast<const DRAWITEMSTRUCT*>(lp)); return TRUE;
+    case DM_GETDEFID: {  // Enter: the button in gold (IsDialogMessageW asks)
+        HWND f = GetFocus();
+        const int id = f && GetParent(f) == h ? GetDlgCtrlID(f) : 0;
+        return MAKELRESULT(id ? id : ID_NEXT, DC_HASDEFID);
+    }
     case WM_DPICHANGED: {
         l->dpi = HIWORD(wp);
         HFONT old = l->font, old_head = l->head_font;
-        l->font = make_font(l->dpi);
-        l->head_font = make_font(l->dpi, 1.5f, true);
+        l->font = make_font(l->dpi, kFont);
+        l->head_font = make_font(l->dpi, kHeadFont, true);
         const RECT* r = reinterpret_cast<const RECT*>(lp);
         SetWindowPos(h, nullptr, r->left, r->top, r->right - r->left, r->bottom - r->top, SWP_NOZORDER | SWP_NOACTIVATE);
         l->layout();
@@ -871,7 +907,8 @@ bool Launcher::create() {
     wc.hInstance = inst;
     wc.hCursor = LoadCursorW(nullptr, reinterpret_cast<LPCWSTR>(IDC_ARROW));
     wc.hIcon = LoadIconW(inst, MAKEINTRESOURCEW(1));  // the logo (pc/dqv.rc)
-    wc.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_BTNFACE + 1);
+    ground = CreateSolidBrush(kGround);  // (the class's too: kept)
+    wc.hbrBackground = ground;
     wc.lpszClassName = L"DqvLauncher";
     RegisterClassExW(&wc);
 
@@ -886,9 +923,12 @@ bool Launcher::create() {
     wnd = CreateWindowExW(ex, wc.lpszClassName, kWindowTitle, style, (wa.left + wa.right) / 2, (wa.top + wa.bottom) / 2, 1, 1, nullptr,
                           nullptr, inst, nullptr);
     if (!wnd) return false;
+    dark_caption(wnd);
     dpi = window_dpi(wnd);
-    font = make_font(dpi);
-    head_font = make_font(dpi, 1.5f, true);
+    // (a small screen at a large scale: the whole window still on it)
+    dpi = std::min(dpi, static_cast<UINT>(std::max(96L, (wa.bottom - wa.top - 60) * 96 / kHeight)));
+    font = make_font(dpi, kFont);
+    head_font = make_font(dpi, kHeadFont, true);
     RECT r = {0, 0, px(kWidth), px(kHeight)};
     adjust_rect(r, style, ex, dpi);
     const int w = r.right - r.left, h = r.bottom - r.top;
@@ -897,16 +937,19 @@ bool Launcher::create() {
 
     head = child(L"STATIC", L"", WS_VISIBLE | SS_LEFT | SS_NOPREFIX, ID_HEAD);
     body = child(L"STATIC", L"", WS_VISIBLE | SS_LEFT | SS_NOPREFIX, ID_BODY);
-    action = child(L"BUTTON", L"", WS_TABSTOP | BS_PUSHBUTTON, ID_ACTION);
+    action = child(L"BUTTON", L"", WS_TABSTOP | BS_OWNERDRAW, ID_ACTION);
     bar = child(PROGRESS_CLASSW, L"", PBS_SMOOTH, ID_BAR);
     status = child(L"STATIC", L"", SS_LEFT | SS_NOPREFIX, ID_STATUS);
     col1 = child(L"STATIC", L"", SS_LEFT | SS_NOPREFIX, ID_COL1);
     col2 = child(L"STATIC", L"", SS_LEFT | SS_NOPREFIX, ID_COL2);
     col3 = child(L"STATIC", L"", SS_LEFT | SS_NOPREFIX, ID_COL3);
-    back = child(L"BUTTON", L"< Back", WS_TABSTOP | BS_PUSHBUTTON, ID_BACK);
-    next = child(L"BUTTON", L"Next >", WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON, ID_NEXT);
-    quit = child(L"BUTTON", L"Quit", WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, ID_QUIT);
+    back = child(L"BUTTON", L"< Back", WS_TABSTOP | BS_OWNERDRAW, ID_BACK);
+    next = child(L"BUTTON", L"Next >", WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, ID_NEXT);
+    quit = child(L"BUTTON", L"Quit", WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, ID_QUIT);
     SendMessageW(bar, PBM_SETRANGE32, 0, 1000);
+    plain_control(bar);  // (the theme's bar takes no colours)
+    SendMessageW(bar, PBM_SETBARCOLOR, 0, static_cast<LPARAM>(kGold));
+    SendMessageW(bar, PBM_SETBKCOLOR, 0, static_cast<LPARAM>(kButtonOff));
     layout();
     return true;
 }

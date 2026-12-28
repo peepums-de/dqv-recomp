@@ -219,7 +219,7 @@ constexpr u32 DisplayCharacter_viewCone = 0x02057098, DisplayCharacter_boxTest =
 constexpr u32 FldStage_load = 0x0206a7f0, FLDSTAGE_PATH = 0x68c;
 constexpr u32 g_BgText = 0x021011f0, BGTEXT_FONT = 0x350, BGTEXT_SUBFONT = 0x354;
 // the 12 dots fonts themselves (DssFont, not pointers): the size the windows use
-constexpr u32 BGTEXT_FONT12 = 0x04, BGTEXT_SUBFONT12 = 0x24;
+constexpr u32 BGTEXT_FONT12 = 0x04, BGTEXT_SUBFONT12 = 0x24, BGTEXT_FONT10 = 0x14, BGTEXT_SUBFONT10 = 0x34;
 constexpr u32 BgPalettes_main = 0x020fe6b0 + 0x14;  // PaletteBuffer: 256 colours (getBgPaletteBuffer)
 constexpr u32 g_MenuBg_transferCount = 0x02106178;  // the frames left to send the menus' BGs to VRAM (MenuBg.cpp)
 constexpr u32 g_MenuBgDraw = 0x02105f2c;  // origin x, y, enabled, back map, window map, chars

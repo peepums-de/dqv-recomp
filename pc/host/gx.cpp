@@ -266,7 +266,10 @@ void frame() {
     // the DS's own picture only while something reads it (describe.cpp's
     // gx3d::ds_wanted: the DS view, menus, the game's screen capture) or the
     // display capture is on
-    if (!gx3d::ds_wanted && !(pcmem::reg16(0x04000066) & 0x8000)) return;
+    if (!gx3d::ds_wanted && !(pcmem::reg16(0x04000066) & 0x8000)) {
+        if (!g_want_lines) g_have_frame = false;  // (an older frame's lines: read again when wanted)
+        return;
+    }
     gx3d::render_ds(g_fbo, 256, 192);
     if (!g_want_lines) {  // (the picture stays on the GPU: the compositor's texture)
         g_have_frame = false;

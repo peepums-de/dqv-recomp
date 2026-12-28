@@ -485,7 +485,15 @@ void draw_world_map(int x0, int y0, int vw, int vh, float fx, float fy) {
         };
         // the names under the towns, a whole number of pixels to a font dot
         float ls = std::max(1.0f, std::round(vh / 360.0f));
-        for (const WmLabel& l : g_wm_labels) sprite(l.tex, l.w, l.h, l.x, l.y + 2, ls, -l.w * ls / 2);
+        // (a town out of the view: no name; near its edge: the name whole, moved in)
+        for (const WmLabel& l : g_wm_labels) {
+            auto nearest = [&](float d) { return d - S * std::floor(d / S + 0.5f); };
+            float ax = vw / 2.0f + nearest(l.x - v.cx) * s, ay = vh / 2.0f + nearest(l.y - v.cy) * s;
+            if (ax < 0 || ax > vw || ay < 0 || ay > vh) continue;
+            float lw = l.w * ls, lh = l.h * ls, m = 2 * ls;
+            float px = std::min(std::max(ax - lw / 2, m), vw - lw - m), py = std::min(ay + 2 * s, vh - lh - m);
+            sprite(l.tex, l.w, l.h, l.x, l.y + (py - ay) / s, ls, px - ax);
+        }
         // the quill: its tip on the hero, as the DS places it (FieldLargeMap: -2, -30)
         if (g_wm_have_point) sprite(g_wm_point, 32, 32, v.hero[0] - 2, v.hero[1] - 30, s, 0);
         glDisable(GL_SCISSOR_TEST);
@@ -594,21 +602,24 @@ void present(const Frame& fr) {
     glDisable(GL_SCISSOR_TEST);
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
     // windows: the layers to keep, as BG0-3 1-8, sprites 0x10 and 0x80
+    // (none cut when none is shown: the HUD draws them)
+    const bool cut = fr.nwindows > 0;
+    if (!cut) g_layer_stale = true;
     if (fr.view == 1) {  // the main engine's screen (with the 3D), all but its backdrop
         keep_still(fr);
         // (in the CAPTURE display each screen shows the game's picture of the
         // field, maybe an older scene's (a battle's): the main's BG2, the sub's
         // bitmap sprites; not windows)
         int main_keep = fr.capture ? 0x9B : 0x9F;
-        cut_windows(fr, 0, fr.a_top ? main_keep : 0x9F, true, fr.capture && !fr.a_top);
-        cut_windows(fr, 1, fr.a_top ? 0x9F : main_keep, true, fr.capture && fr.a_top);
+        if (cut) cut_windows(fr, 0, fr.a_top ? main_keep : 0x9F, true, fr.capture && !fr.a_top);
+        if (cut) cut_windows(fr, 1, fr.a_top ? 0x9F : main_keep, true, fr.capture && fr.a_top);
     } else if (fr.view == 3) {  // battle: windows on BG1 and sprites, icons on the main's BG3
         keep_still(fr);                                       // (the sub's BG2: its backdrop)
-        cut_windows(fr, fr.a_top ? 0 : 1, 0x9A, false);
-        cut_windows(fr, fr.a_top ? 1 : 0, 0x92, false);
+        if (cut) cut_windows(fr, fr.a_top ? 0 : 1, 0x9A, false);
+        if (cut) cut_windows(fr, fr.a_top ? 1 : 0, 0x92, false);
     } else if (fr.view == 2) {  // capture under the windows: main BG2, sub sprites
-        cut_windows(fr, fr.a_top ? 0 : 1, 0x9B, false);
-        cut_windows(fr, fr.a_top ? 1 : 0, 0x0F, false);
+        if (cut) cut_windows(fr, fr.a_top ? 0 : 1, 0x9B, false);
+        if (cut) cut_windows(fr, fr.a_top ? 1 : 0, 0x0F, false);
     } else {
         g_layer_stale = true;
     }
@@ -759,7 +770,7 @@ void present(const Frame& fr) {
             float s = vh / 384.0f;
             float ox = (w - vw) / 2 + (vw - 256 * s) / 2, top = (h - vh) / 2 + vh;  // GL's y goes up
             glBindTexture(GL_TEXTURE_2D, g_canvas);
-            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 256, 384, GL_RGBA, GL_UNSIGNED_BYTE, fr.canvas);
+            if (fr.nwindows) glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 256, 384, GL_RGBA, GL_UNSIGNED_BYTE, fr.canvas);
             glEnable(GL_BLEND);
             glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
             glUseProgram(g_win);

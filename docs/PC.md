@@ -263,6 +263,7 @@ Debug switches (environment), each read once at start:
 | `DQV_GXLOG=1` | gx3d's per-frame log, and the window list when it changes |
 | `DQV_GXDUMP=N` | frame N's 3D commands to `data\gxdump.txt` |
 | `DQV_SOUND=N` | the volume, 0-100 (0 mutes; on at 100 by default) |
+| `DQV_HUDCHECK=1` | the HUD's picture (drawn only where it changed) checked each frame against one drawn whole; `hudcheck:` lines in the log |
 | `DQV_WAV=file` | the sound, at full volume, into a raw 48 kHz stereo file (no speakers needed) |
 
 (Retired 2026-11-05, docs/REVIEW.md: `DQV_KEYS`, `DQV_SHOT`, `DQV_EXIT`,
@@ -277,12 +278,23 @@ then the wait for the next frame's time, then the buttons read, just before
 the game runs again (a press reaches the screen in about 12 ms; reading
 them before the wait made it about 33). Every 5 s the log has the rate,
 each frame's work (average, slowest, and of it the picture; the budget is
-16.7 ms; about 12 ms in a town, of it ~9 ms the picture with ~4 ms the 2D
-engines in `ds2d.cpp`, and ~2 ms the game waiting for the DS's line
-counter) and the input's age (buttons read to picture shown). The sound keeps 50-83 ms queued, stretching or squeezing a
-frame's sound by 0.4% against drift; `audio: ... underruns` lines mean
-frames came late. The corner panel is drawn again only when its data
-changes (drawing it costs 3-6 ms). The game runs at above-normal priority.
+16.7 ms; about 3 ms in a town, of it ~1.6 ms the picture, 2026-12-27) and
+the input's age (buttons read to picture shown), and how many frames drew
+the DS's 2D. The 2D engines (`ds2d.cpp`, ~2 ms) and the DS's own 3D picture
+read back for them are drawn only when something shows them
+(`pcpresent::needs_2d`: the DS's own screens, `DQV_NOHUD`'s windows, the
+game's screen capture, `dsshot`): in the HD views the HUD draws the
+windows. The game's display capture is left out with them, so a DS view
+right after an HD one has its first frames' captures to catch up. The
+game's waits for the DS's line counter are out of the PC build (no beam to
+miss), and the wait for the next frame sleeps on a high-resolution timer. The sound keeps 50-83 ms queued, stretching or squeezing a
+frame's sound by 0.4% against drift; when frames come late the
+driver runs on for the time they missed, so the music has no gaps (`audio:
+... made for late frames`; `underruns`: the queue ran dry, and up to 100 ms
+is kept from then on). The HUD's drawing calls are recorded and compared
+with the last frame's: GDI+ draws, and the presenter uploads, only the
+parts that differ (canvas.h). The corner panel is drawn again only when its
+data changes (drawing it costs 3-6 ms). The game runs at above-normal priority.
 
 ## PC-only changes to the game's source
 
@@ -290,7 +302,8 @@ All under `#ifdef DQ5_PC`, so the DS build stays byte-identical:
 `drawMenuText` treats the PC's own strings as text (`PC_IsHostAddress`),
 the battle cheats the Thor makes by patching ARM code are tests in the
 code (`PC_CheatOn`), a fade's division by zero is guarded, a texture set up a second time keeps
-its addresses (`TextureObject::relocate`), and the Settings
+its addresses (`TextureObject::relocate`), the waits for the display's line
+are left out (`GlobalGamePart::vf10`, `VramManager.cpp`), and the Settings
 entries above (title menu row, Misc > Settings, `PC_GameOption`,
 `PC_GameText`). The UTF-16 menu strings got their two-byte terminator in
 the source itself (the DS's string padding supplied it; the ROM is

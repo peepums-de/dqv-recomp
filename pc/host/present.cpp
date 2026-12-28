@@ -19,6 +19,7 @@
 #include "pc_video.h"
 
 #include "rt.h"
+#include "dqv_eur.h"
 #include "gl_present.h"
 #include "gx3d.h"
 #include "hud/pc_hud.h"
@@ -143,6 +144,11 @@ void init() {
     g_ready = true;
 }
 
+bool needs_2d() {
+    if (g_fr.view == 0 ? !g_fr.blank : g_fr.nwindows > 0) return true;
+    return mem::at<u32>(dqv::Display_capture) != 0;  // (a picture the game may show later)
+}
+
 bool ds_screens_shown() { return g_fr.view == 0 && !g_fr.blank; }
 bool two_screens_shown() { return g_fr.two_screens; }
 
@@ -158,6 +164,7 @@ void View::fit(int w, int h) {
 
 // The frame's description (runtime/src/describe.cpp, as the Thor's), at its start
 void prepare() {
+    if (g_prepared) return;  // (once a frame: the frame's end and pc3d::frame both ask)
     glp::Frame& fr = g_fr;
     fr = glp::Frame{};
     // debug: DQV_BATTLE=frame:row starts a battle with that encounter table
@@ -173,17 +180,18 @@ void prepare() {
     pchud::native_frame(g_windows, view);
     const pchud::FrameInfo& info = pchud::frame_info();
     g_any_menu = info.any_menu;
-    // the panel (the Thor's bottom screen) over a corner: not while the game's
-    // menus show the party, in battles, on the start menus, in the monster
-    // book, the casino's games or the slime races, nor over the T'n'T board's die
-    pcpanel::frame(g_any_menu, view == wide::VIEW_BATTLE || wide::book() || wide::two_screens() || wide::board_picture(),
-                   info.start);
     describe::Host host;
     host.hud = info.hud;
     host.top_map = true;
     host.bottom_map = false;  // (no panel display)
     host.dof = pcapply::dof();
     describe::frame(fr, g_windows, view, host, g_canvas, g_draws);
+    // the panel (the Thor's bottom screen) over a corner: not on the start menus,
+    // in the monster book, the casino's games or the slime races, over the T'n'T
+    // board's die nor the large map
+    pcpanel::frame(g_any_menu, view == wide::VIEW_BATTLE,
+                   info.start || view == wide::VIEW_DS || wide::book() || wide::two_screens() || wide::board_picture() ||
+                       fr.big_map || gx3d::world_large_map || wide::large_map());
     fr.scale = 1;
     fr.bind_output = hw::bind_output;
     fr.bind_3d = hw::bind_3d;
@@ -202,8 +210,10 @@ struct Overlay {
 Overlay g_hud_ov, g_panel_ov, g_screen_ov;
 
 // the overlay's picture over the window; `gen`: the picture's generation, the
-// upload left out when it is the one already there (-1: always uploaded)
-void blit(Overlay& o, const u32* px, int pw, int ph, float x, float y, float rw, float rh, int w, int h, int gen = -1) {
+// upload left out when it is the one already there (-1: always uploaded);
+// `dirty`: only these parts of it changed since the last upload (then emptied)
+void blit(Overlay& o, const u32* px, int pw, int ph, float x, float y, float rw, float rh, int w, int h, int gen = -1,
+          std::vector<pchud::Rect>* dirty = nullptr) {
     if (!px || pw <= 0 || ph <= 0 || rw <= 0 || rh <= 0) return;
     if (!g_hud_prog) {
         g_hud_prog = pcgl::compile(kHudVS, kHudFS);
@@ -213,8 +223,10 @@ void blit(Overlay& o, const u32* px, int pw, int ph, float x, float y, float rw,
     if (!o.tex) glGenTextures(1, &o.tex);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, o.tex);
+    bool fresh = false;
     if (pw != o.w || ph != o.h) {
         o.gen = -1;
+        fresh = true;
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, pw, ph, 0, GL_BGRA, GL_UNSIGNED_BYTE, nullptr);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
@@ -223,7 +235,16 @@ void blit(Overlay& o, const u32* px, int pw, int ph, float x, float y, float rw,
     GLint filter = pw == static_cast<int>(rw) && ph == static_cast<int>(rh) ? GL_NEAREST : GL_LINEAR;
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
-    if (gen < 0 || gen != o.gen) {
+    if (dirty && !fresh) {
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+        glPixelStorei(GL_UNPACK_ROW_LENGTH, pw);
+        for (const pchud::Rect& r : *dirty)
+            glTexSubImage2D(GL_TEXTURE_2D, 0, r.left, r.top, r.width(), r.height(), GL_BGRA, GL_UNSIGNED_BYTE,
+                            px + static_cast<size_t>(r.top) * pw + r.left);
+        glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+        dirty->clear();
+    } else if (gen < 0 || gen != o.gen) {
+        if (dirty) dirty->clear();
         glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
         glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, pw, ph, GL_BGRA, GL_UNSIGNED_BYTE, px);
         o.gen = gen;
@@ -255,22 +276,26 @@ void compose(int w, int h, bool with_screens = true) {
     glp::present(g_fr);
     // the HUD: drawn at the view's size up to 1920x1080 (GDI+'s cost grows
     // with the area), scaled up beyond
-    if (g_hud_on) {
+    // (under an app screen neither the HUD nor the party's windows: the screen's own windows
+    // would lie over theirs)
+    const bool covered = pcscreens::active();
+    if (g_hud_on && !covered) {
         View v;
         v.fit(w, h);
         int vw = static_cast<int>(v.vw), vh = static_cast<int>(v.vh);
         int cw = vw, ch = vh;
         if (cw > 1920) cw = 1920, ch = vh * 1920 / vw;
         if (cw > 0 && ch > 0) pchud::draw(cw, ch);
-        blit(g_hud_ov, pchud::pixels(), pchud::width(), pchud::height(), v.vx, v.vy, v.vw, v.vh, w, h);
+        if (!pchud::blank())
+            blit(g_hud_ov, pchud::pixels(), pchud::width(), pchud::height(), v.vx, v.vy, v.vw, v.vh, w, h, -1, &pchud::dirty());
     }
-    if (pcpanel::visible()) {
+    if (pcpanel::visible() && !covered) {
         View v;
         v.fit(w, h);
         int vw = static_cast<int>(v.vw), vh = static_cast<int>(v.vh), cw = vw, ch = vh;
         if (cw > 1920) cw = 1920, ch = vh * 1920 / vw;
         if (cw > 0 && ch > 0) {
-            pcpanel::draw(cw, ch, g_any_menu);
+            pcpanel::draw(cw, ch, g_any_menu, pchud::frame_info().talking);
             blit(g_panel_ov, pcpanel::pixels(), pcpanel::width(), pcpanel::height(), v.vx, v.vy, v.vw, v.vh, w, h,
                  pcpanel::generation());
         }
@@ -294,15 +319,19 @@ void draw(const u32* top, const u32* bottom, int w, int h) {
     if (!g_ready) return;
     if (!g_prepared) prepare();  // (a frame with no 3D pass before it)
     g_prepared = false;
-    // the inputs: the 2D layers, the DS's finished picture
-    glBindTexture(GL_TEXTURE_2D, g_in_tex);
+    // the inputs: the 2D layers, the DS's finished picture, each when something shows it
     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, pc2d::LAYERS_W, pc2d::LAYERS_H, GL_RGBA_INTEGER, GL_UNSIGNED_BYTE, pc2d::layers());
-    glBindTexture(GL_TEXTURE_2D, g_out_tex);
-    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 256, 192, GL_RGBA, GL_UNSIGNED_BYTE, top);
-    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 192, 256, 1, GL_RGBA, GL_UNSIGNED_BYTE, kBlank);
-    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 193, 256, 1, GL_RGBA, GL_UNSIGNED_BYTE, kBlank);
-    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 194, 256, 192, GL_RGBA, GL_UNSIGNED_BYTE, bottom);
+    if (top && g_fr.nwindows) {
+        glBindTexture(GL_TEXTURE_2D, g_in_tex);
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, pc2d::LAYERS_W, pc2d::LAYERS_H, GL_RGBA_INTEGER, GL_UNSIGNED_BYTE, pc2d::layers());
+    }
+    if (top && ds_screens_shown()) {
+        glBindTexture(GL_TEXTURE_2D, g_out_tex);
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 256, 192, GL_RGBA, GL_UNSIGNED_BYTE, top);
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 192, 256, 1, GL_RGBA, GL_UNSIGNED_BYTE, kBlank);
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 193, 256, 1, GL_RGBA, GL_UNSIGNED_BYTE, kBlank);
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 194, 256, 192, GL_RGBA, GL_UNSIGNED_BYTE, bottom);
+    }
     glBindTexture(GL_TEXTURE_2D, 0);
     compose(w, h);
     g_frozen_ok = false;

@@ -48,9 +48,15 @@ void native_frame(const windows::List& list, int view_number) {
     if (hud && !windows::window_picture(g_hud_win, g_hud_pic)) {
         memset(g_hud_win, 0, sizeof(g_hud_win));
         memset(g_hud_pic, 0, sizeof(g_hud_pic));
+    } else if (hud) {
+        describe::mend_text(g_hud_win);
     }
-    bool any_menu = false;
-    for (int k = 0; k < list.count; k++) any_menu = any_menu || list.items[k].kind == windows::MENU;
+    bool any_menu = false, talking = false;
+    for (int k = 0; k < list.count; k++) {
+        any_menu = any_menu || list.items[k].kind == windows::MENU;
+        talking = talking || list.items[k].kind == windows::MESSAGE;
+    }
+    g_info.talking = talking;
     g_info.hud = hud;
     g_info.start = start;
     g_info.any_menu = any_menu;

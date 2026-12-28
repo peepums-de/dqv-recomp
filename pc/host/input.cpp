@@ -88,8 +88,14 @@ bool g_fast_toggle, g_fast_was, g_run_toggle, g_run_was;
 bool g_focus = true;
 u32 g_raw;
 
-const char* kActionLabels[A_COUNT] = {"A", "B", "Select", "Start", "Right", "Left", "Up", "Down", "R", "L", "X", "Y",
-                                      "Fast-forward", "Run", "Zoom in", "Zoom out", "Settings", "Panel"};
+// (the same words as the Thor's Settings > Controls > Buttons)
+const char* kActionLabels[A_COUNT] = {"The game's A (confirm, talk)", "The game's B (cancel)", "The game's Select",
+                                      "The game's Start", "Right", "Left", "Up", "Down", "The game's R (turn the camera)",
+                                      "The game's L (turn the camera)", "The game's X (menu)",
+                                      "The game's Y (large map)", "Fast-forward", "Run", "Zoom in", "Zoom out",
+                                      "Settings", "Party windows"};
+bool g_pad_last;  // the last thing played on was a controller
+
 
 // A button, a trigger or a stick well off its middle: someone plays on it
 bool in_use(const XINPUT_GAMEPAD& g) {
@@ -239,6 +245,10 @@ State poll() {
     if (lsy > 0.5f) s.pad_keys |= 1u << A_UP;
     if (lsy < -0.5f) s.pad_keys |= 1u << A_DOWN;
     g_raw = pad;
+    if (pad || lsx > 0.5f || lsx < -0.5f || lsy > 0.5f || lsy < -0.5f) g_pad_last = true;
+    if (kb)
+        for (int a = 0; a < A_COUNT; a++)
+            if (g_key[a] && GetAsyncKeyState(g_key[a]) < 0) g_pad_last = false;
     s.r = held[A_R];
     if (g_rumble_frames > 0 && --g_rumble_frames == 0) rumble(0, 0);
     return s;
@@ -264,6 +274,31 @@ std::string pad_name(int a) {
         if (k.code == g_padbtn[a]) return k.name;
     return "";
 }
+std::string key_text(int a) {
+    std::string n = key_name(a);
+    return n == "PageUp" ? "Page Up" : n == "PageDown" ? "Page Down" : n;
+}
+std::string pad_label(const std::string& n, bool ps) {
+    struct Label {
+        const char *key, *xbox, *playstation;
+    };
+    static const Label labels[] = {
+        {"A", "A", "Cross"},       {"B", "B", "Circle"},     {"X", "X", "Square"},
+        {"Y", "Y", "Triangle"},    {"LB", "LB", "L1"},       {"RB", "RB", "R1"},
+        {"LT", "LT", "L2"},        {"RT", "RT", "R2"},       {"Back", "View", "Create"},
+        {"Start", "Menu", "Options"}, {"LS", "Left stick press", "L3 (left stick press)"},
+        {"RS", "Right stick press", "R3 (right stick press)"},
+        {"DpadUp", "D-pad up", "D-pad up"}, {"DpadDown", "D-pad down", "D-pad down"},
+        {"DpadLeft", "D-pad left", "D-pad left"}, {"DpadRight", "D-pad right", "D-pad right"},
+        {"RStickUp", "Right stick up", "Right stick up"}, {"RStickDown", "Right stick down", "Right stick down"},
+    };
+    for (const Label& l : labels)
+        if (n == l.key) return ps ? l.playstation : l.xbox;
+    return n;
+}
+std::string pad_text(int a) { return pad_label(pad_name(a), sonypad::present() != nullptr); }
+bool pad_last() { return g_pad_last; }
+void keyboard_used() { g_pad_last = false; }
 bool key_bindable(int vk) { return !name_of_key(vk).empty(); }
 void bind_key(int a, int vk) {
     if (a < 0 || a >= A_COUNT) return;

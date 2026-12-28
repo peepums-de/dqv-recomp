@@ -6,6 +6,9 @@
 // and the sound card's drift apart slowly: the frame's sound is stretched
 // or squeezed by 0.4% to keep the queue where it should be, never dropped
 // (a click); only far ahead (fast-forward) is a frame's sound left out.
+// A slow PC (issue 12): when the game's frames come late the driver runs on
+// for the time they missed, so the music keeps its own time and has no gaps;
+// a queue that ran dry all the same is kept a frame longer from then on.
 #include "pc_audio.h"
 
 #include "rt.h"
@@ -26,7 +29,9 @@ namespace {
 constexpr int RATE = 48000;
 constexpr int NBUF = 32;
 constexpr int FRAME = RATE / 60;                     // a frame's sound, about (samples)
-constexpr int LOW = 3 * FRAME, HIGH = 5 * FRAME;     // the queue kept between these (50-83 ms)
+constexpr int LOW = 3 * FRAME;                       // the queue kept from here (50 ms) to two frames more
+constexpr int LOW_MOST = 6 * FRAME;                  // ... from here at most, after it ran dry (100 ms)
+constexpr int CATCH_UP = 6;                          // frames' worth of sound made for late frames, at most, in one
 constexpr int AHEAD = 9 * FRAME;                       // fast-forward: beyond this, left out
 constexpr double STRETCH = 0.004;                    // the correction (0.4%: unheard)
 HWAVEOUT g_out;
@@ -37,6 +42,8 @@ double g_carry;
 bool g_ok;
 bool g_started;               // sound queued since the start (an empty queue is then an underrun)
 int g_underruns, g_dropped;   // since the last report
+int g_caught_up;              // ... and the samples made for late frames
+int g_low = LOW;              // the queue's level now
 
 // queues `n` stereo samples (s16) in the next free buffer; false when none is free
 bool write(const s16* d, int n) {
@@ -85,13 +92,9 @@ bool init() {
 }
 
 
-// A frame of the game's time: the driver runs (its channels, sequences and
+// `n` samples of the driver's time: it runs (its channels, sequences and
 // alarms) and its sound is queued; muted (dropped) when the queue is full
-void frame(double seconds) {
-    g_carry += seconds * RATE;
-    int n = static_cast<int>(g_carry);
-    g_carry -= n;
-    if (n <= 0) return;
+static void make(int n) {
     static std::vector<float> mix;
     mix.assign(static_cast<size_t>(n) * 2, 0.0f);
     snd::frame(mix.data(), n);
@@ -114,8 +117,8 @@ void frame(double seconds) {
     // the volume, then the shared soft knee
     float gain = volume / 100.0f;
     for (int i = 0; i < n * 2; i++) mix[i] = snd::soft_limit(mix[i] * gain);
-    // at the start, and after the queue ran dry (a stall), silence first: the
-    // queue back at its level instead of running dry again at once
+#if 0  // Parked 2026-12-27 (issue 12): at a steady 45 frames a second this put 50 ms of
+       // silence in several times a second; frame() makes the missing sound instead.
     if (q < FRAME) {
         if (g_started) g_underruns++;
         static std::vector<s16> quiet(static_cast<size_t>(LOW) * 2);
@@ -123,8 +126,9 @@ void frame(double seconds) {
         q = LOW;
         g_started = true;
     }
+#endif
     // the drift: a little more sound when the queue is low, a little less when high
-    double ratio = q < LOW ? 1.0 + STRETCH : q > HIGH ? 1.0 - STRETCH : 1.0;
+    double ratio = q < g_low ? 1.0 + STRETCH : q > g_low + 2 * FRAME ? 1.0 - STRETCH : 1.0;
     int out = static_cast<int>(n * ratio + 0.5);
     static std::vector<s16> b;
     b.resize(static_cast<size_t>(out) * 2);
@@ -138,10 +142,42 @@ void frame(double seconds) {
                 static_cast<s16>(mix[static_cast<size_t>(j) * 2 + ch] * (1 - f) + mix[static_cast<size_t>(j2) * 2 + ch] * f);
     }
     if (!write(b.data(), out)) g_dropped++;
+}
+
+// A frame of the game's time, and the time late frames missed
+void frame(double seconds) {
+    g_carry += seconds * RATE;
+    int n = static_cast<int>(g_carry);
+    g_carry -= n;
+    if (n <= 0) return;
+    if (g_ok) {
+        static LARGE_INTEGER s_freq, s_last;
+        LARGE_INTEGER now;
+        if (!s_freq.QuadPart) QueryPerformanceFrequency(&s_freq);
+        QueryPerformanceCounter(&now);
+        double since = static_cast<double>(now.QuadPart - s_last.QuadPart) / s_freq.QuadPart;
+        s_last = now;
+        int q = queued_samples();
+        if (q == 0 && g_started) {
+            g_underruns++;
+            // late frames, not a stop (a loading, the app's screens): more kept from now on
+            if (since < 0.25) g_low = std::min(g_low + FRAME, LOW_MOST);
+        }
+        g_started = true;
+        // the queue low: the driver runs on, a frame at a time (its alarms refill the
+        // streams it plays from), until the queue is back at its level
+        for (int k = 0; k < CATCH_UP && q + n < g_low; k++, q += n) {
+            make(n);
+            g_caught_up += n;
+        }
+    }
+    make(n);
     static int frames;
-    if (++frames % 600 == 0 && (g_underruns || g_dropped)) {
-        pc_log("audio: %d ms queued, %d underruns, %d frames left out (last 10 s)", q * 1000 / RATE, g_underruns, g_dropped);
-        g_underruns = g_dropped = 0;
+    if (++frames % 600 == 0) {
+        if (g_underruns || g_dropped || g_caught_up)
+            pc_log("audio: %d ms kept, %d underruns, %d frames left out, %d ms made for late frames (last 600 frames)",
+                   g_low * 1000 / RATE, g_underruns, g_dropped, g_caught_up * 1000 / RATE);
+        g_underruns = g_dropped = g_caught_up = 0;
     }
 }
 

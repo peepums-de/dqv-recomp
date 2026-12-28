@@ -12,12 +12,16 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <atomic>
 #include <cstring>
+#include <map>
 #include <string>
 #include <vector>
 
 namespace describe {
 namespace {
+
+std::atomic<bool> g_have_map{false};  // the place shown has a minimap (has_map; read by the panel's thread)
 
 bool exists(const std::string& path) {
     struct stat st;
@@ -79,6 +83,33 @@ void hud_dump(const std::string& d, const u32* atlas) {
     }
 }
 
+// The DS's words about its power switch and its Game Card, in the app's (English); the
+// characters printed so far kept in step. The page's line breaks count as spaces.
+void app_words(std::string& page, int& printed) {
+    static const struct {
+        const char *ds, *app;
+    } kWords[] = {
+        {"Do not turn the power OFF or remove the DS Game Card!", "Please wait."},
+        {"Please do not turn the power OFF or remove the DS Game Card.", "Please wait."},
+        {"Please turn the power OFF and reinsert the DS Game Card.", "The game will now start again."},
+        {"Please turn the power OFF.", "You may now close the game."},
+    };
+    std::string plain = page;
+    for (char& c : plain)
+        if (c == windows::LINE_BREAK) c = ' ';
+    for (const auto& w : kWords) {
+        size_t at = plain.find(w.ds);
+        if (at == std::string::npos) continue;
+        size_t n = strlen(w.ds), m = strlen(w.app);
+        int before = 0;  // characters, not bytes
+        for (size_t i = 0; i < at; i++) before += (page[i] & 0xc0) != 0x80;
+        page.replace(at, n, w.app);
+        plain.replace(at, n, w.app);
+        if (printed >= before + static_cast<int>(n)) printed += static_cast<int>(m) - static_cast<int>(n);
+        else if (printed > before) printed = std::min(printed, before + static_cast<int>(m));
+    }
+}
+
 }  // namespace
 
 bool start_menus(const windows::List& list, wide::View view) {
@@ -96,6 +127,8 @@ std::string hud(const windows::List& list, wide::View view, bool start, bool hud
     // (pages end at key waits), its line breaks as LINE_BREAK.
     std::string d = view == wide::VIEW_BATTLE ? "mode\tbattle\n" : start ? "mode\tstart\n"
                     : wide::book() ? "mode\tbook\n" : wide::two_screens() ? "mode\tscreens\n" : "mode\tfield\n";
+    // the large map or the T'n'T board's picture shows: no party's windows over it
+    if (worldmap::open() || gx3d::world_large_map || wide::large_map() || wide::board_picture()) d += "largemap\n";
     // the game ended where a DS waits to be switched off: the priest's "Please turn
     // the power OFF." (after saving, "No" to going on; English) or GameEndPart with
     // no next part (save errors); after 2.5 s to read it, the app starts again (its
@@ -121,6 +154,7 @@ std::string hud(const windows::List& list, wide::View view, bool start, bool hud
         int printed;
         bool centred;
         windows::message_page(page, printed, centred);
+        app_words(page, printed);
         // a speaker named on the box's own tab: written as the others are
         if (const char* name = windows::message_name()) {
             for (const char* c = name; *c; c++) printed += (*c & 0xc0) != 0x80;
@@ -281,13 +315,14 @@ void frame(glp::Frame& fr, const windows::List& list, wide::View view, const Hos
     // (the town and the world map only: the casino's games and the slime races keep the town's
     // code in memory too, and showed the map of the room they were entered from)
     const s32 part = wide::part();
-    bool have_map = (part == dqv::PART_TOWN || part == dqv::PART_FIELD) &&
+    const bool have_map = g_have_map = (part == dqv::PART_TOWN || part == dqv::PART_FIELD) &&
                     (view == wide::VIEW_LIVE || view == wide::VIEW_STILL) && wide::map_matrix(mapm, 0.30f);
     // (not over a screen effect or a black screen: the frames between the field and a battle)
     bool black = hw::master_brightness() == 0x8010;
     // (nor over the large map's viewer: the panel keeps its last picture)
     fr.big_map = worldmap::open();
-    bool minimap = have_map && host.top_map && !wide::screen_effect() && !black && !fr.big_map;
+    // (nor while a menu is open: its windows and the party's need the room)
+    bool minimap = have_map && host.top_map && !wide::screen_effect() && !black && !fr.big_map && !any_menu(list);
     fr.view = view;
     fr.brightness = hw::master_brightness();
     fr.a_top = hw::engine_a_top();
@@ -466,14 +501,19 @@ int glyph_index(u32 finf, u16 c) {
 }
 }  // namespace
 
-bool glyph(int code, std::vector<u32>& out) {
+static bool glyph_of(int code, std::vector<u32>& out, bool small);  // small: the 10 dots fonts
+
+bool glyph(int code, std::vector<u32>& out) { return glyph_of(code, out, false); }
+
+bool glyph_of(int code, std::vector<u32>& out, bool small) {
     u16 c = static_cast<u16>(code);
     bool sub = (c & 0xff00) == 0 || (c & 0xff00) == 0x100 || (c & 0xff00) == 0x400 || (c & 0xff00) == 0x2400 ||
                (c & 0xff00) == 0x3200;
     if (c == 0xd7 || c == 0xf7) sub = false;
     // always the 12 dots fonts, the windows' size: the current one changes (10 in places) and the
     // glyphs are cached, so mixing them gave letters of both sizes
-    u32 font = dqv::g_BgText + (sub ? dqv::BGTEXT_SUBFONT12 : dqv::BGTEXT_FONT12);
+    u32 font = dqv::g_BgText + (small ? (sub ? dqv::BGTEXT_SUBFONT10 : dqv::BGTEXT_FONT10)
+                                      : (sub ? dqv::BGTEXT_SUBFONT12 : dqv::BGTEXT_FONT12));
     if (!mem::in_main(font, 8)) return false;
     u32 finf = mem::at<u32>(font);
     if (!mem::in_main(finf, 0x14)) return false;
@@ -516,6 +556,94 @@ bool glyph(int code, std::vector<u32>& out) {
             out[5 + y * cw + x] = argb;
         }
     return true;
+}
+
+namespace {
+// A letter's dots by row, in the 12 dots font or the 10 dots one
+struct LetterMask {
+    int w = 0, left = 0, adv = 0, first = -1, last = -1;  // its first and last row with a dot
+    std::vector<u32> rows;
+};
+const LetterMask* letter_mask(int code, bool small) {
+    static std::map<int, LetterMask> s_masks;
+    const int key = code * 2 + small;
+    auto it = s_masks.find(key);
+    if (it != s_masks.end()) return &it->second;
+    std::vector<u32> g;
+    if (!glyph_of(code, g, small)) return nullptr;
+    LetterMask m;
+    m.w = std::min<int>(g[0], 32), m.left = static_cast<s32>(g[2]), m.adv = static_cast<s32>(g[4]);
+    m.rows.assign(g[1], 0);
+    for (int y = 0; y < static_cast<int>(g[1]); y++)
+        for (int x = 0; x < m.w; x++)
+            if (g[5 + y * g[0] + x] >> 24) {
+                m.rows[y] |= 1u << x;
+                if (m.first < 0) m.first = y;
+                m.last = y;
+            }
+    return &s_masks.emplace(key, std::move(m)).first->second;
+}
+}  // namespace
+
+bool has_map() { return g_have_map; }
+
+void mend_text(u32* win) {
+    const windows::Text* t;
+    int n = windows::texts(&t);
+    for (int k = 0; k < n; k++)
+        for (bool small : {false, true}) {  // (the font it was written in: the one whose letters are there)
+            int pen = t[k].x, dy = -1, whole = 0;
+            for (const char* p = t[k].text; *p;) {
+                int code = static_cast<unsigned char>(*p++);  // (UTF-8)
+                if (code >= 0xc0) {
+                    const int more = code >= 0xf0 ? 3 : code >= 0xe0 ? 2 : 1;
+                    code &= 0x3f >> more;
+                    for (int i = 0; i < more && (*p & 0xc0) == 0x80; i++) code = code << 6 | (*p++ & 0x3f);
+                }
+                if (code == ' ') {
+                    pen += small ? 3 : 4;
+                    continue;
+                }
+                const LetterMask* m = letter_mask(code, small);
+                if (!m) return;
+                const int x0 = pen + m->left;
+                pen += m->adv;
+                if (m->first < 0 || x0 < 0 || x0 + m->w > 256) continue;
+                const int wide = std::min(m->w, std::max(1, m->adv - m->left));  // (the next letter's dots left out)
+                const u32 all = wide >= 32 ? ~0u : (1u << wide) - 1;
+                auto row = [&](int y) {
+                    u32 bits = 0;
+                    if (y >= 0 && y < 384)
+                        for (int x = 0; x < wide; x++)
+                            if (win[y * 256 + x0 + x]) bits |= 1u << x;
+                    return bits;
+                };
+                // the letter as the window has it: how many of its rows, from its top, are there
+                bool found = false;
+                for (int d = dy < 0 ? 0 : dy; !found && d <= (dy < 0 ? 4 : dy); d++) {
+                    const int top = t[k].y + d;
+                    int y = m->first;
+                    while (y <= m->last && row(top + y) == (m->rows[y] & all)) y++;
+                    if (y > m->last) {
+                        found = true, dy = d, whole++;
+                        break;
+                    }
+                    // cut: its last rows missing, in a line with whole letters before it
+                    if (whole < 2 || y - m->first < 4 || m->last - y > 2) continue;
+                    bool blank = true;
+                    for (int z = y; z <= m->last; z++) blank = blank && !row(top + z) && top + z < 384;
+                    if (!blank) continue;
+                    found = true;
+                    u32 colour = 0;
+                    for (int x = 0; x < wide; x++)
+                        if (u32 c = win[(top + y - 1) * 256 + x0 + x]) colour = c;
+                    for (int z = y; colour && z <= m->last; z++)
+                        for (int x = 0; x < wide; x++)
+                            if (m->rows[z] >> x & 1) win[(top + z) * 256 + x0 + x] = colour;
+                }
+                if (!found) break;  // (not this font, or no longer there)
+            }
+        }
 }
 
 // Party for the cards: [count, then per member: level, hp, hpMax, mp, mpMax, EXP to the next level]

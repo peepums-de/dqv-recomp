@@ -37,6 +37,7 @@ inline u32 target_bit(u8 layer) { return layer & L_SEMI ? L_OBJ : layer; }
 // a layer's line: 15-bit colour, bit 15 set where the layer has a pixel
 struct Line {
     u16 px[W];
+    bool any;  // a pixel in it (none: the line is left out of the composition)
 };
 
 struct Engine {
@@ -76,6 +77,46 @@ void draw_text(const Engine& e, int bg, int y, Line& out) {
     int hofs = r16(e, 0x10 + bg * 4) & 0x1FF, vofs = r16(e, 0x12 + bg * 4) & 0x1FF;
     int yy = (y + vofs) & (mh - 1);
     const u16* extpal = c256 && (e.dispcnt & 0x40000000) ? ext_bg_palette(e, bg) : nullptr;
+    // a map entry (8 pixels of the line) at a time
+    const int row = (yy >> 8) * (mw >> 8), my = ((yy & 255) >> 3) * 32;
+    const u16* flat = e.bgpal;
+    u32 any = 0;
+    for (int x = 0; x < W;) {
+        int xx = (x + hofs) & (mw - 1);
+        u16 me = vram16(e.bgvram, e.bgmask, screenbase + ((xx >> 8) + row) * 0x800 + (my + ((xx & 255) >> 3)) * 2);
+        int tx = xx & 7, ty = yy & 7, n = 8 - tx;
+        if (n > W - x) n = W - x;
+        if (me & 0x800) ty = 7 - ty;
+        const int flip = me & 0x400 ? 7 : 0;
+        u32 tile = me & 0x3FF;
+        if (c256) {
+            const u16* pal = extpal ? extpal + ((me >> 12) << 8) : flat;
+            u32 addr = charbase + tile * 64 + ty * 8;
+            for (int k = 0; k < n; k++) {
+                u8 i = vram8(e.bgvram, e.bgmask, addr + ((tx + k) ^ flip));
+                u16 c = i ? pal[i] | 0x8000 : 0;
+                out.px[x + k] = c;
+                any |= c;
+            }
+        } else {
+            const u16* pal = flat + ((me >> 12) << 4);
+            u32 addr = charbase + tile * 32 + ty * 4;
+            u32 bits = vram16(e.bgvram, e.bgmask, addr) | static_cast<u32>(vram16(e.bgvram, e.bgmask, addr + 2)) << 16;
+            if (!bits) {
+                for (int k = 0; k < n; k++) out.px[x + k] = 0;
+            } else {
+                for (int k = 0; k < n; k++) {
+                    u32 i = bits >> (((tx + k) ^ flip) * 4) & 15;
+                    u16 c = i ? pal[i] | 0x8000 : 0;
+                    out.px[x + k] = c;
+                    any |= c;
+                }
+            }
+        }
+        x += n;
+    }
+    out.any = any != 0;
+#if 0  // Parked 2026-12-27 (performance): every pixel looked its map entry up again; the same picture.
     for (int x = 0; x < W; x++) {
         int xx = (x + hofs) & (mw - 1);
         u32 block = (xx >> 8) + (yy >> 8) * (mw >> 8);
@@ -104,6 +145,7 @@ void draw_text(const Engine& e, int bg, int y, Line& out) {
         }
         out.px[x] = c | 0x8000;
     }
+#endif
 }
 
 struct Affine {
@@ -192,6 +234,7 @@ struct ObjLine {
     u8 win[W];     // the OBJ window
     u8 layer[W];   // L_OBJ, L_SEMI or L_SEMI | L_BITMAP
     u8 alpha[W];   // a bitmap sprite's alpha (OAM attribute 2, bits 12-15)
+    bool any;      // a pixel in it
 };
 
 const int kObjW[3][4] = {{8, 16, 32, 64}, {16, 32, 32, 64}, {8, 8, 16, 32}};
@@ -206,6 +249,7 @@ void draw_objs(const Engine& e, int y, ObjLine& o) {
         o.layer[x] = 0;
         o.alpha[x] = 0;
     }
+    o.any = false;
     if (!(e.dispcnt & 0x1000) && !(e.dispcnt & 0x8000)) return;
     const u16* extpal = e.dispcnt & 0x80000000 ? pcvram::obj_ext(e.n) : nullptr;
     for (int i = 0; i < 128; i++) {
@@ -288,6 +332,7 @@ void draw_objs(const Engine& e, int y, ObjLine& o) {
             }
             if (prio < o.prio[sx]) {
                 o.px[sx] = c | 0x8000;
+                o.any = true;
                 o.prio[sx] = static_cast<u8>(prio);
                 o.semi[sx] = mode == 1 || mode == 3;
                 o.layer[sx] = layer;
@@ -361,6 +406,7 @@ void engine_line(Engine& e, int y, u16* out, bool* forced_white, u32* layers) {
     bool on[4];
     for (int b = 0; b < 4; b++) on[b] = (dc >> (8 + b)) & 1;
     bool is3d = e.n == 0 && (dc & 8);
+    bool texts[4] = {};  // drawn by draw_text (it says whether the line has a pixel)
     // the backgrounds this mode has
     for (int b = 0; b < 4; b++) {
         if (!on[b]) continue;
@@ -383,6 +429,7 @@ void engine_line(Engine& e, int y, u16* out, bool* forced_white, u32* layers) {
         }
         if (text) {
             draw_text(e, b, y, bgl[b]);
+            texts[b] = true;
             continue;
         }
         u16 cnt = e.bgcnt[b];
@@ -402,6 +449,12 @@ void engine_line(Engine& e, int y, u16* out, bool* forced_white, u32* layers) {
         }
     }
     draw_objs(e, y, obj);
+    for (int b = 0; b < 4; b++)
+        if (on[b] && !texts[b]) {
+            u16 any = 0;
+            for (int x = 0; x < W; x++) any |= bgl[b].px[x];
+            bgl[b].any = any != 0;
+        }
 
     // windows
     u16 winin = r16(e, 0x48), winout = r16(e, 0x4A);
@@ -420,6 +473,96 @@ void engine_line(Engine& e, int y, u16* out, bool* forced_white, u32* layers) {
     if (evy > 16) evy = 16;
     int effect = (bld >> 6) & 3;
     u16 backdrop = e.bgpal[0] & 0x7FFF;
+    // what the window lets through, a pixel each (without windows: everything)
+    static u8 masks[W];
+    const bool windowed = w0 || w1 || wo;
+    if (windowed) {
+        for (int x = 0; x < W; x++) masks[x] = (wo && obj.win[x] ? winout >> 8 : winout) & 0x3F;
+        if (w1)
+            for (int x = 0; x < W; x++)
+                if (inside(1, x)) masks[x] = (winin >> 8) & 0x3F;
+        if (w0)
+            for (int x = 0; x < W; x++)
+                if (inside(0, x)) masks[x] = winin & 0x3F;
+    }
+    // the layers with something in this line, front to back: at a priority the
+    // sprites (4), then BG0 to BG3. The 3D counts for the presenter even where
+    // it is empty (its HD picture is drawn apart).
+    int order[8], count = 0;
+    const bool objs = (dc & 0x1000) && obj.any;
+    for (int p = 0; p < 4; p++) {
+        if (objs) order[count++] = 4 | p << 4;
+        for (int b = 0; b < 4; b++)
+            if (on[b] && (e.bgcnt[b] & 3) == p && (bgl[b].any || (b == 0 && is3d))) order[count++] = b;
+    }
+    const u32 backdrop8 = (rgba8(backdrop) & 0xFFFFFF) | static_cast<u32>(L_BACKDROP) << 24;
+    if (count == 0) {  // the backdrop alone
+        for (int x = 0; x < W; x++) {
+            u16 res = backdrop;
+            if ((bld & 0x20) && (!windowed || (masks[x] & 0x20))) {
+                if (effect == 1 && (bld & 0x2000)) res = blend(backdrop, backdrop, eva, evb);
+                else if (effect == 2) res = brighten(backdrop, evy);
+                else if (effect == 3) res = darken(backdrop, evy);
+            }
+            out[x] = res;
+            layers[x] = backdrop8;
+            layers[W + x] = 16 | SHOWN << 8;
+        }
+        return;
+    }
+    for (int x = 0; x < W; x++) {
+        const u8 mask = windowed ? masks[x] : 0x3F;
+        // the two front layers: (colour, layer: 0-3 BG, 4 OBJ, 5 backdrop);
+        // for the presenter the front two as Px (the 3D wherever the window
+        // lets BG0 show, its own transparency left aside: the HD 3D is drawn
+        // apart)
+        u16 c[2] = {backdrop, backdrop};
+        int l[2] = {5, 5}, nc = 0, np = 0;
+        const Px back = {L_BACKDROP, 0, false, backdrop};
+        Px px[2] = {back, {0, 0, false, 0}};
+        for (int k = 0; k < count && (nc < 2 || np < 2); k++) {
+            const int b = order[k] & 15;
+            if (!(mask & (1 << b))) continue;
+            if (b == 4) {
+                if (!(obj.px[x] & 0x8000) || obj.prio[x] != order[k] >> 4) continue;
+                const u16 v = obj.px[x] & 0x7FFF;
+                if (nc < 2) c[nc] = v, l[nc++] = 4;
+                if (np < 2) px[np++] = {obj.layer[x], obj.alpha[x], false, v};
+                continue;
+            }
+            const u16 v = bgl[b].px[x];
+            if (b == 0 && is3d) {
+                if (np < 2) px[np++] = {1, 0, true, 0};
+            } else if ((v & 0x8000) && np < 2) {
+                px[np++] = {static_cast<u8>(1 << b), 0, false, static_cast<u16>(v & 0x7FFF)};
+            }
+            if ((v & 0x8000) && nc < 2) c[nc] = v & 0x7FFF, l[nc++] = b;
+        }
+        if (np == 1) px[1] = back;
+        const Px &front = px[0], &behind = px[1];
+        u16 res = c[0];
+        bool first = bld & (1 << l[0]), second = bld & (0x100 << l[1]);
+        bool fx = mask & 0x20;
+        if (l[0] == 4 && obj.semi[x] && second) {
+            res = blend(c[0], c[1], eva, evb);
+        } else if (l[0] == 0 && is3d && second && alpha3d[x] < 31) {
+            int a = alpha3d[x] + 1;
+            res = blend(c[0], c[1], a / 2, 16 - a / 2);
+        } else if (fx && first) {
+            if (effect == 1 && second) res = blend(c[0], c[1], eva, evb);
+            else if (effect == 2) res = brighten(c[0], evy);
+            else if (effect == 3) res = darken(c[0], evy);
+        }
+        out[x] = res;
+        if (front.is3d) {
+            layers[x] = 0;
+            layers[W + x] = FRONT_3D << 8;
+        } else {
+            layers[x] = (rgba8(front.colour) & 0xFFFFFF) | static_cast<u32>(front.layer) << 24;
+            layers[W + x] = kept_amount(front, behind, bld & 0x3FFF, static_cast<u32>(eva), fx) | SHOWN << 8;
+        }
+    }
+#if 0  // Parked 2026-12-27 (performance): 16 layer tests a pixel, empty layers too; the same picture.
     for (int x = 0; x < W; x++) {
         u8 mask = 0x3F;
         if (w0 || w1 || wo) {
@@ -479,6 +622,7 @@ void engine_line(Engine& e, int y, u16* out, bool* forced_white, u32* layers) {
             layers[W + x] = kept_amount(front, behind, bld & 0x3FFF, static_cast<u32>(eva), fx) | SHOWN << 8;
         }
     }
+#endif
 }
 
 void setup(Engine& e, int n) {

@@ -5,6 +5,9 @@
 #include "pc_host.h"
 #include "pc_video.h"
 #include "pc_3d.h"
+#include "pc_present.h"
+#include "pc_vram.h"
+#include "gx3d.h"
 #include "pc_audio.h"
 #include "pc_input.h"
 #include "pc_apply.h"
@@ -45,6 +48,8 @@ pcinput::State g_input;  // this frame's (the presenter and the HUD read it)
 // debug: both DS screens as the game draws them, to `path` (a .bmp, 256x384): the test
 // channel's `dsshot NAME`, what a picture of ours is compared with
 std::wstring g_shot_ds;
+int g_shot_wait;  // frames until it is saved
+int g_n2d;  // frames whose 2D engines were drawn, since the last log line
 void write_ds(const std::wstring& path, const u32* top, const u32* bottom) {
     FILE* f = _wfopen(path.c_str(), L"wb");
     if (!f) return;
@@ -63,7 +68,8 @@ void write_ds(const std::wstring& path, const u32* top, const u32* bottom) {
     fclose(f);
 }
 
-void shot_ds(const std::wstring& path) { g_shot_ds = path; }
+// (the 2D drawn for six frames first: the field shows captures of the frames before)
+void shot_ds(const std::wstring& path) { g_shot_ds = path, g_shot_wait = 6; }
 
 u64 count() { return g_count; }
 
@@ -140,8 +146,15 @@ static void pace() {
     }
     if (g_every == 1) {
         if (now.QuadPart < g_next.QuadPart) {
-            LONGLONG ms = (g_next.QuadPart - now.QuadPart) * 1000 / g_qpf.QuadPart;
-            if (ms > 1) Sleep(static_cast<DWORD>(ms - 1));
+            // asleep until just before it (a high-resolution timer, Windows 10
+            // 1803 on; else Sleep's whole milliseconds), then the last bit spun
+            static HANDLE timer = CreateWaitableTimerExW(nullptr, nullptr, 2 /* HIGH_RESOLUTION */, TIMER_ALL_ACCESS);
+            LONGLONG left = (g_next.QuadPart - now.QuadPart) * 10000000 / g_qpf.QuadPart;  // 100 ns
+            LARGE_INTEGER due;
+            due.QuadPart = -(left - 5000);
+            if (left > 5000 && timer && SetWaitableTimer(timer, &due, 0, nullptr, nullptr, FALSE))
+                WaitForSingleObject(timer, 100);
+            else if (left > 20000) Sleep(static_cast<DWORD>(left / 10000 - 1));
             do QueryPerformanceCounter(&now);
             while (now.QuadPart < g_next.QuadPart);
         } else if (now.QuadPart - g_next.QuadPart > g_qpf.QuadPart / 10) {
@@ -176,9 +189,10 @@ void begin() {
         double s = last.QuadPart ? static_cast<double>(t.QuadPart - last.QuadPart) / g_qpf.QuadPart : 0;
         last = t;
         pc_log("frame %llu (%.1f fps; work %.1f ms a frame, slowest %.1f; of it the picture %.1f, slowest %.1f; "
-               "input to picture %.1f ms)",
+               "input to picture %.1f ms; DS 2D drawn %d)",
                static_cast<unsigned long long>(g_count), s > 0 ? 300 / s : 0.0, g_work_sum / 300, g_work_max,
-               g_draw_sum / 300, g_draw_max, g_lag_n ? g_lag_sum / g_lag_n : 0.0);
+               g_draw_sum / 300, g_draw_max, g_lag_n ? g_lag_sum / g_lag_n : 0.0, g_n2d);
+        g_n2d = 0;
         g_work_sum = g_work_max = g_draw_sum = g_draw_max = g_lag_sum = 0;
         g_lag_n = 0;
     }
@@ -205,10 +219,26 @@ void end() {
     if (g_count % g_every == 0) {
         LARGE_INTEGER t0, t1;
         QueryPerformanceCounter(&t0);
+        // The 2D engines (2-4 ms on the CPU) and the DS's own 3D picture, read
+        // back for them, only when something shows them (as the Thor's
+        // needs_2d): in the HD views the HUD draws the windows. The game's
+        // display capture goes with them (in the field it captures every
+        // frame, for the DS's two screens); its enable bit still clears
+        pcpresent::prepare();
+        const bool draw2d = pcpresent::needs_2d() || !g_shot_ds.empty();
+        if (!draw2d) {
+            pcmem::reg32(0x04000064) &= ~0x80000000u;  // DISPCAPCNT
+            if (gx3d::ready()) gx3d::ds_wanted = false;
+        } else if (!g_shot_ds.empty()) {
+            gx3d::ds_wanted = true;
+        }
+        pc3d::want_lines(draw2d);
         pc3d::frame();
-        pc2d::render(g_top, g_bottom);
-        if (!g_shot_ds.empty()) write_ds(g_shot_ds, g_top, g_bottom), g_shot_ds.clear();
-        if (!pcvideo::present(g_top, g_bottom)) pc_quit(0);
+        if (draw2d) pc2d::render(g_top, g_bottom);
+        else pcvram::sync();
+        g_n2d += draw2d;
+        if (!g_shot_ds.empty() && --g_shot_wait <= 0) write_ds(g_shot_ds, g_top, g_bottom), g_shot_ds.clear();
+        if (!pcvideo::present(draw2d ? g_top : nullptr, draw2d ? g_bottom : nullptr)) pc_quit(0);
         QueryPerformanceCounter(&t1);
         if (g_logic_polled.QuadPart) {
             g_lag_sum += static_cast<double>(t1.QuadPart - g_logic_polled.QuadPart) * 1000.0 / g_qpf.QuadPart;

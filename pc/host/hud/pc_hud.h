@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <vector>
 
+#include "canvas.h"
 #include "hud_native.h"
 
 namespace pchud {
@@ -17,6 +18,8 @@ void draw(int w, int h);       // HudView.onDraw for a view of w x h pixels
 const uint32_t* pixels();      // the picture drawn (null before the first draw)
 int width();
 int height();
+std::vector<Rect>& dirty();    // the parts of pixels() drawn since they were last uploaded (the presenter empties it)
+bool blank();                  // nothing in the picture: no need to lay it over the view
 
 // What MainActivity sets on HudView (Settings) and reads back
 extern volatile int message_text_size;   // Settings > Gameplay > Message text: 0, 1, 2
