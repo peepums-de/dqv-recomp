@@ -334,8 +334,8 @@ int wmain(int argc, wchar_t** argv) {
     CreateThread(nullptr, 0, watchdog, nullptr, 0, nullptr);
 
     pccpu::init();
-    if (!pcvideo::init()) pc_fatal("could not open the window");
     pcsettings::load(g_data);
+    if (!pcvideo::init()) pc_fatal("could not open the window");
     pcapply::settings();
     pcinput::init();
     pcarm7::init();

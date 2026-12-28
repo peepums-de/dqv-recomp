@@ -13,6 +13,7 @@ namespace pcgl {
 namespace {
 HDC g_dc;
 HGLRC g_rc;
+PFNWGLSWAPINTERVALEXTPROC g_interval;
 
 void* load(const char* name) {
     void* p = reinterpret_cast<void*>(wglGetProcAddress(name));
@@ -54,14 +55,21 @@ bool init(HWND wnd) {
 #define GL_PC_FUNCTION(name, type) pc_##name = reinterpret_cast<type>(load(#name));
 #include "gl_functions.h"
 #undef GL_PC_FUNCTION
-    auto swap = reinterpret_cast<PFNWGLSWAPINTERVALEXTPROC>(wglGetProcAddress("wglSwapIntervalEXT"));
-    if (swap) swap(0);  // the frame pacer keeps the time
+    g_interval = reinterpret_cast<PFNWGLSWAPINTERVALEXTPROC>(wglGetProcAddress("wglSwapIntervalEXT"));
+    swap_interval(0);  // the frame pacer keeps the time (V-sync: window.cpp)
     pc_log("OpenGL: %s, %s", reinterpret_cast<const char*>(glGetString(GL_RENDERER)),
            reinterpret_cast<const char*>(glGetString(GL_VERSION)));
     return pc_glCreateShader != nullptr;
 }
 
 void swap() { SwapBuffers(g_dc); }
+
+void swap_interval(int n) {
+    static int s_now = -1;
+    if (n == s_now || !g_interval) return;
+    s_now = n;
+    g_interval(n);
+}
 
 unsigned compile(const char* vs, const char* fs) {
     auto one = [](GLenum kind, const char* src) {

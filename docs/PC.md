@@ -122,7 +122,12 @@ inline are marked `PC_HOOKABLE` (`pc/include/pc_prefix.h`: noinline, under
 
 ## The picture: the Thor's presentation in one window
 
-One 16:9 window (F11 or Alt+Enter: full screen). Each frame is described
+One 16:9 picture in a window, borderless or exclusive full screen
+(`window.cpp`; Settings > Display, `settings.ini` `[video]`; F11 or
+Alt+Enter switch between the window and the full screen used last). The
+keyboard is read from the window's messages only (`pcinput::key_event`),
+never by asking for a key's state: one source, so a press cannot count twice.
+Each frame is described
 by the same shared code as on the Thor (`runtime/src/describe.cpp`: the HD
 layer's description and the compositor's frame), `pc/host/present.cpp`
 adding only the window and GL bindings:

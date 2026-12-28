@@ -85,8 +85,16 @@ int pad_code(const std::string& n) {
 }
 
 bool g_fast_toggle, g_fast_was, g_run_toggle, g_run_was;
-bool g_focus = true;
 u32 g_raw;
+
+// The keyboard as the window's messages tell it (key_event), not as
+// GetAsyncKeyState has it at the moment it is asked: a key read ahead of its own
+// message opened Settings, and the message then closed it again (2026-12-28).
+// A press counts for two reads even when it is let go sooner: the game's loop
+// takes two frames, and a frame can be long
+bool g_down[256];
+u8 g_fresh[256];
+bool key_held(int vk) { return vk > 0 && vk < 256 && (g_down[vk] || g_fresh[vk]); }
 
 // (the same words as the Thor's Settings > Controls > Buttons)
 const char* kActionLabels[A_COUNT] = {"The game's A (confirm, talk)", "The game's B (cancel)", "The game's Select",
@@ -133,9 +141,18 @@ void load_bindings() {
     }
 }
 
-void set_focus(bool focused) { g_focus = focused; }
+void key_event(int vk, bool down) {
+    if (vk <= 0 || vk >= 256) return;
+    if (down && !g_down[vk]) g_fresh[vk] = 2;
+    g_down[vk] = down;
+}
 
-State poll() {
+void keys_released() {
+    memset(g_down, 0, sizeof(g_down));
+    memset(g_fresh, 0, sizeof(g_fresh));
+}
+
+State poll(bool screens) {
     State s = {};
     // the controller: of the slots that answer, the one played on (Windows may list another
     // or a virtual one first; the slots are looked at again every 2 s, an empty one is slow to ask)
@@ -198,10 +215,10 @@ State poll() {
         if (rsy < -0.5f) pad |= PAD_RS_DOWN;
     }
     pccontrol::stick(&rsx, &rsy);  // (the test channel's)
-    bool kb = g_focus;
     bool held[A_COUNT] = {};
+    bool keyboard = false;
     for (int a = 0; a < A_COUNT; a++) {
-        if (kb && g_key[a] && GetAsyncKeyState(g_key[a]) < 0) held[a] = true;
+        if (key_held(g_key[a])) held[a] = keyboard = true;
         if (g_padbtn[a] && (pad & static_cast<u32>(g_padbtn[a]))) held[a] = true;
     }
     // the left stick as the D-pad
@@ -217,7 +234,7 @@ State poll() {
     // fast-forward and run: held, or pressed to switch (Settings)
     bool ff_switch = pcsettings::value("ffMode") == 0;  // the Thor's: 0 "Press to switch", 1 "While held"
     if (ff_switch) {
-        if (held[A_FAST] && !g_fast_was) g_fast_toggle = !g_fast_toggle;
+        if (held[A_FAST] && !g_fast_was && !screens) g_fast_toggle = !g_fast_toggle;
         s.fast = g_fast_toggle;
     } else {
         s.fast = held[A_FAST];
@@ -225,7 +242,7 @@ State poll() {
     g_fast_was = held[A_FAST];
     bool run_switch = pcsettings::value("runMode") == 1;  // 0 "While held", 1 "Press to switch"
     if (run_switch) {
-        if (held[A_RUN] && !g_run_was) g_run_toggle = !g_run_toggle;
+        if (held[A_RUN] && !g_run_was && !screens) g_run_toggle = !g_run_toggle;
         s.run = g_run_toggle;
     } else {
         s.run = held[A_RUN];
@@ -246,9 +263,9 @@ State poll() {
     if (lsy < -0.5f) s.pad_keys |= 1u << A_DOWN;
     g_raw = pad;
     if (pad || lsx > 0.5f || lsx < -0.5f || lsy > 0.5f || lsy < -0.5f) g_pad_last = true;
-    if (kb)
-        for (int a = 0; a < A_COUNT; a++)
-            if (g_key[a] && GetAsyncKeyState(g_key[a]) < 0) g_pad_last = false;
+    if (keyboard) g_pad_last = false;
+    for (u8& f : g_fresh)
+        if (f) f--;
     s.r = held[A_R];
     if (g_rumble_frames > 0 && --g_rumble_frames == 0) rumble(0, 0);
     return s;

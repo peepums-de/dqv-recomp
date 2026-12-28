@@ -22,6 +22,12 @@
 //   script CMD P0 ...  a game script command (number in hex, then its parameters; the Thor's
 //                      files/script.txt); lines in a row run in one frame
 //   where              the hero's place (fx32 x y z) into the log
+//   taps VK N HELD GAP N presses of a keyboard key (virtual-key code, decimal) by the window's
+//                      messages, HELD ms each, at uneven moments about GAP ms apart; after each,
+//                      an app screen that is open is counted and closed (Escape); the log's "TAPS"
+//   key VK down|up|held  one message of a keyboard key (held: Windows's repeat of it)
+//   close              the window's close button (altf4: that key)
+//   state              what the single keys switch, into the log's "STATE"
 //   quit               end the game
 #include "pc_control.h"
 #include "pc_screens.h"
@@ -37,6 +43,7 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <deque>
 #include <string>
 
@@ -52,6 +59,34 @@ u64 g_frame;
 int g_poll;
 
 std::wstring path(const wchar_t* name) { return pc_data_dir() + L"\\" + name; }
+
+struct Taps {
+    int vk, count, held, gap;
+};
+DWORD WINAPI tap_keys(void* p) {
+    const Taps t = *static_cast<Taps*>(p);
+    HWND w = static_cast<HWND>(pcvideo::window());
+    srand(GetTickCount());
+    int opened = 0;
+    auto press = [&](int vk, int ms) {
+        PostMessageW(w, WM_KEYDOWN, vk, 1);
+        Sleep(ms);
+        PostMessageW(w, WM_KEYUP, vk, 0xC0000001);
+    };
+    for (int i = 0; i < t.count; i++) {
+        Sleep(t.gap + rand() % 40);
+        for (volatile int spin = rand() * 8; spin > 0; spin = spin - 1) {}  // (anywhere in a frame)
+        press(t.vk, t.held);
+        Sleep(150);
+        if (pcscreens::active()) {
+            opened++;
+            press(VK_ESCAPE, 20);
+            Sleep(80);
+        }
+    }
+    pc_log("TAPS vk %d held %d ms: %d presses, a screen open after %d", t.vk, t.held, t.count, opened);
+    return 0;
+}
 
 void log_done(const std::string& line) {
     FILE* f = _wfopen(path(L"control_log.txt").c_str(), L"a");
@@ -99,6 +134,24 @@ void run_lines() {
             pcscreens::debug_open(arg);
         } else if (cmd == "nav") {
             pcscreens::debug_nav(arg);
+        } else if (cmd == "key") {
+            int vk = 0;
+            char what[8] = "";
+            sscanf(arg.c_str(), "%d %7s", &vk, what);
+            const bool up = strcmp(what, "up") == 0, held = strcmp(what, "held") == 0;
+            PostMessageW(static_cast<HWND>(pcvideo::window()), up ? WM_KEYUP : WM_KEYDOWN, vk, up ? 0xC0000001 : held ? 0x40000001 : 1);
+        } else if (cmd == "close") {
+            PostMessageW(static_cast<HWND>(pcvideo::window()), WM_SYSCOMMAND, SC_CLOSE, 0);
+        } else if (cmd == "altf4") {
+            PostMessageW(static_cast<HWND>(pcvideo::window()), WM_SYSKEYDOWN, VK_F4, 0x20000001);
+        } else if (cmd == "state") {
+            pc_log("STATE screen %d, panel %d, fast %d, display mode %d", pcscreens::active(), pcpanel::visible(), sound::fast ? 1 : 0,
+                   pcvideo::display().mode);
+        } else if (cmd == "taps") {
+            static Taps t;
+            t = {VK_ESCAPE, 1, 60, 200};
+            sscanf(arg.c_str(), "%d %d %d %d", &t.vk, &t.count, &t.held, &t.gap);
+            CloseHandle(CreateThread(nullptr, 0, tap_keys, &t, 0, nullptr));
         } else if (cmd == "panel") {
             pcpanel::toggle();
         } else if (cmd == "light") {

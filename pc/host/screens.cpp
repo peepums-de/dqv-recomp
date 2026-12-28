@@ -267,7 +267,7 @@ bool hit(const RectF& r, float x, float y) { return x >= r.left && x < r.right &
 
 // ------------------------------------------------------------------ Settings
 enum ItemKind { I_ROW, I_GAME, I_PAGE, I_SCREEN, I_ACTION, I_GENERAL };
-enum ScreenId { S_GIVE, S_TRAVEL, S_RENAME, S_RA, S_KEYS, S_PAD, S_BOOK, S_UPDATE };
+enum ScreenId { S_GIVE, S_TRAVEL, S_RENAME, S_RA, S_KEYS, S_PAD, S_BOOK, S_UPDATE, S_DISPLAY, S_EXIT };
 struct Item {
     ItemKind kind;
     const char* key;    // I_ROW: the setting
@@ -295,11 +295,13 @@ const std::vector<Page>& pages() {
           {I_PAGE, nullptr, "Controls", P_CONTROLS, nullptr},
           {I_PAGE, nullptr, "Sound and vibration", P_SOUND, nullptr},
           {I_PAGE, nullptr, "Camera", P_CAMERA, nullptr},
+          {I_SCREEN, nullptr, "Display", S_DISPLAY, nullptr},  // (window.cpp: the PC's alone)
           {I_PAGE, nullptr, "Picture", P_PICTURE, nullptr},
           {I_PAGE, nullptr, "Cheats", P_CHEATS, nullptr},
           {I_SCREEN, nullptr, "Monster book", S_BOOK, nullptr},
           {I_SCREEN, nullptr, "RetroAchievements", S_RA, nullptr},
-          {I_PAGE, nullptr, "General", P_GENERAL, nullptr}}},
+          {I_PAGE, nullptr, "General", P_GENERAL, nullptr},
+          {I_SCREEN, nullptr, "Exit game", S_EXIT, nullptr}}},  // (the PC's alone)
         {"Gameplay",
          {{I_ROW, "textSpeed"}, {I_ROW, "messageText"}, {I_ROW, "encounters"}, {I_ROW, "expMult"}, {I_ROW, "goldMult"},
           {I_ROW, "healOnLevel"}, {I_ROW, "alwaysDrops"}, {I_ROW, "equipSort"}, {I_ROW, "talkMark"},
@@ -646,6 +648,267 @@ struct Update : Screen {
         if (i < 0) return;
         selected = i;
         nav(ACCEPT);
+    }
+};
+
+// ----------------------------------------------------------------- display
+// How the game is shown (the PC's: window.cpp): the choices made first, then
+// shown all at once by "Apply"
+std::wstring size_text(const pcvideo::Size& s) { return std::to_wstring(s.w) + L" x " + std::to_wstring(s.h); }
+
+// After a change to exclusive full screen: kept only when the player says so (a
+// screen that shows nothing goes back by itself)
+struct KeepDisplay : Screen {
+    pcvideo::Display before, now;
+    int selected = 0;
+    u64 until = now_ms() + 15000;
+    RowList list;
+    explicit KeepDisplay(const pcvideo::Display& b) : before(b), now(pcvideo::display()) {}
+
+    void draw(Ui& ui) override {
+        float x, y, rw, rh;
+        ui.page(L"Display", L"Up/Down: choose   {A}: select   {B}: go back", 5.5f * ui.lh, x, y, rw, rh);
+        const u64 t = now_ms();
+        const int left = until > t ? static_cast<int>((until - t + 999) / 1000) : 0;
+        ui.say(L"Keep this display setting?", x + 14, y + 2, DqStyle::GOLD);
+        ui.say(L"It goes back by itself in " + std::to_wstring(left) + (left == 1 ? L" second." : L" seconds."), x + 14, y + 2 + ui.lh,
+               DqStyle::TEXT);
+        const float rowH = ui.lh + 2.0f;
+        list.draw(ui, x, y + rh - 2 * rowH, rw, 2 * rowH, 2, selected, rowH, [&](int i, float top) {
+            const bool on = i == selected;
+            if (on) ui.pointer(x + 11, top + 2 + ui.font.cellH / 2.0f);
+            ui.say(i == 0 ? L"Keep it" : L"Go back", x + 14, top + 2, on ? DqStyle::GOLD : DqStyle::TEXT);
+        });
+    }
+    void back() {
+        pcvideo::set_display(before);
+        closed = true;
+    }
+    void nav(Nav n) override {
+        if (n == UP || n == DOWN) selected = 1 - selected;
+        if (n == BACK || (n == ACCEPT && selected == 1)) {
+            back();
+        } else if (n == ACCEPT) {
+            pcvideo::keep_display();
+            closed = true;
+        }
+    }
+    void click(float x, float y) override {
+        const int i = list.at(x, y);
+        if (i < 0) return;
+        selected = i;
+        nav(ACCEPT);
+    }
+    void tick() override {
+        if (!(pcvideo::display() == now)) closed = true;  // (F11 meanwhile)
+        else if (now_ms() >= until) back();
+    }
+};
+
+// Out of the game, the way the window's close button goes
+struct ExitGame : Screen {
+    int selected = 0;
+    RowList list;
+
+    void draw(Ui& ui) override {
+        float x, y, rw, rh;
+        ui.page(L"Exit game", L"Up/Down: choose   {A}: select   {B}: back", 5.5f * ui.lh, x, y, rw, rh);
+        ui.say(L"Exit the game?", x + 14, y + 2, DqStyle::GOLD);
+        ui.wrap(L"Anything since your last save in the game is lost.", x + 14, y + 2 + ui.lh, rw - 24, DqStyle::TEXT);
+        const float rowH = ui.lh + 2.0f;
+        list.draw(ui, x, y + rh - 2 * rowH, rw, 2 * rowH, 2, selected, rowH, [&](int i, float top) {
+            const bool on = i == selected;
+            if (on) ui.pointer(x + 11, top + 2 + ui.font.cellH / 2.0f);
+            ui.say(i == 0 ? L"Keep playing" : L"Exit game", x + 14, top + 2, on ? DqStyle::GOLD : DqStyle::TEXT);
+        });
+    }
+    void nav(Nav n) override {
+        if (n == UP || n == DOWN) selected = 1 - selected;
+        if (n == BACK || (n == ACCEPT && selected == 0)) closed = true;
+        else if (n == ACCEPT) pcvideo::close();
+    }
+    void click(float x, float y) override {
+        const int i = list.at(x, y);
+        if (i < 0) return;
+        selected = i;
+        nav(ACCEPT);
+    }
+};
+
+struct DisplayPage : Screen {
+    enum Row { R_MODE, R_SIZE, R_SCREEN, R_VSYNC, R_APPLY };
+    pcvideo::Display is, want;  // as it is, as chosen here
+    std::vector<std::wstring> screens = pcvideo::screen_names();
+    std::vector<pcvideo::Size> sizes;
+    std::vector<Row> rows;
+    int selected = 0;
+    RowList list;
+
+    DisplayPage() {
+        start();
+        rows = {R_MODE, R_SIZE};
+        if (screens.size() > 1) rows.push_back(R_SCREEN);
+        rows.push_back(R_VSYNC);
+        rows.push_back(R_APPLY);
+    }
+    void start() {
+        is = want = pcvideo::display();
+        offer();
+    }
+    // the sizes for the mode and the screen chosen, and the one chosen among them
+    pcvideo::Size& size() { return want.mode == pcvideo::EXCLUSIVE ? want.full : want.window; }
+    void offer() {
+        sizes = pcvideo::sizes(want.mode, want.screen);
+        if (want.mode == pcvideo::BORDERLESS) return;
+        pcvideo::Size& s = size();
+        if (want.mode == pcvideo::EXCLUSIVE && std::find(sizes.begin(), sizes.end(), s) == sizes.end()) {
+            s = pcvideo::desktop_size(want.screen);
+            if (std::find(sizes.begin(), sizes.end(), s) == sizes.end()) s = sizes.back();
+        }
+        if (want.mode == pcvideo::WINDOWED && std::find(sizes.begin(), sizes.end(), s) == sizes.end()) {  // (as the player dragged it)
+            auto at = std::find_if(sizes.begin(), sizes.end(), [&](const pcvideo::Size& z) { return z.w > s.w || (z.w == s.w && z.h > s.h); });
+            sizes.insert(at, s);
+        }
+    }
+    bool changed() {
+        pcvideo::Display a = want, b = is;
+        if (a.mode != pcvideo::EXCLUSIVE) a.full = b.full;  // (the other mode's size changes nothing now)
+        if (b.mode == pcvideo::EXCLUSIVE && b.full.w <= 0) b.full = pcvideo::desktop_size(b.screen);
+        return !(a == b);
+    }
+
+    std::wstring value(Row r) {
+        switch (r) {
+        case R_MODE:
+            return want.mode == pcvideo::WINDOWED ? L"Window" : want.mode == pcvideo::BORDERLESS ? L"Borderless full screen" : L"Exclusive full screen";
+        case R_SIZE:
+            if (want.mode == pcvideo::WINDOWED && want.maximized) return L"Maximized";
+            if (want.mode == pcvideo::BORDERLESS) return size_text(sizes[0]) + L" (the desktop's)";
+            return size_text(size()) +
+                   (want.mode == pcvideo::EXCLUSIVE && size() == pcvideo::desktop_size(want.screen) ? L" (the desktop's)" : L"");
+        case R_SCREEN:
+            for (size_t i = 0; i < screens.size(); i++)
+                if (screens[i] == want.screen) return std::to_wstring(i + 1) + (i == 0 ? L" (main)" : L"");
+            return L"1 (main)";
+        case R_VSYNC:
+            return want.vsync ? L"On" : L"Off";
+        default:
+            return L"";
+        }
+    }
+    const wchar_t* note(Row r) {
+        switch (r) {
+        case R_MODE:
+            return want.mode == pcvideo::WINDOWED ? L"A window to move and resize. F11 or Alt+Enter: to full screen and back."
+                   : want.mode == pcvideo::BORDERLESS
+                       ? L"Fills the screen, and changes to other programs at once. F11 or Alt+Enter: to a window and back."
+                       : L"Takes the screen over, at a resolution of its own. Alt+Tab puts the game away. F11 or Alt+Enter: to a window and back.";
+        case R_SIZE:
+            return want.mode == pcvideo::WINDOWED ? L"The size of the picture in the window."
+                   : want.mode == pcvideo::BORDERLESS ? L"Always the desktop's. For another one choose Exclusive full screen."
+                                                      : L"The screen's resolution while you play.";
+        case R_SCREEN:
+            return L"The screen the game is shown on.";
+        case R_VSYNC:
+            return L"No torn picture when things move fast; the buttons answer a little later.";
+        default:
+            return changed() ? L"Shows the game as chosen above." : L"This is how the game is shown now.";
+        }
+    }
+
+    void draw(Ui& ui) override {
+        float x, y, rw, rh;
+        const float rowH = ui.lh + 2.0f, content = rows.size() * rowH;
+        const Row on_row = rows[selected];
+        ui.page(L"Display",
+                on_row == R_APPLY ? L"Up/Down: choose   {A}: apply   {B}: back" : L"Up/Down: choose   Left/Right: change   {B}: back",
+                content + 3 * ui.lh + 8, x, y, rw, rh);
+        list.draw(ui, x, y, rw, content, static_cast<int>(rows.size()), selected, rowH, [&](int i, float top) {
+            const bool on = i == selected;
+            const float ty = top + 2, xl = x + 14, xr = x + rw - 8;
+            if (on) ui.pointer(xl - 3, ty + ui.font.cellH / 2.0f);
+            static const wchar_t* const kTitles[] = {L"Display mode", L"Resolution", L"Screen", L"V-sync", L"Apply"};
+            const bool idle = rows[i] == R_APPLY && !changed();
+            ui.say(kTitles[rows[i]], xl, ty, on ? DqStyle::GOLD : idle ? DqStyle::DIM : DqStyle::TEXT);
+            if (rows[i] == R_SIZE && want.mode == pcvideo::BORDERLESS) ui.sayRight(value(R_SIZE), xr, ty, DqStyle::DIM);
+            else if (rows[i] != R_APPLY) draw_choice(ui, value(rows[i]), xr, ty, on);
+        });
+        ui.wrap(note(on_row), x + 14, y + content + 6, rw - 24, DqStyle::DIM);
+    }
+
+    void change(int step) {
+        switch (rows[selected]) {
+        case R_MODE:
+            want.mode = (want.mode + step + 3) % 3;
+            offer();
+            break;
+        case R_SIZE: {
+            if (want.mode == pcvideo::BORDERLESS) break;
+            const int n = static_cast<int>(sizes.size());
+            const int at = static_cast<int>(std::find(sizes.begin(), sizes.end(), size()) - sizes.begin());
+            if (want.mode == pcvideo::WINDOWED && want.maximized) want.maximized = false;  // (first its size unmaximized)
+            else size() = sizes[(at + step + n) % n];
+            break;
+        }
+        case R_SCREEN: {
+            const int n = static_cast<int>(screens.size());
+            const int at = static_cast<int>(std::find(screens.begin(), screens.end(), want.screen) - screens.begin());
+            want.screen = screens[((at < n ? at : 0) + step + n) % n];
+            offer();
+            break;
+        }
+        case R_VSYNC:
+            want.vsync = !want.vsync;
+            break;
+        case R_APPLY:
+            break;
+        }
+    }
+    void apply() {
+        if (!changed()) return;
+        const pcvideo::Display before = is;
+        if (!pcvideo::set_display(want)) {
+            toast("The screen refused this resolution: nothing was changed");
+            start();
+            return;
+        }
+        if (want.mode == pcvideo::EXCLUSIVE) opens.push_back(std::unique_ptr<Screen>(new KeepDisplay(before)));
+        else pcvideo::keep_display();
+        start();
+    }
+    void nav(Nav n) override {
+        const int count = static_cast<int>(rows.size());
+        switch (n) {
+        case UP:
+            selected = (selected + count - 1) % count;
+            break;
+        case DOWN:
+            selected = (selected + 1) % count;
+            break;
+        case LEFT:
+            change(-1);
+            break;
+        case RIGHT:
+            change(1);
+            break;
+        case ACCEPT:
+            if (rows[selected] == R_APPLY) apply();
+            else change(1);
+            break;
+        case BACK:
+            closed = true;
+            break;
+        }
+    }
+    void click(float x, float y) override {
+        const int i = list.at(x, y);
+        if (i < 0) return;
+        selected = i;
+        nav(ACCEPT);
+    }
+    void wheel(int d) override { nav(d > 0 ? UP : DOWN); }
+    void tick() override {  // (F11, or the window dragged, or a new setting not kept)
+        if (!(pcvideo::display() == is)) start();
     }
 };
 
@@ -1381,6 +1644,10 @@ std::unique_ptr<Screen> make(ScreenId id) {
         return std::unique_ptr<Screen>(new Book());
     case S_UPDATE:
         return std::unique_ptr<Screen>(new Update(true));
+    case S_DISPLAY:
+        return std::unique_ptr<Screen>(new DisplayPage());
+    case S_EXIT:
+        return std::unique_ptr<Screen>(new ExitGame());
     }
     return nullptr;
 }
@@ -1491,16 +1758,21 @@ void debug_open(const std::string& n) {
         push(make(S_KEYS));
     else if (n == "pad")
         push(make(S_PAD));
+    else if (n == "display")
+        push(make(S_DISPLAY));
+    else if (n == "exit")
+        push(make(S_EXIT));
     else if (n == "update")
         push(make(S_UPDATE));
 }
 
 void debug_nav(const std::string& letters) { g_nav += letters; }
 
+static bool g_settings_was;  // the Settings binding held at the last look
+
 void frame(bool settings_held) {
-    static bool was;
-    if (settings_held && !was) open_settings();
-    was = settings_held;
+    if (settings_held && !g_settings_was) open_settings();
+    g_settings_was = settings_held;
     static const u64 launched = now_ms();
     if (pcupdate::take_offer()) {  // the launch's check found a newer version
         if (g_stack.empty() && now_ms() - launched < 60000)
@@ -1516,12 +1788,13 @@ void set_redraw(bool (*redraw)()) { g_redraw = redraw; }
 
 void run() {
     if (g_stack.empty()) return;
-    g_pad_prev = pcinput::poll().pad_keys;  // (the button that opened it is not a press here)
+    g_pad_prev = pcinput::poll(true).pad_keys;  // (the button that opened it is not a press here)
     u64 next = now_ms();
     while (!g_stack.empty()) {
         bool open = g_redraw ? g_redraw() : pcvideo::pump();
         if (!open) pc_quit(0);
-        pcinput::State s = pcinput::poll();
+        pcinput::State s = pcinput::poll(true);
+        g_settings_was = s.settings;  // (Escape closing a screen opened another way does not open it again)
         pad_nav(s.pad_keys);
         if (!g_stack.empty()) g_stack.back()->tick();
         settle();
@@ -1538,14 +1811,18 @@ void run() {
     pcapply::settings();
 }
 
-void on_key(int vk) {
+void on_key(int vk, bool repeat) {
     pcinput::keyboard_used();
     if (g_stack.empty()) return;
     Screen& top = *g_stack.back();
     bool typing = top.text(), capturing = top.capturing();
+    // held keys: only the arrows go on (and Delete and the like in a text)
+    const bool arrow = vk == VK_UP || vk == VK_DOWN || vk == VK_LEFT || vk == VK_RIGHT;
+    if (repeat && (capturing || (!arrow && !typing))) return;
     top.key(vk);
     settle();
     if (capturing || g_stack.empty() || &top != g_stack.back().get()) return;  // (a key waited for: the answer)
+    if (repeat && !arrow) return;
     switch (vk) {
     case VK_UP:
         nav(UP);

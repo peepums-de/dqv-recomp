@@ -24,7 +24,7 @@ void frame(bool settings_held);
 void run();
 
 // input from the window (window.cpp)
-void on_key(int vk);          // WM_KEYDOWN (repeats included)
+void on_key(int vk, bool repeat);  // WM_KEYDOWN; `repeat`: held, not pressed again
 void on_char(wchar_t c);      // WM_CHAR
 void on_mouse(float x, float y, int what, int wheel);  // window pixels; what 0 move, 1 down, 2 up, 3 wheel
 

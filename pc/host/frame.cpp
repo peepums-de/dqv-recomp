@@ -76,6 +76,9 @@ u64 count() { return g_count; }
 // The buttons as the game's next frame reads them: read just before it runs
 // (after the pace's wait), so a press is as fresh as it can be
 static void read_input() {
+    // the messages first: the keys as they are now, and none of theirs left
+    // for a screen that they open
+    if (!pcvideo::pump()) pc_quit(0);
     // input: KEYINPUT (active low) and the ARM7's X, Y, pen and hinge bits
     pcinput::State in = pcinput::poll();
     QueryPerformanceCounter(&g_polled);
@@ -88,8 +91,9 @@ static void read_input() {
     s_panel_was = in.panel;
     if (pcscreens::active()) {
         pcscreens::run();
-        in = pcinput::poll();
+        in = pcinput::poll(true);
         s_mask = in.keys;
+        s_panel_was = in.panel;  // (a key held as it closes is no new press)
     }
     s_mask &= in.keys;
     in.keys &= ~s_mask;
@@ -238,6 +242,7 @@ void end() {
         else pcvram::sync();
         g_n2d += draw2d;
         if (!g_shot_ds.empty() && --g_shot_wait <= 0) write_ds(g_shot_ds, g_top, g_bottom), g_shot_ds.clear();
+        pcvideo::hurry(g_every != 1);
         if (!pcvideo::present(draw2d ? g_top : nullptr, draw2d ? g_bottom : nullptr)) pc_quit(0);
         QueryPerformanceCounter(&t1);
         if (g_logic_polled.QuadPart) {

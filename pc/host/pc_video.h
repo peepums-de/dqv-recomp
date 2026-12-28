@@ -3,13 +3,43 @@
 #include "pc_host.h"
 
 #include <string>
+#include <vector>
 
 namespace pcvideo {
-bool init();
+bool init();  // after the settings are loaded
+
+// ---- how the game is shown (Settings > Display; settings.ini [video])
+enum Mode { WINDOWED, BORDERLESS, EXCLUSIVE };
+struct Size {
+    int w, h;
+    bool operator==(const Size& o) const { return w == o.w && h == o.h; }
+};
+struct Display {
+    int mode = WINDOWED;
+    Size window = {0, 0};  // the picture in a window (0: chosen for the screen)
+    Size full = {0, 0};    // the screen's resolution in exclusive full screen (0: the desktop's)
+    bool maximized = false;
+    bool vsync = false;
+    std::wstring screen;   // Windows's name of the screen ("": the main one)
+    bool operator==(const Display& o) const {
+        return mode == o.mode && window == o.window && full == o.full && maximized == o.maximized && vsync == o.vsync &&
+               screen == o.screen;
+    }
+};
+const Display& display();             // as it is now
+bool set_display(const Display& d);   // shown at once, not saved; false: the screen cannot (nothing changed)
+void keep_display();                  // saved
+std::vector<std::wstring> screen_names();  // the screens connected, the main one first
+std::vector<Size> sizes(int mode, const std::wstring& screen);  // what a mode offers there, smallest first
+Size desktop_size(const std::wstring& screen);
+// frames are left out (fast-forward, battle speed): no waiting for the screen
+void hurry(bool on);
+
 void shot_window(const std::wstring& path);  // the next picture shown, to a .bmp
 // a frame: the presentation (present.cpp) from the DS's two screens (256x192 each,
 // RGBA bytes); false: the window was closed
 bool present(const u32* top, const u32* bottom);
+void close();  // as the window's close button: the game ends at the next look at the messages
 bool pump();  // the window's messages (a frame not shown); false: closed
 // the touch screen: true while held, x 0-255, y 0-191
 bool touch(int& x, int& y);

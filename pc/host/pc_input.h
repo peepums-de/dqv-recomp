@@ -15,8 +15,11 @@ struct State {
 };
 void init();  // after the settings are loaded
 void load_bindings();  // the bindings alone (the setup's Controls page: no controller opened)
-State poll();  // once a frame
-void set_focus(bool focused);  // the keyboard counts only while the window has the focus
+// once a frame; `screens`: an app screen is open (its keys are not the switches
+// for fast-forward and run)
+State poll(bool screens = false);
+void key_event(int vk, bool down);  // the window's key messages (window.cpp), before poll
+void keys_released();               // the window lost the keyboard: no key is held
 void rumble(float strength, int frames);  // 0-1 for a number of frames (0: off)
 bool controller();  // a controller is connected
 
