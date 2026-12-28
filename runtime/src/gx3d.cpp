@@ -817,7 +817,9 @@ void main() {
 // The shore is where the land's triangles cross the water's plane (in
 // coordinates on that plane); on the world map, the water pixels of its tile
 // sheet and their distance to land (tiles). The game's own water colour
-// (light) carries its time of day and caves into it.
+// (light) carries its time of day and caves into it. Where the game's water is
+// a see-through sheet (its polygon's alpha), so is this: the bed shows through
+// it, and the reflections, glints and foam lie on it.
 const char* kWaterVS = R"(#version 300 es
 layout(location = 0) in vec4 clip;
 layout(location = 1) in vec4 col;
@@ -874,6 +876,7 @@ uniform vec4 plane;              // eye space: normal (up), d
 uniform vec3 cam, pu, pv, po;    // the camera; plane axes and origin
 uniform vec3 sun, suncol, sky, deep, shallow;
 uniform float light;             // the game's own water brightness (time of day, caves)
+uniform float blight;            // ... its body's: a see-through sheet's own, where light has the land's shade
 uniform float reach;             // the farthest any water is from the shore
 uniform float foamw;
 out vec4 color;
@@ -957,7 +960,8 @@ void main() {
     vec2 gc = floor(p * 70.0);
     float gt = floor(time * 6.0 + hash(gc) * 6.0);
     float glint = step(0.982, hash(gc + gt * 0.37)) * pow(nh, 110.0) * 3.0;
-    c += suncol * (spec + glint);
+    vec3 lit = suncol * (spec + glint);
+    c += lit;
     float foam = 0.0;
     if (nedges > 0 || tiles == 1) {
         // a thin line at the bank, and a fainter one that leaves it and fades
@@ -968,10 +972,18 @@ void main() {
         foam = clamp(edge * 0.95 + ring * 0.5, 0.0, 1.0);
         c = mix(c, vec3(0.92, 0.96, 1.0) * max(light, 0.3), foam);
     }
+    float a = 1.0;
+    if (tiles == 0 && v_col.a < 0.99) {  // a see-through sheet: its body thin, what lies on it not
+        float over = max(clamp(max(lit.r, max(lit.g, lit.b)), 0.0, 1.0), foam);
+        a = 1.0 - (1.0 - v_col.a) * (1.0 - F) * (1.0 - over);
+        vec3 on = mix(body * blight * v_col.a * (1.0 - F) + rc * F + lit, vec3(0.92, 0.96, 1.0) * max(light, 0.3), foam);
+        c = on / max(a, 0.001);
+    }
+    if (wdebug > 0) a = 1.0;
     if (wdebug == 1) c = vec3(clamp(d / reach, 0.0, 1.0), foam, nedges > 0 || tiles == 1 ? 0.0 : 1.0);
     else if (wdebug == 2) c = N * 0.5 + 0.5;
     else if (wdebug == 3) c = rr.rgb * rr.a + vec3(0.0, 0.0, 0.3) * (1.0 - rr.a);
-    color = vec4(c, 1.0);
+    color = vec4(c, a);
 }
 )";
 GLuint g_wprog, g_refl_fbo, g_refl_tex, g_refl_depth, g_edge_tex;
@@ -979,7 +991,7 @@ int g_refl_w, g_refl_h;
 GLint uw_flaty, uw_tilesnap;
 GLint uw_e2w, uw_worldok, uw_wx, uw_wz, uw_wdebug, uw_tiles, uw_atlas, uw_tmask, uw_tsize, uw_flatx, uw_grid, uw_gridr, uw_tsun;
 GLint uw_wbuffer, uw_refl, uw_edges, uw_nedges, uw_reflon, uw_screen, uw_time, uw_plane, uw_cam, uw_pu, uw_pv, uw_po, uw_sun,
-    uw_suncol, uw_sky, uw_deep, uw_shallow, uw_light, uw_reach, uw_foamw;
+    uw_suncol, uw_sky, uw_deep, uw_shallow, uw_light, uw_blight, uw_reach, uw_foamw;
 GLint u_reflpass, u_plane, u_projm, u_keep;
 bool g_refl_pass;  // drawing the world mirrored in the water
 
@@ -1018,7 +1030,7 @@ struct Water {
     float tile_light = 1;
     float tsun[3] = {0, -0.8f, 0.6f};
     float plane[4], cam[3], pu[3], pv[3], po[3], sun[3], suncol[3], sky[3];
-    float light = 1, reach = 1, foamw = 0.3f;
+    float light = 1, blight = 1, reach = 1, foamw = 0.3f;
     int nedges = 0;
     std::vector<float> edges;  // 4 a boundary edge
 } g_water;
@@ -1377,6 +1389,7 @@ void setup() {
     uw_deep = glGetUniformLocation(g_wprog, "deep");
     uw_shallow = glGetUniformLocation(g_wprog, "shallow");
     uw_light = glGetUniformLocation(g_wprog, "light");
+    uw_blight = glGetUniformLocation(g_wprog, "blight");
     uw_reach = glGetUniformLocation(g_wprog, "reach");
     uw_foamw = glGetUniformLocation(g_wprog, "foamw");
     uw_e2w = glGetUniformLocation(g_wprog, "e2w");
@@ -1669,6 +1682,7 @@ void draw_water(const Frame& f, const Batch& b, int pass, bool tiles) {
     glUniform3f(uw_deep, 0.05f, 0.26f, 0.56f);
     glUniform3f(uw_shallow, 0.12f, 0.56f, 0.64f);
     glUniform1f(uw_light, tiles ? W.tile_light : W.light);
+    glUniform1f(uw_blight, tiles ? W.tile_light : W.blight);
     glUniform1f(uw_reach, tiles ? 12.0f : W.reach);  // (tiles: texels)
     glUniform1f(uw_foamw, tiles ? 1.3f : W.foamw);
     static const float kIdentity[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
@@ -1680,8 +1694,15 @@ void draw_water(const Frame& f, const Batch& b, int pass, bool tiles) {
     glUniform1i(uw_wdebug, water_debug);
     glDepthFunc((b.attr & (1u << 14)) ? GL_LEQUAL : GL_LESS);
     glDepthMask((pass == 0 || (b.attr & (1u << 11))) ? GL_TRUE : GL_FALSE);
-    glStencilFunc(GL_ALWAYS, 0, 0xFF);
-    glStencilOp(GL_KEEP, GL_KEEP, pass == 0 ? GL_REPLACE : GL_KEEP);
+    // (a see-through sheet: once a pixel, as the DS's polygon IDs have it; draw() below)
+    const u32 alpha = (b.attr >> 16) & 31;
+    if (pass == 1 && alpha != 0 && alpha != 31) {
+        glStencilFunc(GL_NOTEQUAL, static_cast<GLint>(0x40 | ((b.attr >> 24) & 0x3F)), 0x7F);
+        glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+    } else {
+        glStencilFunc(GL_ALWAYS, 0, 0xFF);
+        glStencilOp(GL_KEEP, GL_KEEP, pass == 0 ? GL_REPLACE : GL_KEEP);
+    }
     glDrawArrays(GL_TRIANGLES, static_cast<GLint>(b.first), static_cast<GLsizei>(b.count));
     glUseProgram(g_prog);
 }
@@ -3608,6 +3629,19 @@ void prepare_water(const Frame& f, const hw::Gx3dState& st, int w, int h) {
     const Tex& wt = texture_entry(first->texparam, first->pltt, 8 << ((first->texparam >> 20) & 7), 8 << ((first->texparam >> 23) & 7));
     const Vtx& v0 = f.v[first->first];
     float luma = 0.2126f * wt.avg[0] * v0.r + 0.7152f * wt.avg[1] * v0.g + 0.0722f * wt.avg[2] * v0.b;
+    W.blight = std::max(0.12f, std::min(1.25f, luma / 0.385f));
+    // a see-through sheet is pale and has no shade of its own: its foam and sky take the land's, by its vertices
+    if (v0.a < 0.99f) {
+        double sum = 0;
+        size_t n_land = 0;
+        for (size_t i = 0; i < f.b.size(); i++) {
+            const Batch& b = f.b[i];
+            if (!b.world || b.translucent || b.count < 18 || W.kind[i] == texnames::WATER) continue;
+            for (u32 k = b.first; k < b.first + b.count; k++) sum += 0.2126f * f.v[k].r + 0.7152f * f.v[k].g + 0.0722f * f.v[k].b;
+            n_land += b.count;
+        }
+        if (n_land) luma *= static_cast<float>(sum / n_land);
+    }
     W.light = std::max(0.12f, std::min(1.25f, luma / 0.385f));
     // the sun (or moon) beyond the water, a little to the left: its light on
     // the waves comes towards the viewer down the picture

@@ -54,6 +54,13 @@ struct Dict {
 
 Kind classify(const char* tex, const char* model) {
     if (strstr(tex, "kira") || strstr(model, "wtkr")) return WATER_SPARKLE;
+    // what lies under or around the water, with "wt" or "mizu" in its name too: a pool's
+    // floor (yuka: dgwtyk1, mizuyk2; not outwt1ff2yki, a water surface), its banks (dgwtht1),
+    // its rim (fuchi: mizufuti), walls (mizubawl; the snow lodge's ice, mcinwtwl01).
+    // The water itself is a see-through sheet over them (issue 13:
+    // the Waterfall Cave's deep pools and its shallow floor were all one water)
+    if (strstr(tex, "wtyk") || strstr(tex, "mizuyk") || strstr(tex, "wtht") || strstr(tex, "mizufuti") || strstr(tex, "wtwl") || strstr(tex, "mizubawl"))
+        return OTHER;
     if (strstr(tex, "wt") || strstr(model, "wt") || strstr(tex, "mizu")) return WATER;  // (mizu: water)
     if (strstr(tex, "hsi") || strstr(tex, "hasi") || strstr(model, "hasi")) return BRIDGE;  // (hashi)
     return OTHER;

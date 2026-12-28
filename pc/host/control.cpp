@@ -14,6 +14,8 @@
 //   nav LETTERS        on the open screen: U D L R A B, one a tick
 //   panel              the Panel key (full, compact, off)
 //   light 0|1          the lighting (gx3d::hd_lighting) off or on, until a setting changes
+//   water N            the HD water's debug view (gx3d::water_debug; -1: the game's own water, 0: as it is)
+//   ids NAME           the next HD frame's batches, each in its own colour, to data\gxids_NAME.* (gx3d::ids_dump)
 //   travel N           Zoom destination N (the Travel cheat)
 //   action N           a cheat action (play::CHEAT_*: 4 day, 6 night; shown from the next map)
 //   give ITEM          one of an item (its number) into the bag
@@ -167,6 +169,10 @@ void run_lines() {
             pcpanel::toggle();
         } else if (cmd == "light") {
             gx3d::hd_lighting = atoi(arg.c_str()) != 0;
+        } else if (cmd == "water") {
+            gx3d::water_debug = atoi(arg.c_str());
+        } else if (cmd == "ids") {
+            gx3d::ids_dump = "data/gxids_" + arg;
         } else if (cmd == "travel") {
             town::travel(atoi(arg.c_str()));
         } else if (cmd == "field") {  // out of this town to the world map (the Thor's files/field.txt)
