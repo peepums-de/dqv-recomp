@@ -94,6 +94,10 @@ constexpr u32 Display_capture = g_DisplayPlugin + 0x1cd8;
 // getDisplayFrame (Thumb): g_Display.frame_; the field draws for the lower
 // screen on odd frames, the upper on even ones
 constexpr u32 getDisplayFrame = 0x0204ccd0, g_DisplayFrame = 0x020fe6b8;
+// the background gradient behind the 3D (dss drawBackgroundGradient: setBackgroundGradient):
+// on?, and the lower screen's corners (r, g, b as words, 0-31)
+constexpr u32 s_bgGradientEnabled = 0x020f3e94, s_bgGradientBottomUpLeft = 0x020f3eb0, s_bgGradientBottomUpRight = 0x020f3ebc,
+              s_bgGradientBottomDownLeft = 0x020f3ed4, s_bgGradientBottomDownRight = 0x020f3ee0;
 // DualCameraBase::updateCameraNo (func_02051c88): camera number (+0xe4) from
 // the frame; the field draws the props of the upper screen's area only while
 // it is 1. Return address of its getDisplayFrame call:

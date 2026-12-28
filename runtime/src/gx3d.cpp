@@ -91,6 +91,9 @@ struct Frame {
     u32 seq = 0;   // its number (g_swaps)
     bool cover = false;  // a flat textured picture over the whole screen (the town map)
     float cover_alpha = 0;  // its opacity (it fades in and out)
+    bool upper = false;      // the upper screen's (the 3D is drawn for each DS screen in turn)
+    bool back_low = false;   // back: the lower screen's background gradient as this frame was finished
+    float back[4][3] = {};   // ... its corners: up left, up right, down left, down right
 };
 
 // Whether the frame draws a flat picture over the whole screen: the town
@@ -114,6 +117,39 @@ bool covers(const Frame& f, float* alpha) {
     }
     return false;
 }
+
+// The background gradient (dss drawBackgroundGradient, the first thing a frame draws)
+// has its own colours for each DS screen. One view shows both screens' frames in turn
+// (the town, with the lower screen's camera): the plain ground outside the map changed
+// between the two on every frame, a flicker by night, a strong flash in some places
+// (reported from the Thor 2026-12-28). There the upper's frames take the lower's
+// colours while they are drawn; the DS's own picture (render_ds) keeps its own.
+struct SteadyBack {
+    Frame* f = nullptr;
+    float old[6][3];
+    explicit SteadyBack(Frame& fr) {
+        if (!fr.upper || !fr.back_low || fr.b.empty()) return;
+        const Batch& b = fr.b[0];
+        if (b.world || b.count < 6 || b.first != 0) return;
+        for (u32 i = 0; i < 6; i++) {  // (its corners are the screen's)
+            const Vtx& v = fr.v[i];
+            if (v.w <= 0 || std::fabs(v.x / v.w) < 0.99f || std::fabs(v.y / v.w) < 0.99f) return;
+        }
+        f = &fr;
+        for (u32 i = 0; i < 6; i++) {
+            Vtx& v = fr.v[i];
+            old[i][0] = v.r, old[i][1] = v.g, old[i][2] = v.b;
+            const float* c = fr.back[(v.y < 0 ? 2 : 0) + (v.x > 0 ? 1 : 0)];
+            v.r = c[0], v.g = c[1], v.b = c[2];
+        }
+    }
+    ~SteadyBack() {
+        for (u32 i = 0; f && i < 6; i++) f->v[i].r = old[i][0], f->v[i].g = old[i][1], f->v[i].b = old[i][2];
+    }
+    SteadyBack(const SteadyBack&) = delete;
+    SteadyBack& operator=(const SteadyBack&) = delete;
+};
+
 Frame g_cur, g_done;
 Frame g_screen[2];  // the last frame drawn for each DS screen: [0] upper, [1] lower
 bool g_ready;
@@ -511,6 +547,14 @@ void command(u32 cmd, const u32* p, u32 count) {
             g_cur.e2w_ok = wide::map_world(g_cur.e2w, target, dir);
         }
         g_cur.cover = covers(g_cur, &g_cur.cover_alpha);
+        g_cur.upper = (mem::at<u32>(dqv::g_DisplayFrame) & 1) == 0;
+        g_cur.back_low = mem::at<s32>(dqv::s_bgGradientEnabled) != 0;
+        {
+            const u32 corner[4] = {dqv::s_bgGradientBottomUpLeft, dqv::s_bgGradientBottomUpRight, dqv::s_bgGradientBottomDownLeft,
+                                   dqv::s_bgGradientBottomDownRight};
+            for (int i = 0; i < 4; i++)
+                for (int k = 0; k < 3; k++) g_cur.back[i][k] = (mem::at<s32>(corner[i] + 4 * k) & 31) / 31.0f;
+        }
         std::swap(g_cur, g_done);
         // odd frames are the lower screen's (dss::DualCameraBase::updateCameraNo)
         g_screen[mem::at<u32>(dqv::g_DisplayFrame) & 1] = g_done;
@@ -4056,6 +4100,7 @@ unsigned render(int w, int h) {
     static bool s_stale;  // (logged when it changes)
     if (world_map && !fresh(g_screen[1]) != s_stale)
         s_stale = !s_stale, rt_log("gx3d: world map, lower screen frames %s", s_stale ? "stale: the last frame shown" : "fresh");
+    SteadyBack steady(g_done);  // (before the copies the effects and the drawing take)
     const Frame& f = intro_scene ? intro_extend(g_done) : effect ? effect_extend(last, w, h) : last;
     // its flat pictures at the DS's 4:3, in the middle (the world around them)
     // (the world map: flat too, its ground drawn past the DS screen's sides)
