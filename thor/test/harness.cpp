@@ -22,6 +22,9 @@
 //     action N          a cheat action (play::CHEAT_*: 6 night, 4 day; shown from the next map)
 //     battle ROW        a battle with that encounter table row's monsters (the hero free in the field)
 //     field TYPE        out to a field type (0: the world map)
+//     leave             the app is left and then ended for good: the process ends where the game
+//                       would wait (ahost::pause_wait), nothing more written
+//     block, unblock    dqv.sav cannot be written (a folder in its place), and can again
 //     quit
 // Progress goes to stderr and DATA_DIR/dqv_log.txt.
 #include "pc_host.h"
@@ -34,6 +37,9 @@
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include <GLES3/gl32.h>
+
+#include <sys/stat.h>
+#include <unistd.h>
 
 #include <cstdio>
 #include <cstdlib>
@@ -55,6 +61,7 @@ long g_left;
 u32 g_keys;
 std::string g_shot, g_hud_req;
 std::string g_hud_desc;
+bool g_leave;  // (a `leave` line)
 int g_draw = 2;  // frames still to draw each one of
 int W = 960, H = 540;  // the output (DQV_TEST_SIZE=WxH; the Thor's top display is 1920x1080)
 
@@ -144,6 +151,14 @@ u32 keys() {
             wide::force_battle = atoi(s.arg.c_str());
         } else if (s.cmd == "field") {
             wide::force_field = atoi(s.arg.c_str());
+        } else if (s.cmd == "leave") {
+            pc_log("script: left at frame %llu", static_cast<unsigned long long>(hw::frames()));
+            g_leave = true;
+        } else if (s.cmd == "block") {
+            rename((g_dir + "/dqv.sav").c_str(), (g_dir + "/dqv.sav.aside").c_str());
+            mkdir((g_dir + "/dqv.sav").c_str(), 0777);
+        } else if (s.cmd == "unblock") {
+            rmdir((g_dir + "/dqv.sav").c_str());
         } else if (s.cmd == "quit") {
             pc_log("script: quit at frame %llu", static_cast<unsigned long long>(hw::frames()));
             pc_quit(0);
@@ -159,7 +174,13 @@ u32 keys() {
 bool touch(int&, int&) { return false; }
 void publish_hud(std::string& desc, const u32*, bool) { g_hud_desc.swap(desc); }
 void debug_files() {}
-void pause_wait() {}
+void pause_wait() {
+    std::string r = party::take_result();  // (what the app shows as a note)
+    if (!r.empty()) pc_log("note: %s", r.c_str());
+    if (!g_leave) return;
+    pc_log("paused at frame %llu, ended there", static_cast<unsigned long long>(hw::frames()));
+    _exit(0);
+}
 void pin_game_thread() {}
 }  // namespace ahost
 

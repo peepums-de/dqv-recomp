@@ -412,14 +412,18 @@ public class MainActivity extends Activity {
     private boolean stopMessage() {
         String why = nativeStopMessage();
         if (why == null || why.isEmpty()) return false;
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        android.app.AlertDialog d = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle("The game could not start").setMessage(why).setCancelable(false)
                 .setPositiveButton("Close", new android.content.DialogInterface.OnClickListener() {
-                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                    @Override public void onClick(android.content.DialogInterface x, int w) {
                         finishAffinity();
                         android.os.Process.killProcess(android.os.Process.myPid());
                     }
                 }).show();
+        // (in focus at once: a controller's A presses it, with no touch before)
+        android.widget.Button close = d.getButton(android.app.AlertDialog.BUTTON_POSITIVE);
+        close.setFocusableInTouchMode(true);
+        close.requestFocus();
         return true;
     }
 
