@@ -3610,6 +3610,40 @@ void prepare_water(const Frame& f, const hw::Gx3dState& st, int w, int h) {
     // how far from the shore the water is deep, and the foam's width (world units)
     W.reach = 1.1f;
     W.foamw = 0.14f;
+    // only the pieces near what is seen: every water pixel searches them all, and one farther
+    // than reach changes nothing (a cave's banks are hundreds, most of them off the picture)
+    const int all_edges = W.nedges;
+    if (W.nedges) {
+        const std::array<float, 16>& P = f.projs[first->proj];
+        float side[4][4];  // the view's sides in eye space: inside is above 0
+        for (int i = 0; i < 4; i++) {
+            const int row = i / 2;
+            const float sg = i & 1 ? -1.0f : 1.0f;
+            for (int k = 0; k < 4; k++) side[i][k] = P[k * 4 + 3] + sg * P[k * 4 + row];
+            const float len = std::sqrt(side[i][0] * side[i][0] + side[i][1] * side[i][1] + side[i][2] * side[i][2]);
+            for (int k = 0; k < 4; k++) side[i][k] /= std::max(len, 1e-9f);
+        }
+        int kept = 0;
+        for (int e = 0; e < W.nedges; e++) {
+            const float* q = &W.edges[e * 4];
+            bool out = false;
+            for (int i = 0; i < 4 && !out; i++) {
+                float far_in = -1e9f;
+                for (int j = 0; j < 2; j++) {
+                    float d = side[i][3];
+                    for (int k = 0; k < 3; k++) d += side[i][k] * (centre[k] + pu[k] * q[j * 2] + pv[k] * q[j * 2 + 1]);
+                    far_in = std::max(far_in, d);
+                }
+                out = far_in < -W.reach;
+            }
+            if (out) continue;
+            for (int k = 0; k < 4; k++) W.edges[kept * 4 + k] = q[k];
+            kept++;
+        }
+        // (none near: a piece far away, so the water is deep there, as with them all)
+        if (!kept) W.edges[0] = W.edges[1] = W.edges[2] = W.edges[3] = 1e4f, kept = 1;
+        W.nedges = kept;
+    }
     if (!g_edge_tex) {
         glGenTextures(1, &g_edge_tex);
         glBindTexture(GL_TEXTURE_2D, g_edge_tex);
@@ -3660,8 +3694,8 @@ void prepare_water(const Frame& f, const hw::Gx3dState& st, int w, int h) {
         rt_log("gx3d: water: clip x %.3f w %.3f, from the projection %.3f %.3f", v.x, v.w, cx, cw);
     }
     if (debug_log && g_frame % 300 == 1)
-        rt_log("gx3d: water: %s, %d shore edges, reach %.3f, plane %.2f %.2f %.2f %.2f, cam %.2f %.2f %.2f, light %.2f, zone %d",
-               texnames::name(first->texparam, first->pltt), W.nedges, W.reach, W.plane[0], W.plane[1], W.plane[2], W.plane[3],
+        rt_log("gx3d: water: %s, %d shore edges of %d, reach %.3f, plane %.2f %.2f %.2f %.2f, cam %.2f %.2f %.2f, light %.2f, zone %d",
+               texnames::name(first->texparam, first->pltt), W.nedges, all_edges, W.reach, W.plane[0], W.plane[1], W.plane[2], W.plane[3],
                cam[0], cam[1], cam[2], W.light, zone);
     if (!water_reflect) return;
     // the world mirrored in the water, at half the size
