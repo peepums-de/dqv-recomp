@@ -653,12 +653,11 @@ std::vector<s32> party(std::string* names) {
     if (!hw::frames()) return none;
     if (!dqv::adventure_loaded()) return none;  // (placeholder data before)
     s32 out[1 + 4 * 6] = {0};
-    s32 count = mem::at<s32>(dqv::g_Party + dqv::PARTY_COUNT);
-    count = std::max(0, std::min(count, 4));
+    s32 ids[dqv::PARTY_SHOWN];
+    const int count = dqv::party_outside(ids);
     int n = 0;
     for (int i = 0; i < count; i++) {
-        s32 id = mem::at<s32>(dqv::g_Party + dqv::PARTY_LIST + 4 * i);
-        if (id < 0 || id > 12) continue;
+        const s32 id = ids[i];
         u32 m = dqv::g_Party + dqv::PARTY_MEMBERS + id * dqv::MEMBER_SIZE;
         u32 rec = mem::at<u16>(m + dqv::MEMBER_RECORD);
         if (rec > 300) continue;

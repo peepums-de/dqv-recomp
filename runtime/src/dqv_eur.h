@@ -62,6 +62,25 @@ constexpr u32 MEMBER_HP = 0xf0;                // u16 hp, hpMax, mp, mpMax (live
 // HaveStatus at MEMBER_RECORD: exp_ +8, the next level's EXP +0x24
 // (getLevelupExp, func_0200d5f0, returns their difference)
 constexpr u32 MEMBER_EXP = MEMBER_RECORD + 0x08, MEMBER_NEXT_EXP = MEMBER_RECORD + 0x24;
+// DqvPartySlots (at PARTY_MEMBERS): the ids walking (4) and the guests' (2), -1 none
+constexpr u32 PARTY_WALKING = PARTY_MEMBERS + 0x3340, PARTY_GUESTS = PARTY_MEMBERS + 0x336c;
+constexpr int PARTY_SHOWN = 4;  // the most members out of the wagon
+// The members out of the wagon, in the party list's order, into ids: how many. The
+// list goes on with the wagon's members after them, so its first four are not
+// always the walking party (PartyStatus::getCarriageOutCount counts the same way)
+inline int party_outside(s32 (&ids)[PARTY_SHOWN]) {
+    s32 count = mem::at<s32>(g_Party + PARTY_COUNT);
+    int n = 0;
+    for (s32 i = 0; i < count && i < 10 && n < PARTY_SHOWN; i++) {
+        s32 id = mem::at<s32>(g_Party + PARTY_LIST + 4 * i);
+        if (id < 0 || id > 12) continue;
+        bool outside = false;
+        for (u32 k = 0; k < 4; k++) outside |= mem::at<s32>(g_Party + PARTY_WALKING + 4 * k) == id;
+        for (u32 k = 0; k < 2; k++) outside |= mem::at<s32>(g_Party + PARTY_GUESTS + 4 * k) == id;
+        if (outside) ids[n++] = id;
+    }
+    return n;
+}
 constexpr u32 PARTY_GOLD = 0x1c;               // BasePartyStatus::gold_ (addGold)
 constexpr u32 GamePlayTime = 0x020d4438 + 4;   // status::g_Game's GameStatus::playTime_ (frames)
 constexpr u32 PlayerRecords = 0x020df7bc, RECORD_SIZE = 0x114;  // every character, monster

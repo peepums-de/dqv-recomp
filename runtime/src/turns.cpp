@@ -343,7 +343,7 @@ bool battle_loaded() {
 }
 
 // The party on the battlefield (HudView): "pm\tkey\thp\tacting" for each
-// member of the walking party (the party list's first four), in order
+// member out of the wagon, in order
 std::string g_party_rows;
 
 void publish(const std::vector<Entry>& order) {
@@ -412,10 +412,10 @@ void update() {
             }
         }
         const u32 first = dqv::g_Party + dqv::PARTY_MEMBERS;
-        s32 n = std::max(0, std::min(4, mem::at<s32>(dqv::g_Party + dqv::PARTY_COUNT)));
-        for (s32 i = 0; i < n; i++) {
-            s32 id = mem::at<s32>(dqv::g_Party + dqv::PARTY_LIST + 4 * i);
-            if (id < 0 || id > 12) continue;
+        s32 ids[dqv::PARTY_SHOWN];
+        const int n = dqv::party_outside(ids);
+        for (int i = 0; i < n; i++) {
+            const s32 id = ids[i];
             u32 m = first + id * dqv::MEMBER_SIZE;
             int icon = g_icons[id];
             if (icon <= 0) icon = mem::at<u16>(m + CS_ICON);

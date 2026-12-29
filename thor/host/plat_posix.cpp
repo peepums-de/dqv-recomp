@@ -261,9 +261,38 @@ const Range kRanges[] = {
     {0x04000000, 0x00010000, "registers"},
     {0x04100000, 0x00010000, "registers (IPC, card)"},
     {0x05000000, 0x00010000, "palettes"},
-    {0x06000000, 0x008B0000, "VRAM"},
+    // VRAM: only where the DS has some (GBATEK, "DS Memory Control - VRAM"; kVramGaps below)
+    {0x06000000, 0x00080000, "VRAM, engine A's backgrounds"},
+    {0x06200000, 0x00020000, "VRAM, engine B's backgrounds"},
+    {0x06400000, 0x00040000, "VRAM, engine A's sprites"},
+    {0x06600000, 0x00020000, "VRAM, engine B's sprites"},
+    {0x06800000, 0x000B0000, "VRAM, the banks themselves"},
     {0x07000000, 0x00010000, "OAM"},
 };
+// The unused addresses between VRAM's parts: taken too where they are free. Android's own
+// 32-bit program (app_process32) lies at an address chosen when the device starts, the
+// same for every app until the next restart, and it can be here (seen on the Thor,
+// 2026-12-29, at 061d0000: the game stopped at every start until this was a gap).
+struct Gap {
+    u32 from, to;
+};
+const Gap kVramGaps[] = {
+    {0x06080000, 0x06200000}, {0x06220000, 0x06400000}, {0x06440000, 0x06600000}, {0x06620000, 0x06800000},
+};
+
+// What holds the addresses lo to hi, into the log (/proc/self/maps)
+void log_there(u32 lo, u32 hi) {
+    FILE* f = fopen("/proc/self/maps", "r");
+    if (!f) return;
+    char line[512];
+    while (fgets(line, sizeof(line), f)) {
+        unsigned long a = 0, b = 0;
+        if (sscanf(line, "%lx-%lx", &a, &b) != 2 || a >= hi || b <= lo) continue;
+        line[strcspn(line, "\n")] = 0;
+        pc_log("  there: %s", line);
+    }
+    fclose(f);
+}
 }  // namespace
 
 bool reserve() {
@@ -275,9 +304,21 @@ bool reserve() {
         if (got != want) {
             pc_log("cannot reserve %s at %08x (+%x): %s (got %p)", r.what, r.addr, r.size, strerror(errno), got);
             if (got != MAP_FAILED) munmap(got, r.size);
+            log_there(r.addr, r.addr + r.size);
             return false;
         }
     }
+    constexpr u32 STEP = 0x10000;
+    int kept_out = 0;
+    for (const Gap& g : kVramGaps)
+        for (u32 a = g.from; a < g.to; a += STEP) {
+            void* want = reinterpret_cast<void*>(static_cast<uintptr_t>(a));
+            void* got = mmap(want, STEP, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
+            if (got == want) continue;
+            if (got != MAP_FAILED) munmap(got, STEP);
+            if (!kept_out++) log_there(a, a + STEP);
+        }
+    if (kept_out) pc_log("%d of VRAM's unused 64 KB pieces are taken; the game does not use them", kept_out);
     return true;
 }
 

@@ -84,7 +84,9 @@ void run(const std::string& dir) {
     g_log = fopen((dir + "/dqv_log.txt").c_str(), "w");
     pc_log("native build: the game from the decompiled source (no emulator)");
     ahost::pin_game_thread();
-    if (!pcmem::reserve()) pc_fatal("could not reserve the game's memory addresses");
+    if (!pcmem::reserve())
+        pc_stop("Android has put something of its own at a memory address the game needs. "
+                "Restart your device, then start the game again: Android picks new addresses at each restart.");
     std::string err;
     // the retail ROM: the game's files (the game's code is this library)
     if (!pcrom::open(g_data + L"/dqv.nds", err)) pc_fatal("%s", err.c_str());

@@ -15,7 +15,7 @@
 
 #define DQV_VERSION_MAJOR 0
 #define DQV_VERSION_MINOR 1
-#define DQV_VERSION_PATCH 8
+#define DQV_VERSION_PATCH 9
 
 #define DQV_STR2(x) #x
 #define DQV_STR(x) DQV_STR2(x)

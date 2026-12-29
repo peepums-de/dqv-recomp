@@ -140,12 +140,11 @@ bool loaded() { return dqv::adventure_loaded(); }
 
 void update_equipment() {
     std::string lines[4];
-    s32 count = mem::at<s32>(dqv::g_Party + dqv::PARTY_COUNT);
-    count = count < 0 ? 0 : count > 4 ? 4 : count;
+    s32 ids[dqv::PARTY_SHOWN];
+    const int count = dqv::party_outside(ids);
     int n = 0;
     for (int i = 0; i < count; i++) {
-        s32 id = mem::at<s32>(dqv::g_Party + dqv::PARTY_LIST + 4 * i);
-        if (id < 0 || id > 12) continue;
+        const s32 id = ids[i];
         u32 m = dqv::g_Party + dqv::PARTY_MEMBERS + id * dqv::MEMBER_SIZE;
         if (mem::at<u16>(m + dqv::MEMBER_RECORD) > 300) continue;  // as nativeParty skips it
         u32 list = find_items(m);
@@ -309,11 +308,10 @@ int status_bits(u32 m) {
 // The members shown, as nativeParty lists them
 std::vector<u32> shown_members() {
     std::vector<u32> r;
-    s32 count = mem::at<s32>(dqv::g_Party + dqv::PARTY_COUNT);
-    count = count < 0 ? 0 : count > 4 ? 4 : count;
+    s32 ids[dqv::PARTY_SHOWN];
+    const int count = dqv::party_outside(ids);
     for (int i = 0; i < count; i++) {
-        s32 id = mem::at<s32>(dqv::g_Party + dqv::PARTY_LIST + 4 * i);
-        if (id < 0 || id > 12) continue;
+        const s32 id = ids[i];
         u32 m = dqv::g_Party + dqv::PARTY_MEMBERS + id * dqv::MEMBER_SIZE;
         if (mem::at<u16>(m + dqv::MEMBER_RECORD) > 300) continue;
         r.push_back(m);
